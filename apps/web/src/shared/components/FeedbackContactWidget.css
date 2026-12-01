@@ -34,13 +34,44 @@
   box-shadow: 0 0 8px rgba(78, 228, 194, 0.8);
 }
 
+.feedback-contact-toast {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  z-index: 85;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(380px, calc(100vw - 32px));
+  padding: 9px 14px;
+  color: #dcfff2;
+  font: 600 12.5px/1.4 var(--sans, "PingFang SC", system-ui, sans-serif);
+  border: 1px solid rgba(82, 229, 181, 0.55);
+  border-radius: 12px;
+  background: rgba(10, 56, 46, 0.94);
+  box-shadow: 0 12px 30px rgba(0, 12, 20, 0.42);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+.feedback-contact-toast.is-warn {
+  color: #fff2d6;
+  border-color: rgba(250, 196, 84, 0.6);
+  background: rgba(74, 48, 12, 0.95);
+}
+
 @media (min-width: 980px) {
-  .feedback-contact-fab.is-teacher-route {
+  .feedback-contact-fab.is-teacher-route,
+  .feedback-contact-toast.is-teacher-route {
     left: 282px;
   }
 }
 
 @media (max-width: 760px) {
+  .feedback-contact-toast {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(120px + env(safe-area-inset-bottom));
+  }
   .feedback-contact-fab {
     left: max(12px, env(safe-area-inset-left));
     bottom: calc(76px + env(safe-area-inset-bottom));

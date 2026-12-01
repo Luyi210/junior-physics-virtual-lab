@@ -11,7 +11,7 @@ import {
   formatFeedbackPlainText,
   OPEN_FEEDBACK_EVENT,
   resolveFeedbackPageLabel,
-  submitFeedbackWithQuickAck
+  submitFeedbackOnline
 } from "./feedbackContext";
 import type { FeedbackCategory, FeedbackSubmissionDraft, FeedbackSubmitResult } from "./feedbackContext";
 import "./FeedbackContactWidget.css";
@@ -29,6 +29,7 @@ export function FeedbackContactWidget() {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
 
@@ -38,9 +39,18 @@ export function FeedbackContactWidget() {
   const [senderName, setSenderName] = useState("");
   const [replyContact, setReplyContact] = useState("");
   const [honeypot, setHoneypot] = useState("");
-  const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<FeedbackSubmitResult | null>(null);
+  const [toast, setToast] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
   const [copiedKey, setCopiedKey] = useState<"email" | "body" | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (tone: "ok" | "warn", text: string, durationMs = 3600) => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    setToast({ tone, text });
+    toastTimerRef.current = window.setTimeout(() => {
+      if (mountedRef.current) setToast(null);
+    }, durationMs);
+  };
 
   const pageLabel = useMemo(
     () => resolveFeedbackPageLabel(location.pathname, location.search),
@@ -113,39 +123,44 @@ export function FeedbackContactWidget() {
     }
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const trimmed = message.trim();
+    if (trimmed.length < 4) {
+      setResult({ status: "error", message: "请至少输入 4 个字的具体描述，方便我们定位问题。" });
+      return;
+    }
+
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setResult({ status: "error", message: "当前设备处于离线状态，请恢复网络后重试，或先复制下方反馈内容。" });
+      return;
+    }
+
     const now = Date.now();
-    if (now - lastSentAtRef.current < COOLDOWN_MS && (result?.status === "sent" || result?.status === "queued")) {
-      setResult({ status: "sent", message: "您的反馈刚刚已提交成功，正在投递中，请稍后再发送新的内容。" });
+    if (now - lastSentAtRef.current < COOLDOWN_MS) {
+      setOpen(false);
+      showToast("ok", "您的反馈已在后台发送中，无需重复提交。");
       return;
     }
 
     const submittedText = message;
     const draft = buildDraft();
-    setSubmitting(true);
+    lastSentAtRef.current = now;
+    setMessage("");
     setResult(null);
+    // Immediately exit the modal so the user's experiment workflow is never blocked.
+    setOpen(false);
+    showToast("ok", "反馈已发送，感谢您的支持！");
 
-    const submitResult = await submitFeedbackWithQuickAck(draft, {
-      quickAckMs: 1800,
-      onSettled: (finalResult) => {
-        if (!mountedRef.current) return;
+    void submitFeedbackOnline(draft).then((finalResult) => {
+      if (!mountedRef.current) return;
+      if (finalResult.status === "error") {
+        lastSentAtRef.current = 0;
+        setMessage((current) => (current.trim().length === 0 ? submittedText : current));
         setResult(finalResult);
-        if (finalResult.status === "error") {
-          lastSentAtRef.current = 0;
-          setMessage((current) => (current.trim().length === 0 ? submittedText : current));
-        }
+        showToast("warn", "在线投递受阻，点「反馈与联系」可一键邮件直发（内容已为您保留）", 5500);
       }
     });
-
-    if (!mountedRef.current) return;
-    setSubmitting(false);
-    setResult(submitResult);
-
-    if (submitResult.status === "sent" || submitResult.status === "queued") {
-      lastSentAtRef.current = Date.now();
-      setMessage("");
-    }
   };
 
   const isTeacherRoute = location.pathname.startsWith("/teacher");
@@ -156,6 +171,17 @@ export function FeedbackContactWidget() {
 
   return (
     <>
+      {toast && (
+        <div
+          className={`feedback-contact-toast is-${toast.tone}${isTeacherRoute ? " is-teacher-route" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          <Check size={14} />
+          <span>{toast.text}</span>
+        </div>
+      )}
+
       <button
         type="button"
         className={`feedback-contact-fab${isTeacherRoute ? " is-teacher-route" : ""}`}
@@ -288,10 +314,10 @@ export function FeedbackContactWidget() {
                 <button
                   type="submit"
                   className="feedback-submit-btn"
-                  disabled={submitting || message.trim().length < 4}
+                  disabled={message.trim().length < 4}
                 >
                   <Send size={15} />
-                  <span>{submitting ? "正在投递至邮箱…" : "提交反馈到邮箱"}</span>
+                  <span>提交反馈到邮箱</span>
                 </button>
               </div>
 
