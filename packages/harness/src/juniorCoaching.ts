@@ -22,7 +22,7 @@ const firstActions: Record<string, string> = {
   "thermal-boiling": "保持水量、气压和加热功率不变，启动后记录一个升温阶段的温度与时间",
   "thermal-evaporation": "保留温度和空气流动设置，只改变液面面积，并记下计时时长",
   "measurement-density": "先选择同一样品，完成称量并记下质量和单位",
-  "measurement-liquid-density": "先记录空容器和装有液体时的质量，求出液体净质量",
+  "measurement-liquid-density": "先测烧杯和液体总质量m₁，倒出部分至量筒后再测剩余总质量m₂，用m₁−m₂避免挂壁残留误差",
   "measurement-balance": "先让天平空载、游码归零，再检查是否调平",
 };
 

@@ -1,7 +1,17 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
+
+export const DEFAULT_DEV_TOKEN_SECRET = "local-development-secret-change-before-deployment";
 
 function encode(value) {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
+}
+
+export function assertProductionSecurityConfig(config) {
+  if (!config?.enforceProductionSecret) return;
+  const secret = String(config.tokenSecret ?? "");
+  if (!secret || secret === DEFAULT_DEV_TOKEN_SECRET || secret.length < 24) {
+    throw new Error("Production startup blocked: PHYSICS_API_TOKEN_SECRET must be a strong secret (>= 24 chars) and not the default development value.");
+  }
 }
 
 export function hashPassword(password) {
@@ -20,7 +30,15 @@ export function verifyPassword(password, stored) {
 
 export function signAccessToken(user, config) {
   const now = Math.floor(Date.now() / 1000);
-  const payload = { sub: user.id, schoolId: user.schoolId, role: user.role, name: user.name, iat: now, exp: now + config.tokenTtlSeconds };
+  const payload = {
+    jti: randomUUID(),
+    sub: user.id,
+    schoolId: user.schoolId,
+    role: user.role,
+    name: user.name,
+    iat: now,
+    exp: now + config.tokenTtlSeconds
+  };
   const encoded = encode(payload);
   const signature = createHmac("sha256", config.tokenSecret).update(encoded).digest("base64url");
   return `${encoded}.${signature}`;

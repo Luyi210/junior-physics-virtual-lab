@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateAppliancePower, calculateBalanceReading, calculateCircuit, calculateDensity, calculateElectromagnetExperiment, calculateElectromagnetPolarity, calculateEvaporationTrial, calculateFrictionRegime, calculateHeatingTemperature, calculateIceMeltingState, calculateInclinedCartRun, calculateLever, calculateLeverForceLine, calculateMassVolumeSample, calculateProtectedShortCircuit, calculateReflection, calculateRefraction, calculateSolidPressure, calculateSphericalMirror, calculateTwoLoadCircuit, calculateWaterBoilingPoint } from "./coreExperiments";
+import { calculateAppliancePower, calculateBalanceReading, calculateCircuit, calculateDensity, calculateElectromagnetExperiment, calculateElectromagnetPolarity, calculateEvaporationTrial, calculateFrictionRegime, calculateHeatingTemperature, calculateIceMeltingState, calculateInclinedCartRun, calculateLever, calculateLeverForceLine, calculateMassVolumeSample, calculateProtectedShortCircuit, calculateReflection, calculateRefraction, calculateSolidPressure, calculateSphericalMirror, calculateTwoLoadCircuit, calculateWaterBoilingPoint, stepFrictionBlockMotion } from "./coreExperiments";
 
 describe("core experiment calculations", () => {
   it("计算串并联等效电阻与电流", () => {
@@ -140,8 +140,33 @@ describe("core experiment calculations", () => {
   });
   it("电功率模型识别欠压与过压并拒绝非法铭牌", () => {
     expect(calculateAppliancePower(6, 3, 3, 60).operatingState).toBe("undervoltage");
+    expect(calculateAppliancePower(6, 3, 6.6, 60).aboveRated).toBe(true);
+    expect(calculateAppliancePower(6, 3, 6.6, 60).operatingState).toBe("normal");
+    expect(calculateAppliancePower(6, 3, 7.5, 60).operatingState).toBe("overvoltage");
     expect(calculateAppliancePower(6, 3, 8, 60).operatingState).toBe("overvoltage");
     expect(() => calculateAppliancePower(0, 3, 6, 60)).toThrow(RangeError);
+  });
+  it("小灯泡非线性钨丝模型的电阻随电压（温度）升高而增大，额定电压下等于铭牌值", () => {
+    const low = calculateAppliancePower(6, 3, 3, 30, "filament");
+    const mid = calculateAppliancePower(6, 3, 4.5, 30, "filament");
+    const rated = calculateAppliancePower(6, 3, 6, 30, "filament");
+    const high = calculateAppliancePower(6, 3, 6.6, 30, "filament");
+    expect(low.resistance).toBeLessThan(mid.resistance);
+    expect(mid.resistance).toBeLessThan(rated.resistance);
+    expect(rated.resistance).toBeCloseTo(12, 12);
+    expect(rated.actualPower).toBeCloseTo(3, 12);
+    expect(high.resistance).toBeGreaterThan(rated.resistance);
+    expect(high.actualPower).toBeGreaterThan(rated.actualPower);
+  });
+  it("滑动中的木块当拉力小于滑动摩擦力时减速至停止并回到静摩擦平衡", () => {
+    const decelerating = stepFrictionBlockMotion(10, .25, 1.0, .8, .2, true);
+    expect(decelerating.sliding).toBe(true);
+    expect(decelerating.speedMetersPerSecond).toBeCloseTo(.5, 12);
+    const stopped = stepFrictionBlockMotion(10, .25, 1.0, .2, .5, true);
+    expect(stopped.sliding).toBe(false);
+    expect(stopped.speedMetersPerSecond).toBe(0);
+    expect(stopped.frictionForce).toBeCloseTo(1.0, 12);
+    expect(stopped.accelerationTrend).toBe("stationary");
   });
   it("蒸发质量损失随温度、液面面积和空气流速增大", () => {
     const base = calculateEvaporationTrial(50, 20, 100, 0, 60);

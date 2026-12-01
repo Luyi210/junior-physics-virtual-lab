@@ -68,6 +68,41 @@ export function calculateFrictionRegime(
   return { kineticFriction, maximumStaticFriction, frictionForce, startsSliding, accelerationTrend };
 }
 
+/**
+ * 1D block velocity step under Coulomb static/kinetic friction.
+ * When a sliding block has pullForce < kineticFriction, net deceleration reduces
+ * speed to zero and transitions the block back into static equilibrium (sliding = false)
+ * rather than letting kinetic friction persist forever on a stopped block.
+ */
+export function stepFrictionBlockMotion(
+  normalForceNewtons: number,
+  kineticCoefficient: number,
+  pullForceNewtons: number,
+  currentSpeedMetersPerSecond: number,
+  dtSeconds: number,
+  sliding: boolean,
+  massKg = 1,
+  staticToKineticRatio = 1.25
+) {
+  if (!Number.isFinite(currentSpeedMetersPerSecond) || currentSpeedMetersPerSecond < 0) throw new RangeError("当前速度必须是非负有限数值");
+  if (!Number.isFinite(dtSeconds) || dtSeconds < 0 || !Number.isFinite(massKg) || massKg <= 0) throw new RangeError("时间步长必须非负，质量必须大于零");
+  const regime = calculateFrictionRegime(normalForceNewtons, kineticCoefficient, pullForceNewtons, sliding, staticToKineticRatio);
+  if (!regime.startsSliding) {
+    return { ...regime, sliding: false, speedMetersPerSecond: 0 };
+  }
+  const forceTolerance = 1e-10 * Math.max(1, pullForceNewtons, regime.kineticFriction);
+  if (Math.abs(pullForceNewtons - regime.kineticFriction) <= forceTolerance) {
+    return { ...regime, sliding: true, speedMetersPerSecond: Math.max(currentSpeedMetersPerSecond, 0.2) };
+  }
+  const acceleration = (pullForceNewtons - regime.kineticFriction) / massKg;
+  const rawNextSpeed = currentSpeedMetersPerSecond + acceleration * dtSeconds;
+  if (rawNextSpeed <= 0 && pullForceNewtons <= regime.maximumStaticFriction) {
+    const stoppedRegime = calculateFrictionRegime(normalForceNewtons, kineticCoefficient, pullForceNewtons, false, staticToKineticRatio);
+    return { ...stoppedRegime, sliding: false, speedMetersPerSecond: 0 };
+  }
+  return { ...regime, sliding: true, speedMetersPerSecond: Math.min(4, Math.max(0.05, rawNextSpeed)) };
+}
+
 export function calculateSolidPressure(forceNewtons: number, areaSquareCentimeters: number) {
   if (forceNewtons < 0) throw new RangeError("压力不能为负");
   if (areaSquareCentimeters <= 0) throw new RangeError("受力面积必须大于零");

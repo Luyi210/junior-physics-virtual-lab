@@ -1,11 +1,11 @@
-import { calculateAppliancePower } from "@physics-lab/physics";
+import { calculateAppliancePower, type ApplianceLoadCharacteristic } from "@physics-lab/physics";
 import type { HarnessApparatusSnapshot } from "@physics-lab/harness";
 
-export const powerAppliances = {
-  lamp: { label: "小灯泡", ratedVoltage: 6, ratedPower: 3, symbol: "LAMP" },
-  motor: { label: "直流电机", ratedVoltage: 6, ratedPower: 2.4, symbol: "MOTOR" },
-  resistor: { label: "电热电阻", ratedVoltage: 6, ratedPower: 1.5, symbol: "HEATER" }
-} as const;
+export const powerAppliances: Record<"lamp" | "motor" | "resistor", { label: string; ratedVoltage: number; ratedPower: number; symbol: string; characteristic: ApplianceLoadCharacteristic }> = {
+  lamp: { label: "小灯泡", ratedVoltage: 6, ratedPower: 3, symbol: "LAMP", characteristic: "filament" },
+  motor: { label: "直流电机", ratedVoltage: 6, ratedPower: 2.4, symbol: "MOTOR", characteristic: "ohmic" },
+  resistor: { label: "电热电阻", ratedVoltage: 6, ratedPower: 1.5, symbol: "HEATER", characteristic: "ohmic" }
+};
 export type PowerApplianceKey = keyof typeof powerAppliances;
 export type PowerInstrument = "ammeter" | "voltmeter" | "energy";
 export interface PowerLabConfiguration {
@@ -50,15 +50,16 @@ export function powerLabLiveState(state: PowerLabState) {
   const configuration = state.configuration;
   const appliance = powerAppliances[configuration.applianceKey];
   // Prediction describes what would happen with a closed circuit; it is never an instrument reading.
-  const prediction = calculateAppliancePower(appliance.ratedVoltage, appliance.ratedPower, configuration.voltage, 0);
+  const prediction = calculateAppliancePower(appliance.ratedVoltage, appliance.ratedPower, configuration.voltage, 0, appliance.characteristic);
   const fullyConnected = (["ammeter", "voltmeter", "energy"] as const).every((instrument) => configuration.connected.includes(instrument));
   const unsafe = prediction.operatingState === "overvoltage";
   const conducting = state.phase === "running" && fullyConnected && !unsafe;
   const loadVoltage = conducting ? configuration.voltage : 0;
-  const electrical = calculateAppliancePower(appliance.ratedVoltage, appliance.ratedPower, loadVoltage, 0);
-  const stateLabel = unsafe ? "过压保护，开关已锁定" : conducting ? prediction.operatingState === "undervoltage" ? "开关闭合，欠压运行" : "开关闭合，额定附近运行" : state.phase === "completed" ? "计时完成，开关已断开" : state.phase === "paused" ? "开关断开，计时暂停" : "开关断开，等待计时";
+  const electrical = calculateAppliancePower(appliance.ratedVoltage, appliance.ratedPower, loadVoltage, 0, appliance.characteristic);
+  const stateLabel = unsafe ? "过压保护，开关已锁定" : conducting ? prediction.operatingState === "undervoltage" ? "开关闭合，欠压运行" : prediction.aboveRated ? "开关闭合，略高于额定电压（偏亮）" : "开关闭合，额定电压正常运行" : state.phase === "completed" ? "计时完成，开关已断开" : state.phase === "paused" ? "开关断开，计时暂停" : "开关断开，等待计时";
   return {
     appliance, prediction, fullyConnected, unsafe, conducting, stateLabel, loadVoltage,
+    resistance: conducting ? electrical.resistance : prediction.resistance,
     current: electrical.current, power: electrical.actualPower,
     ammeter: configuration.connected.includes("ammeter") ? electrical.current : null,
     voltmeter: configuration.connected.includes("voltmeter") ? loadVoltage : null,
@@ -101,7 +102,7 @@ export function powerLabReducer(state: PowerLabState, action: PowerLabAction): P
   }
   if (!live.conducting || !Number.isFinite(action.seconds) || action.seconds <= 0) return state;
   const elapsed = Math.min(configuration.duration, state.elapsed + action.seconds);
-  const interval = calculateAppliancePower(live.appliance.ratedVoltage, live.appliance.ratedPower, configuration.voltage, elapsed - state.elapsed);
+  const interval = calculateAppliancePower(live.appliance.ratedVoltage, live.appliance.ratedPower, configuration.voltage, elapsed - state.elapsed, live.appliance.characteristic);
   const energyJoules = state.energyJoules + interval.energyJoules;
   const energyKilowattHours = state.energyKilowattHours + interval.energyKilowattHours;
   const completed = elapsed >= configuration.duration;

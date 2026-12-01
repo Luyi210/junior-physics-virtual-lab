@@ -23,6 +23,9 @@ export function loadConfig(overrides = {}) {
   const renderOrigin = process.env.RENDER_EXTERNAL_HOSTNAME ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}` : "";
   const production = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
   return {
+    production,
+    trustProxy: overrides.trustProxy ?? booleanFromEnv(process.env.PHYSICS_API_TRUST_PROXY, Boolean(process.env.RENDER)),
+    enforceProductionSecret: overrides.enforceProductionSecret ?? booleanFromEnv(process.env.PHYSICS_ENFORCE_PROD_SECRET, production),
     host: overrides.host ?? process.env.PHYSICS_API_HOST ?? "127.0.0.1",
     port: overrides.port ?? numberFromEnv(process.env.PHYSICS_API_PORT, 8787),
     databaseUrl,
@@ -67,6 +70,15 @@ export function loadConfig(overrides = {}) {
     liliTimeoutMs: overrides.liliTimeoutMs ?? numberFromEnv(process.env.PHYSICS_LILI_TIMEOUT_MS, 45_000),
     liliRequestsPerMinute: overrides.liliRequestsPerMinute ?? 12,
     liliQueueLimit: overrides.liliQueueLimit ?? 4,
-    deepseekBaseUrl: overrides.deepseekBaseUrl ?? process.env.DEEPSEEK_BASE_URL ?? ""
+    deepseekBaseUrl: overrides.deepseekBaseUrl ?? process.env.DEEPSEEK_BASE_URL ?? "",
+    agentEnabled: overrides.agentEnabled ?? booleanFromEnv(process.env.PHYSICS_AGENT_ENABLED, Boolean(deepseekApiKey)),
+    agentBaseUrl: overrides.agentBaseUrl ?? process.env.PHYSICS_AGENT_BASE_URL ?? process.env.DEEPSEEK_BASE_URL ?? "https://api.deepseek.com/v1",
+    agentModel: overrides.agentModel ?? process.env.PHYSICS_AGENT_MODEL ?? process.env.PHYSICS_GUANGGUANG_MODEL ?? "deepseek-chat",
+    agentFallbackModel: overrides.agentFallbackModel ?? process.env.PHYSICS_AGENT_FALLBACK_MODEL ?? "",
+    agentMaxSteps: overrides.agentMaxSteps ?? numberFromEnv(process.env.PHYSICS_AGENT_MAX_STEPS, 4),
+    agentTimeoutMs: overrides.agentTimeoutMs ?? numberFromEnv(process.env.PHYSICS_AGENT_TIMEOUT_MS, 45_000),
+    agentMaxTokens: overrides.agentMaxTokens ?? numberFromEnv(process.env.PHYSICS_AGENT_MAX_TOKENS, 1024),
+    agentRequestsPerMinute: overrides.agentRequestsPerMinute ?? numberFromEnv(process.env.PHYSICS_AGENT_REQUESTS_PER_MINUTE, 20),
+    agentSchoolDailyTokenLimit: overrides.agentSchoolDailyTokenLimit ?? numberFromEnv(process.env.PHYSICS_AGENT_SCHOOL_DAILY_TOKEN_LIMIT, 200_000)
   };
 }

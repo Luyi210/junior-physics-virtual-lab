@@ -108,21 +108,28 @@ export function calculateElectromagnetPolarity(currentDirection: ElectromagnetCu
   return { leftPole, rightPole, compassNorthDirection } as const;
 }
 
+export type ApplianceLoadCharacteristic = "ohmic" | "filament";
+
 export function calculateAppliancePower(
   ratedVoltage: number,
   ratedPower: number,
   actualVoltage: number,
-  operatingSeconds: number
+  operatingSeconds: number,
+  characteristic: ApplianceLoadCharacteristic = "ohmic"
 ) {
   if (ratedVoltage <= 0 || ratedPower <= 0) throw new RangeError("额定电压和额定功率必须大于零");
   if (actualVoltage < 0 || operatingSeconds < 0) throw new RangeError("实际电压和工作时间不能为负");
-  // Treat the appliance as a fixed resistance derived from its nameplate for this junior-high teaching model.
-  const resistance = ratedVoltage * ratedVoltage / ratedPower;
+  const ratedResistance = ratedVoltage * ratedVoltage / ratedPower;
+  const voltageRatio = actualVoltage / ratedVoltage;
+  // Tungsten bulb filaments heat up as voltage rises: cold resistance is ~25% of hot
+  // rated resistance and reaches exact nameplate resistance R_rated at U = U_rated.
+  const resistanceFactor = characteristic === "filament" ? 0.25 + 0.75 * Math.sqrt(voltageRatio) : 1;
+  const resistance = ratedResistance * resistanceFactor;
   const current = actualVoltage / resistance;
   const actualPower = actualVoltage * current;
   const energyJoules = actualPower * operatingSeconds;
   const energyKilowattHours = energyJoules / 3_600_000;
-  const voltageRatio = actualVoltage / ratedVoltage;
-  const operatingState = voltageRatio > 1.1 ? "overvoltage" as const : voltageRatio < .9 ? "undervoltage" as const : "normal" as const;
-  return { resistance, current, actualPower, energyJoules, energyKilowattHours, voltageRatio, operatingState };
+  const aboveRated = voltageRatio > 1.02 && voltageRatio <= 1.2;
+  const operatingState = voltageRatio > 1.2 ? "overvoltage" as const : voltageRatio < .9 ? "undervoltage" as const : "normal" as const;
+  return { resistance, ratedResistance, current, actualPower, energyJoules, energyKilowattHours, voltageRatio, aboveRated, operatingState };
 }

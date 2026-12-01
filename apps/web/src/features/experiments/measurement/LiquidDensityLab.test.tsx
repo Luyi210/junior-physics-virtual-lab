@@ -51,16 +51,16 @@ function mount() {
   app.render(); return app;
 }
 function prepare(app: ReturnType<typeof mount>, liquid = '清水样品', volume = 100) {
-  app.click(liquid); app.click(`${volume} mL`); app.click('称量空烧杯 m₁'); app.click('向烧杯加入液体'); app.click('称量总质量 m₂');
+  app.click(liquid); app.click(`${volume} mL`); app.click('向烧杯加入液体'); app.click('称量总质量 m₁');
 }
 function readAndSave(app: ReturnType<typeof mount>) {
-  app.transfer(); app.click('平视'); app.click('记录液体体积 V'); app.click('代入差量公式');
-  app.click('烧杯残留 5% 液体'); app.click('俯视使体积多读 2 mL'); app.click('保存本次结果');
+  app.transfer(); app.click('平视'); app.click('记录液体体积 V'); app.click('称量剩余总质量 m₂');
+  app.click('代入差量公式'); app.click('保存本次结果');
 }
 beforeEach(() => { hooks.record.mockReset(); hooks.publish.mockReset(); });
 
-describe('liquid transfer and retained measurement readings', () => {
-  it('starts with both cup illustrations empty and keeps transfer unavailable before weighing', () => {
+describe('standard residual-mass liquid density workflow (m1 -> pour part V -> m2)', () => {
+  it('starts with both cup illustrations empty and keeps transfer unavailable before m1 is weighed', () => {
     const app = mount();
     expect(app.cupFilled).toBe(false); expect(app.apparatus('filled')).toBe(false);
     const transfer = walk(app.tree).find((node) => String(node.props.className ?? '').startsWith('transfer-beaker'))!;
@@ -69,47 +69,51 @@ describe('liquid transfer and retained measurement readings', () => {
     expect(app.output).toBe('— — g'); expect(app.reading('m1')).toBeNull(); expect(app.reading('m2')).toBeNull();
   });
 
-  it.each([['酒精样品', .8], ['清水样品', 1], ['盐水样品', 1.2]] as const)('transfers %s completely while retaining the two original weighing readings', (name, density) => {
+  it.each([['酒精样品', .8], ['清水样品', 1], ['盐水样品', 1.2]] as const)('pours a partial volume of %s while retaining reserve liquid so wall residue is weighed in m2', (name, density) => {
     const app = mount(); prepare(app, name);
-    const total = 50 + 100 * density;
-    expect(app.output).toBe(`${total.toFixed(1)} g`); expect(app.cupFilled).toBe(true);
+    const m1 = 50 + 140 * density;
+    const m2 = 50 + 40 * density;
+    expect(app.output).toBe(`${m1.toFixed(1)} g`); expect(app.cupFilled).toBe(true);
     app.transfer();
-    expect(app.cupFilled).toBe(false); expect(app.apparatus('filled')).toBe(false); expect(app.apparatus('transferred')).toBe(true);
-    expect(app.output).toBe('50.0 g'); expect(app.reading('current-balance')).toBe(50);
-    expect(app.reading('m1')).toBe(50); expect(app.reading('m2')).toBe(total);
-    app.click('平视'); app.click('记录液体体积 V'); app.click('代入差量公式');
-    expect(app.reading('density')).toBe(density);
-    app.click('烧杯残留 5% 液体'); app.click('俯视使体积多读 2 mL'); app.click('保存本次结果');
-    expect(app.history).toEqual([[name, '50.0', total.toFixed(1), (100 * density).toFixed(1), '100', density.toFixed(2)]]);
-    // Returning the same sample restores the live load, not a new mass measurement.
-    app.transfer(); expect(app.cupFilled).toBe(true); expect(app.output).toBe(`${total.toFixed(1)} g`);
-    expect(app.reading('m2')).toBe(total); expect(app.reading('volume')).toBeNull(); expect(app.reading('density')).toBeNull();
+    // Reserve liquid stays in the beaker so any wall film remains part of m2.
+    expect(app.cupFilled).toBe(true); expect(app.apparatus('filled')).toBe(true); expect(app.apparatus('transferred')).toBe(true);
+    app.click('平视'); app.click('记录液体体积 V'); app.click('称量剩余总质量 m₂');
+    expect(app.output).toBe(`${m2.toFixed(1)} g`); expect(app.reading('current-balance')).toBeCloseTo(m2, 10);
+    expect(app.reading('m1')).toBeCloseTo(m1, 10); expect(app.reading('m2')).toBeCloseTo(m2, 10);
+    app.click('代入差量公式');
+    expect(app.reading('density')).toBeCloseTo(density, 10);
+    // Saving works directly without forcing artificial error lock clicks first.
+    app.click('保存本次结果');
+    expect(app.history).toEqual([[name, m1.toFixed(1), m2.toFixed(1), (100 * density).toFixed(1), '100', density.toFixed(2)]]);
+    // Pouring back resets the partial-transfer step while keeping m1 and saved history intact.
+    app.transfer(); expect(app.cupFilled).toBe(true); expect(app.output).toBe(`${m1.toFixed(1)} g`);
+    expect(app.reading('m1')).toBeCloseTo(m1, 10); expect(app.reading('m2')).toBeNull(); expect(app.reading('volume')).toBeNull(); expect(app.reading('density')).toBeNull();
     expect(app.history).toHaveLength(1);
   });
 
-  it('preserves saved mass differences when a second volume is independently measured', () => {
+  it('preserves saved mass differences when a second poured volume is independently measured', () => {
     const app = mount(); prepare(app, '清水样品', 80); readAndSave(app);
-    expect(app.snapshot.validity.ready).toBe(false); expect(app.history[0]).toEqual(['清水样品', '50.0', '130.0', '80.0', '80', '1.00']);
+    expect(app.snapshot.validity.ready).toBe(false); expect(app.history[0]).toEqual(['清水样品', '170.0', '90.0', '80.0', '80', '1.00']);
     app.click('清水样品'); app.click('120 mL');
     expect(app.reading('m1')).toBeNull(); expect(app.reading('m2')).toBeNull(); expect(app.history).toHaveLength(1);
-    app.click('称量空烧杯 m₁'); app.click('向烧杯加入液体'); app.click('称量总质量 m₂'); readAndSave(app);
-    expect(app.snapshot.validity.ready).toBe(true); expect(app.output).toBe('50.0 g');
+    app.click('向烧杯加入液体'); app.click('称量总质量 m₁'); readAndSave(app);
+    expect(app.snapshot.validity.ready).toBe(true); expect(app.output).toBe('90.0 g');
     expect(app.history).toEqual([
-      ['清水样品', '50.0', '170.0', '120.0', '120', '1.00'],
-      ['清水样品', '50.0', '130.0', '80.0', '80', '1.00'],
+      ['清水样品', '210.0', '90.0', '120.0', '120', '1.00'],
+      ['清水样品', '170.0', '90.0', '80.0', '80', '1.00'],
     ]);
     app.click('盐水样品'); expect(app.snapshot.validity.ready).toBe(false); expect(app.history).toHaveLength(2);
   });
 
-  it('keeps the original weighing until a reset and requires both error diagnoses before saving', () => {
+  it('allows optional error-comparison diagnostics without mutating the standard residual-mass measurement', () => {
     const app = mount(); prepare(app); expect(app.button('80 mL').props.disabled).toBe(true);
-    app.transfer(); app.click('平视'); app.click('记录液体体积 V'); app.click('代入差量公式');
-    expect(app.button('保存本次结果').props.disabled).toBe(true);
-    app.click('烧杯残留 5% 液体'); expect(app.button('保存本次结果').props.disabled).toBe(true);
-    app.click('俯视使体积多读 2 mL'); app.click('保存本次结果');
+    app.transfer(); app.click('平视'); app.click('记录液体体积 V'); app.click('称量剩余总质量 m₂'); app.click('代入差量公式');
+    expect(app.button('保存本次结果').props.disabled).toBe(false);
+    app.click('若先测空杯再全倒（挂壁残留 5%）');
+    app.click('俯视使体积多读 2 mL');
+    expect(app.snapshot.derived.find((d) => d.id === 'error-analysis')?.value).toBe(true);
+    expect(app.reading('density')).toBe(1);
+    app.click('保存本次结果');
     expect(app.button('保存本次结果').props.disabled).toBe(true); expect(app.history).toHaveLength(1);
-    app.transfer(); app.transfer(); app.click('记录液体体积 V'); app.click('代入差量公式');
-    expect(app.reading('m2')).toBe(150); expect(app.reading('density')).toBe(1);
-    expect(app.button('保存本次结果').props.disabled).toBe(true);
   });
 });

@@ -57,7 +57,7 @@ export function LensInspector({ scene, result, revealed = true, onInteract }: Le
 
       <section className={`result-console ${revealed ? "" : "result-standby"}`} data-tutorial-spotlight="explanation">
         <div className="console-head"><span>{revealed ? "LIVE RESULT" : "MEASUREMENT STANDBY"}</span><i className={revealed ? result.case === "focus" ? "" : result.real ? "real" : "virtual" : ""}>{revealed ? result.case === "focus" ? "PARALLEL" : result.real ? "REAL" : "VIRTUAL" : "WAIT"}</i></div>
-        <div className="result-equation">1/f = 1/u + 1/v</div>
+        <div className="result-equation">一倍焦距分虚实 · 二倍焦距分大小</div>
         <dl>
           <div><dt>物距 u</dt><dd>{revealed ? `${result.objectDistance.toFixed(1)} cm` : "— —"}</dd></div>
           <div><dt>像距 v</dt><dd>{revealed ? result.finite ? `${result.imageDistance.toFixed(1)} cm` : "∞" : "— —"}</dd></div>

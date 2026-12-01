@@ -159,6 +159,29 @@ const schema = `
     PRIMARY KEY(school_id, learner_id, id)
   );
 
+  CREATE TABLE IF NOT EXISTS revoked_tokens (
+    jti TEXT PRIMARY KEY,
+    school_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    revoked_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS audit_logs (
+    id TEXT PRIMARY KEY,
+    school_id TEXT NOT NULL,
+    actor_id TEXT,
+    actor_role TEXT,
+    action TEXT NOT NULL,
+    target_type TEXT,
+    target_id TEXT,
+    ip TEXT,
+    request_id TEXT,
+    metadata_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+
   CREATE INDEX IF NOT EXISTS idx_classes_school ON classes(school_id);
   CREATE INDEX IF NOT EXISTS idx_members_user ON class_members(user_id);
   CREATE INDEX IF NOT EXISTS idx_lessons_school ON lessons(school_id);
@@ -168,6 +191,30 @@ const schema = `
   CREATE INDEX IF NOT EXISTS idx_events_session ON session_events(session_id, occurred_at);
   CREATE INDEX IF NOT EXISTS idx_observations_session ON observations(session_id, created_at);
   CREATE INDEX IF NOT EXISTS idx_learner_memories_owner ON learner_memories(school_id, learner_id, scope, updated_at);
+  CREATE TABLE IF NOT EXISTS agent_runs (
+    id TEXT PRIMARY KEY,
+    school_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    user_role TEXT NOT NULL,
+    persona TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    experiment_id TEXT,
+    mode TEXT NOT NULL,
+    model TEXT NOT NULL,
+    intent TEXT NOT NULL,
+    prompt_tokens INTEGER NOT NULL DEFAULT 0,
+    completion_tokens INTEGER NOT NULL DEFAULT 0,
+    total_tokens INTEGER NOT NULL DEFAULT 0,
+    tool_call_count INTEGER NOT NULL DEFAULT 0,
+    tool_calls_json TEXT NOT NULL,
+    pii_redacted INTEGER NOT NULL DEFAULT 0,
+    latency_ms INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_revoked_tokens_exp ON revoked_tokens(expires_at);
+  CREATE INDEX IF NOT EXISTS idx_audit_logs_school_time ON audit_logs(school_id, created_at);
+  CREATE INDEX IF NOT EXISTS idx_agent_runs_school_time ON agent_runs(school_id, created_at);
 `;
 
 function placeholders(sql) {

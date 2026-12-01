@@ -41,6 +41,18 @@ describe("suspended buoyancy apparatus geometry", () => {
     expect(insideLiquidHeight(bottom)).toBe(bottom.object.height);
   });
 
+  it("supports deeper suspended positions after full immersion while keeping displaced volume constant", () => {
+    const shallow = buoyancyGeometry({ objectVolumeCm3: 100, immersionPercent: 100, touchingBottom: false, extraDepthStep: 0 });
+    const mid = buoyancyGeometry({ objectVolumeCm3: 100, immersionPercent: 100, touchingBottom: false, extraDepthStep: 1 });
+    const deep = buoyancyGeometry({ objectVolumeCm3: 100, immersionPercent: 100, touchingBottom: false, extraDepthStep: 2 });
+    expect(mid.object.top).toBeGreaterThan(shallow.object.top);
+    expect(deep.object.top).toBeGreaterThan(mid.object.top);
+    expect(deep.object.bottom).toBeLessThan(deep.vessel.bottom);
+    expect(mid.displacedVolumeCm3).toBe(shallow.displacedVolumeCm3);
+    expect(deep.displacedVolumeCm3).toBe(shallow.displacedVolumeCm3);
+    expect(deep.surfaceY).toBe(shallow.surfaceY);
+  });
+
   it("rejects nonphysical input instead of creating invalid SVG coordinates", () => {
     for (const volume of [0, -1, 151, NaN, Infinity]) expect(() => buoyancyGeometry({ objectVolumeCm3: volume, immersionPercent: 25, touchingBottom: false })).toThrow(RangeError);
     for (const depth of [-1, 101, NaN]) expect(() => buoyancyGeometry({ objectVolumeCm3: 100, immersionPercent: depth, touchingBottom: false })).toThrow(RangeError);

@@ -94,13 +94,94 @@ export function calculateTransformerRatio(input: Parameters, requestedTime = 0):
   return { time, primaryVoltage: readingValid ? Math.SQRT2 * primaryRmsVoltage * Math.sin(TAU * p.frequency! * time) : primaryRmsVoltage, secondaryVoltage: readingValid ? Math.SQRT2 * secondaryRmsVoltage * Math.sin(TAU * p.frequency! * time) : 0, primaryRmsVoltage, secondaryRmsVoltage, primaryCurrentRms: primaryRmsVoltage > 0 ? secondaryPower / primaryRmsVoltage : 0, secondaryCurrentRms, primaryPower: secondaryPower, secondaryPower, turnsRatio, primaryTurns: p.primaryTurns!, secondaryTurns: p.secondaryTurns!, readingValid, inputMode: p.inputMode! };
 }
 
+export interface SensorRelayTransition {
+  time: number;
+  beforeRelay: number;
+  afterRelay: number;
+  temperature: number;
+}
+
+function solveClosedLoopSensor(p: Parameters, time: number, upperThreshold: number, lowerThreshold: number, relayAtStart: number) {
+  const tau = p.responseTime!;
+  const warmTarget = Math.max(p.temperatureStart!, p.temperatureEnd!, upperThreshold + 10);
+  const coolTarget = Math.min(p.temperatureStart!, p.temperatureEnd!, lowerThreshold - 10);
+  let cursor = 0;
+  let temp = p.temperatureStart!;
+  let relay = relayAtStart;
+  const transitions: SensorRelayTransition[] = [];
+
+  if (p.hysteresis === 0) {
+    const target = relay === 1 ? coolTarget : warmTarget;
+    const ratio = target === temp ? 0 : (p.threshold! - target) / (temp - target);
+    if (ratio > 0 && ratio < 1) {
+      const hit = -tau * Math.log(ratio);
+      if (hit <= time) {
+        if (hit > 0) transitions.push({ time: hit, beforeRelay: relay, afterRelay: 1, temperature: p.threshold! });
+        return { sensorTemperature: p.threshold!, environmentTemperature: p.threshold!, relayOn: 1, transitions };
+      }
+    }
+    const sensorTemperature = target + (temp - target) * Math.exp(-time / tau);
+    return { sensorTemperature, environmentTemperature: target, relayOn: relay, transitions };
+  }
+
+  for (let guard = 0; guard < 512 && cursor < time; guard += 1) {
+    const target = relay === 1 ? coolTarget : warmTarget;
+    const trip = relay === 1 ? lowerThreshold : upperThreshold;
+    const willCross = relay === 1 ? temp > trip && target < trip : temp < trip && target > trip;
+    if (!willCross) {
+      const elapsed = time - cursor;
+      temp = target + (temp - target) * Math.exp(-elapsed / tau);
+      cursor = time;
+      break;
+    }
+    const ratio = (trip - target) / (temp - target);
+    const dtHit = ratio > 0 && ratio < 1 ? -tau * Math.log(ratio) : Infinity;
+    if (cursor + dtHit > time) {
+      const elapsed = time - cursor;
+      temp = target + (temp - target) * Math.exp(-elapsed / tau);
+      cursor = time;
+      break;
+    }
+    cursor += dtHit;
+    temp = trip;
+    const nextRelay = relay === 1 ? 0 : 1;
+    transitions.push({ time: cursor, beforeRelay: relay, afterRelay: nextRelay, temperature: trip });
+    relay = nextRelay;
+  }
+  const activeTarget = relay === 1 ? coolTarget : warmTarget;
+  return { sensorTemperature: temp, environmentTemperature: activeTarget, relayOn: relay, transitions };
+}
+
+export function sensorRelayTransitions(input: Parameters, durationSeconds = 12): SensorRelayTransition[] {
+  const p = validatedHighSchoolParameters('sensor-control', input);
+  const end = boundedTime(durationSeconds, 12);
+  const upperThreshold = p.threshold! + p.hysteresis! / 2, lowerThreshold = p.threshold! - p.hysteresis! / 2;
+  const relayAtStart = p.temperatureStart! >= upperThreshold ? 1 : p.temperatureStart! <= lowerThreshold ? 0 : p.initialRelayOn!;
+  if (p.controlMode === 1) {
+    return solveClosedLoopSensor(p, end, upperThreshold, lowerThreshold, relayAtStart).transitions.filter((item) => item.time > 0 && item.time < end);
+  }
+  if (p.temperatureEnd === p.temperatureStart) return [];
+  const warming = p.temperatureEnd! > p.temperatureStart!;
+  const nextRelay = warming ? 1 : 0;
+  if (relayAtStart === nextRelay) return [];
+  const boundary = warming ? upperThreshold : lowerThreshold;
+  const ratio = (boundary - p.temperatureEnd!) / (p.temperatureStart! - p.temperatureEnd!);
+  if (!(ratio > 0 && ratio < 1)) return [];
+  const crossing = -p.responseTime! * Math.log(ratio);
+  return crossing > 0 && crossing < end ? [{ time: crossing, beforeRelay: relayAtStart, afterRelay: nextRelay, temperature: boundary }] : [];
+}
+
 export function calculateSensorControl(input: Parameters, requestedTime = 0): Record<string, number> {
   const p = validatedHighSchoolParameters('sensor-control', input);
   const time = boundedTime(requestedTime, 12), upperThreshold = p.threshold! + p.hysteresis! / 2, lowerThreshold = p.threshold! - p.hysteresis! / 2;
-  const sensorTemperature = p.temperatureEnd! + (p.temperatureStart! - p.temperatureEnd!) * Math.exp(-time / p.responseTime!);
   const relayAtStart = p.temperatureStart! >= upperThreshold ? 1 : p.temperatureStart! <= lowerThreshold ? 0 : p.initialRelayOn!;
+  if (p.controlMode === 1) {
+    const closedLoop = solveClosedLoopSensor(p, time, upperThreshold, lowerThreshold, relayAtStart);
+    return { time, sensorTemperature: closedLoop.sensorTemperature, environmentTemperature: closedLoop.environmentTemperature, outputVoltage: .025 * (closedLoop.sensorTemperature + 20), relayOn: closedLoop.relayOn, upperThreshold, lowerThreshold, controlMode: 1 };
+  }
+  const sensorTemperature = p.temperatureEnd! + (p.temperatureStart! - p.temperatureEnd!) * Math.exp(-time / p.responseTime!);
   const relayOn = sensorTemperature >= upperThreshold ? 1 : sensorTemperature <= lowerThreshold ? 0 : relayAtStart;
-  return { time, sensorTemperature, environmentTemperature: p.temperatureEnd!, outputVoltage: .025 * (sensorTemperature + 20), relayOn, upperThreshold, lowerThreshold };
+  return { time, sensorTemperature, environmentTemperature: p.temperatureEnd!, outputVoltage: .025 * (sensorTemperature + 20), relayOn, upperThreshold, lowerThreshold, controlMode: 0 };
 }
 
 export function calculateOilFilm(input: Parameters): Record<string, number> {
@@ -125,15 +206,28 @@ export function calculateFreeFall(input: Parameters, requestedTime = 0): Record<
   return { time, timeSquared: time ** 2, position, height, velocity, acceleration: p.gravity!, kineticEnergy, potentialEnergy, totalEnergy: kineticEnergy + potentialEnergy, durationSeconds };
 }
 
+export const PHOTOELECTRIC_ZERO_BIAS_FRACTION = 0.6;
+
 export function calculatePhotoelectricEffect(input: Parameters): Record<string, number> {
   const p = validatedHighSchoolParameters('photoelectric-effect', input);
   const photonEnergy = PLANCK_CONSTANT * p.frequencyTHz! * 1e12, photonEnergyEv = photonEnergy / ELEMENTARY_CHARGE;
   const maxKineticEnergyEv = Math.max(0, photonEnergyEv - p.workFunctionEv!), stoppingVoltage = maxKineticEnergyEv;
   const emissionAllowed = Number(maxKineticEnergyEv > 0), emitting = Number(emissionAllowed === 1 && p.opticalPowerMilliwatts! > 0);
   const saturationCurrent = emitting ? .1 * p.opticalPowerMilliwatts! * .001 / photonEnergy * ELEMENTARY_CHARGE : 0;
-  // Additional illustrative distribution assumption, not Einstein's maximum-energy law.
-  const fraction = p.collectorVoltage! >= 0 ? 1 : stoppingVoltage > 0 ? Math.max(0, 1 + p.collectorVoltage! / stoppingVoltage) : 0;
-  return { time: 0, frequencyTHz: p.frequencyTHz!, collectorVoltage: p.collectorVoltage!, photonEnergyEv, thresholdFrequencyTHz: p.workFunctionEv! * ELEMENTARY_CHARGE / PLANCK_CONSTANT / 1e12, maxKineticEnergyEv, stoppingVoltage, saturationCurrent, current: saturationCurrent * fraction, emissionAllowed, emitting };
+  // Smooth C1 collection efficiency: vanishes tangentially at U = -U_c, reaches a
+  // partial solid-angle collection fraction at U = 0, and approaches saturation for U > 0.
+  const u = p.collectorVoltage!;
+  let fraction = 0;
+  if (emitting && stoppingVoltage > 0 && u > -stoppingVoltage) {
+    if (u < 0) {
+      const retardingRatio = (u + stoppingVoltage) / stoppingVoltage;
+      fraction = PHOTOELECTRIC_ZERO_BIAS_FRACTION * retardingRatio * retardingRatio;
+    } else {
+      const saturationScale = Math.max(0.35, (1 - PHOTOELECTRIC_ZERO_BIAS_FRACTION) * stoppingVoltage / (2 * PHOTOELECTRIC_ZERO_BIAS_FRACTION));
+      fraction = 1 - (1 - PHOTOELECTRIC_ZERO_BIAS_FRACTION) * Math.exp(-u / saturationScale);
+    }
+  }
+  return { time: 0, frequencyTHz: p.frequencyTHz!, collectorVoltage: u, photonEnergyEv, thresholdFrequencyTHz: p.workFunctionEv! * ELEMENTARY_CHARGE / PLANCK_CONSTANT / 1e12, maxKineticEnergyEv, stoppingVoltage, saturationCurrent, current: saturationCurrent * fraction, collectionFraction: fraction, emissionAllowed, emitting };
 }
 
 export function calculateChargedParticleField(input: Parameters, requestedTime = 0): Record<string, number> {

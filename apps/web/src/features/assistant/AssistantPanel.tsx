@@ -28,6 +28,8 @@ export function HarnessPanel() {
   const panelOpen = useHarnessStore((state) => state.panelOpen);
   const session = useHarnessStore((state) => state.session);
   const asking = useHarnessStore((state) => state.asking);
+  const streamingText = useHarnessStore((state) => state.streamingText);
+  const activeToolLabel = useHarnessStore((state) => state.activeToolLabel);
   const hintLevel = useHarnessStore((state) => state.guidedHintLevel);
   const questionNotice = useHarnessStore((state) => state.questionNotice);
   const cancelQuestion = useHarnessStore((state) => state.cancelQuestion);
@@ -374,7 +376,13 @@ export function HarnessPanel() {
                       </div>
                     </article>
                   ))}
-                  {(asking || questionNotice) && <div className="harness-question-status" role="status"><span>{asking ? "光光正在根据提问时的实验信息思考…" : questionNotice}</span>{asking && <button type="button" onClick={cancelQuestion}>停止等待</button>}</div>}
+                  {asking && streamingText && (
+                    <article className="harness-message assistant streaming" aria-live="polite">
+                      <i><OrangeCatAvatar compact /></i>
+                      <div><small>橘猫实验员 · 光光 <b className="harness-source-tag deepseek-harness">实时生成中</b></small><p>{streamingText}</p></div>
+                    </article>
+                  )}
+                  {(asking || questionNotice) && <div className="harness-question-status" role="status"><span>{asking ? (activeToolLabel ?? "光光正在根据提问时的实验信息思考…") : questionNotice}</span>{asking && <button type="button" onClick={cancelQuestion}>停止等待</button>}</div>}
                   <div ref={streamEndRef} />
                 </div>
 

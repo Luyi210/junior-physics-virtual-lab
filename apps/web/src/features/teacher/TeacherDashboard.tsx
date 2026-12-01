@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { PlatformUser, TeachingClass, TeachingLesson, TeachingTask } from "@physics-lab/contracts";
-import { ArrowLeft, BarChart3, BookOpenCheck, Boxes, FlaskConical, Home, Menu, Radio, UserCog, Users, X } from "lucide-react";
+import { ArrowLeft, BarChart3, BookOpenCheck, Boxes, FlaskConical, Home, Menu, Radio, ShieldCheck, UserCog, Users, X } from "lucide-react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { BrandMark } from "../../shared/components/BrandMark";
 import { PageIntroduction } from "../../shared/components/PageIntroduction";
@@ -21,6 +21,7 @@ import { TeacherLoginPortal } from "./TeacherLoginPortal";
 import { TeacherRealClasses } from "./TeacherRealClasses";
 import { TeacherTeachingFlow } from "./TeacherTeachingFlow";
 import { TeacherLearningRecords } from "./TeacherLearningRecords";
+import { TeacherGovernancePanel } from "./TeacherGovernancePanel";
 import { TeacherClasses, TeacherLessons, TeacherLiveClassroom, TeacherOverview, TeacherReports } from "./sections/index";
 import { getTeacherSessionScope, isCurrentTeacherSessionScope, subscribeTeacherSessionScope, type TeacherSessionScope } from "../../data/teacherSessionScope";
 import { DEMO_ONLY, teacherApi, TeacherApiError } from "../../data/teacherApi";
@@ -31,7 +32,8 @@ const navigation = [
   { to: "/teacher/classes", label: "班级管理", eyebrow: "CLASSES", icon: Users },
   { to: "/teacher/lessons", label: "实验备课", eyebrow: "LESSON LAB", icon: BookOpenCheck },
   { to: "/teacher/live", label: "课堂控制台", eyebrow: "LIVE CONSOLE", icon: Radio },
-  { to: "/teacher/reports", label: "学情报告", eyebrow: "EVIDENCE", icon: BarChart3 }
+  { to: "/teacher/reports", label: "学情报告", eyebrow: "EVIDENCE", icon: BarChart3 },
+  { to: "/teacher/governance", label: "AI 治理与审计", eyebrow: "GOVERNANCE", icon: ShieldCheck }
 ];
 
 const routeTitles: Record<string, { eyebrow: string; title: string; description: string }> = {
@@ -40,7 +42,8 @@ const routeTitles: Record<string, { eyebrow: string; title: string; description:
   "/teacher/classes": { eyebrow: "CLASS COORDINATES", title: "班级管理", description: "组织班级与入口码，为实验课建立清晰边界。" },
   "/teacher/lessons": { eyebrow: "LESSON ENGINEERING", title: "实验备课", description: "从物理现象出发，设计问题、变量与课堂节奏。" },
   "/teacher/live": { eyebrow: "LIVE SIGNAL", title: "课堂控制台", description: "观察学习进程，在关键时刻向全班发布追问。" },
-  "/teacher/reports": { eyebrow: "LEARNING EVIDENCE", title: "学情报告", description: "用操作和观察证据复盘课堂，不做简单排名。" }
+  "/teacher/reports": { eyebrow: "LEARNING EVIDENCE", title: "学情报告", description: "用操作和观察证据复盘课堂，不做简单排名。" },
+  "/teacher/governance": { eyebrow: "AI GOVERNANCE & AUDIT", title: "AI 治理与审计", description: "实时监控本校 Token 配额、后端 Agent 运行轨迹与安全合规审计日志。" }
 };
 
 export function TeacherDashboard() {
@@ -237,6 +240,7 @@ export function TeacherDashboardContent({ scope }: { scope: TeacherSessionScope 
             <Route path="lessons" element={apiUser ? <TeacherTeachingFlow classes={remoteData.classes} lessons={remoteData.lessons} tasks={remoteData.tasks} onRefresh={refreshCurrentRemoteData} /> : <TeacherLessons workspace={workspace} onAdd={addLesson} onLaunch={launchLesson} />} />
             <Route path="live" element={<TeacherLiveClassroom workspace={workspace} activeLesson={activeLesson} onLaunch={launchLesson} onUpdate={updateLiveSession} onEnd={endLiveSession} />} />
             <Route path="reports" element={apiUser ? <TeacherLearningRecords key={apiUser.id} currentUser={apiUser} /> : <TeacherReports reports={workspace.reports} />} />
+            <Route path="governance" element={<TeacherGovernancePanel currentUser={apiUser} />} />
             <Route path="*" element={<Navigate to="/teacher" replace />} />
           </Routes>
         </section>

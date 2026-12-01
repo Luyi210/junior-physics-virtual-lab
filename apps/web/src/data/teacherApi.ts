@@ -308,8 +308,162 @@ export const teacherApi = {
   createFeedback: (sessionId: string, input: CreateLearningFeedbackRequest) => request<LearningFeedback>(TEACHER_TOKEN_KEY, `/sessions/${encodeURIComponent(sessionId)}/feedback`, { method: "POST", body: JSON.stringify(input) }, true, true),
   createTask: (input: { classId: string; lessonId: string; title: string; mode: TeachingTaskMode; status: "draft" | "published"; opensAt?: string | null; dueAt?: string | null; allowRetry: boolean }) => request<TeachingTask>(TEACHER_TOKEN_KEY, "/tasks", { method: "POST", body: JSON.stringify(input) }, true, true),
   updateTaskStatus: (taskId: string, status: TeachingTaskStatus) => request<TeachingTask>(TEACHER_TOKEN_KEY, `/tasks/${encodeURIComponent(taskId)}/status`, { method: "PATCH", body: JSON.stringify({ status }) }, true, true),
-  askGuangguang: (input: GuangguangChatRequest) => request<GuangguangChatReply>(TEACHER_TOKEN_KEY, "/guangguang/chat", { method: "POST", body: JSON.stringify(input) }, true, true)
+  askGuangguang: (input: GuangguangChatRequest) => request<GuangguangChatReply>(TEACHER_TOKEN_KEY, "/guangguang/chat", { method: "POST", body: JSON.stringify(input) }, true, true),
+  streamAgent: (input: AgentStreamRequest, callbacks: AgentStreamCallbacks = {}, signal?: AbortSignal) => streamAgentRequest(TEACHER_TOKEN_KEY, input, callbacks, signal, true),
+  auditLogs: (options?: { limit?: number; action?: string }) => {
+    const query = new URLSearchParams();
+    if (options?.limit) query.set("limit", String(options.limit));
+    if (options?.action) query.set("action", options.action);
+    const qs = query.toString();
+    return request<Array<Record<string, unknown>>>(TEACHER_TOKEN_KEY, `/audit/logs${qs ? `?${qs}` : ""}`, {}, true, true);
+  },
+  agentUsage: (days = 7) => request<Record<string, unknown>>(TEACHER_TOKEN_KEY, `/agent/usage?days=${encodeURIComponent(String(days))}`, {}, true, true),
+  agentRuns: (limit = 30) => request<Array<Record<string, unknown>>>(TEACHER_TOKEN_KEY, `/agent/runs?limit=${encodeURIComponent(String(limit))}`, {}, true, true),
+  async subscribeLiveClass(
+    classId: string,
+    callbacks: { onSnapshot?: (live: Record<string, unknown>) => void; onUpdate?: (payload: Record<string, unknown>) => void },
+    signal?: AbortSignal
+  ) {
+    if (!API_BASE_URL) throw new TeacherApiError(0, "API_NOT_CONFIGURED", DEMO_ONLY ? "演示版使用本地数据" : "线上版本尚未配置后台地址");
+    const teacher = teacherCredentials();
+    const response = await fetch(`${API_BASE_URL}/classes/${encodeURIComponent(classId)}/live/stream`, {
+      method: "GET",
+      signal,
+      headers: { accept: "text/event-stream", authorization: `Bearer ${teacher.teacherToken}` }
+    });
+    assertTeacherCredentials(teacher);
+    if (!response.ok || !response.body) throw new TeacherApiError(response.status, "LIVE_STREAM_FAILED", "实时课堂连接失败");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    const handleBlock = (block: string) => {
+      const ev = block.match(/^event:\s*(.+)$/m)?.[1]?.trim();
+      const raw = block.match(/^data:\s*(.+)$/m)?.[1];
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw) as Record<string, unknown>;
+        if (ev === "class.snapshot") callbacks.onSnapshot?.(data);
+        else if (ev === "class.update") callbacks.onUpdate?.(data);
+      } catch { /* ignore malformed frame */ }
+    };
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop() ?? "";
+      for (const b of blocks) if (b.trim() && !b.startsWith(":")) handleBlock(b);
+    }
+  }
 };
+
+export interface AgentStreamRequest {
+  scope: "junior" | "high-school";
+  persona?: "guangguang" | "lili" | "teacher";
+  question: string;
+  experimentId?: string | null;
+  experimentName?: string | null;
+  context?: Record<string, unknown>;
+  hasMeasurements?: boolean;
+  hasWarning?: boolean;
+}
+
+export interface AgentStreamCallbacks {
+  onDelta?: (chunk: string, accumulated: string) => void;
+  onToolCall?: (tool: { id: string; name: string; arguments: Record<string, unknown> }) => void;
+  onToolResult?: (tool: { id: string; name: string; durationMs: number; ok: boolean }) => void;
+  onFailover?: (info: { from: string; to: string }) => void;
+}
+
+export interface AgentStreamReply {
+  text: string;
+  mode: "agent-llm" | "agent-local";
+  model: string;
+  persona?: string;
+  toolCallCount: number;
+  latencyMs: number;
+}
+
+async function streamAgentRequest(
+  tokenKey: string,
+  input: AgentStreamRequest,
+  callbacks: AgentStreamCallbacks,
+  signal?: AbortSignal,
+  includeLegacy = false
+): Promise<AgentStreamReply> {
+  if (!API_BASE_URL) throw new TeacherApiError(0, "API_NOT_CONFIGURED", DEMO_ONLY ? "演示版使用本地数据" : "线上版本尚未配置后台地址");
+  const teacher = tokenKey === TEACHER_TOKEN_KEY ? teacherCredentials() : null;
+  const accessToken = teacher?.teacherToken ?? storedToken(tokenKey, includeLegacy);
+  const response = await fetch(`${API_BASE_URL}/agent/stream`, {
+    method: "POST",
+    signal,
+    headers: {
+      "content-type": "application/json",
+      accept: "text/event-stream",
+      ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {})
+    },
+    body: JSON.stringify(input)
+  });
+  if (teacher) assertTeacherCredentials(teacher);
+  if (!response.ok || !response.body) {
+    throw new TeacherApiError(response.status, "AGENT_STREAM_FAILED", "流式推演连接失败");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  let text = "";
+  let donePayload: Partial<AgentStreamReply> = {};
+
+  const dispatchBlock = (block: string) => {
+    const eventMatch = block.match(/^event:\s*(.+)$/m);
+    const dataMatch = block.match(/^data:\s*(.+)$/m);
+    if (!dataMatch) return;
+    const event = eventMatch ? eventMatch[1].trim() : "message";
+    let data: Record<string, unknown>;
+    try { data = JSON.parse(dataMatch[1]) as Record<string, unknown>; } catch { return; }
+    if (event === "agent.delta" && typeof data.text === "string") {
+      text += data.text;
+      callbacks.onDelta?.(data.text, text);
+    } else if (event === "agent.tool_call" && typeof data.name === "string") {
+      callbacks.onToolCall?.({ id: String(data.id ?? ""), name: data.name, arguments: (data.arguments as Record<string, unknown>) ?? {} });
+    } else if (event === "agent.tool_result" && typeof data.name === "string") {
+      callbacks.onToolResult?.({ id: String(data.id ?? ""), name: data.name, durationMs: Number(data.durationMs ?? 0), ok: Boolean(data.ok) });
+    } else if (event === "agent.failover") {
+      callbacks.onFailover?.({ from: String(data.from ?? ""), to: String(data.to ?? "") });
+    } else if (event === "agent.done") {
+      donePayload = {
+        mode: data.mode === "agent-llm" ? "agent-llm" : "agent-local",
+        model: String(data.model ?? "local-rules"),
+        persona: typeof data.persona === "string" ? data.persona : undefined,
+        toolCallCount: Number(data.toolCallCount ?? 0),
+        latencyMs: Number(data.latencyMs ?? 0)
+      };
+    } else if (event === "agent.error") {
+      throw new TeacherApiError(500, String(data.code ?? "AGENT_STREAM_ERROR"), String(data.message ?? "流式推演失败"));
+    }
+  };
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const blocks = buffer.split(/\r?\n\r?\n/);
+    buffer = blocks.pop() ?? "";
+    for (const block of blocks) {
+      if (block.trim()) dispatchBlock(block);
+    }
+  }
+  if (buffer.trim()) dispatchBlock(buffer);
+  if (teacher) assertTeacherCredentials(teacher);
+  return {
+    text: text.trim(),
+    mode: donePayload.mode ?? "agent-local",
+    model: donePayload.model ?? "local-rules",
+    persona: donePayload.persona,
+    toolCallCount: donePayload.toolCallCount ?? 0,
+    latencyMs: donePayload.latencyMs ?? 0
+  };
+}
 
 // Legacy unscoped classroom pointers and queues remain available for backup;
 // login/logout changes credentials, while v3 consumers enforce the new scope.
@@ -353,5 +507,6 @@ export const studentApi = {
   appendSessionEvents: (sessionId: string, events: Array<{ id: string; type: string; area: string; occurredAt: string; payload: Record<string, unknown> }>) => request<{ accepted: number }>(STUDENT_TOKEN_KEY, `/sessions/${encodeURIComponent(sessionId)}/events`, { method: "POST", body: JSON.stringify({ events }) }),
   addObservation: (sessionId: string, text: string) => request<{ id: string; sessionId: string; learnerId: string; text: string; createdAt: string }>(STUDENT_TOKEN_KEY, `/sessions/${encodeURIComponent(sessionId)}/observations`, { method: "POST", body: JSON.stringify({ text }) }),
   completeSession: (sessionId: string) => request<ExperimentSession>(STUDENT_TOKEN_KEY, `/sessions/${encodeURIComponent(sessionId)}/complete`, { method: "PATCH" }),
-  askGuangguang: (input: GuangguangChatRequest, signal?: AbortSignal) => request<GuangguangChatReply>(STUDENT_TOKEN_KEY, "/guangguang/chat", { method: "POST", body: JSON.stringify(input), signal })
+  askGuangguang: (input: GuangguangChatRequest, signal?: AbortSignal) => request<GuangguangChatReply>(STUDENT_TOKEN_KEY, "/guangguang/chat", { method: "POST", body: JSON.stringify(input), signal }),
+  streamAgent: (input: AgentStreamRequest, callbacks: AgentStreamCallbacks = {}, signal?: AbortSignal) => streamAgentRequest(STUDENT_TOKEN_KEY, input, callbacks, signal)
 };

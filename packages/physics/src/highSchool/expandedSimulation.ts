@@ -67,30 +67,25 @@ export function createExpandedModel(id: HighSchoolExperimentId, p: Record<string
       series = [line(rows,'primaryVoltage','原线圈瞬时电压','time','物理时间','s','V'),line(rows,'secondaryVoltage','副线圈瞬时电压','time','物理时间','s','V'),line(characteristic,'secondaryRmsVoltage','固定原线圈条件U₂—N₂','secondaryTurns','副线圈匝数','匝','V')]; equations = ['U₂/U₁=N₂/N₁（交流有效值）','U₁I₁=U₂I₂（理想纯阻负载）']; if (!at(0).readingValid) warnings.push('直流不属于本交流稳态模型；副边0是无效占位，不是直流接通瞬态预测。'); break;
     }
     case 'sensor-control': {
-      at = t => calculators.calculateSensorControl(p,t); durationSeconds = 12; const rows = scan(0,12,at,240);
-      // A relay is binary. Add both sides of the analytically determined
-      // threshold crossing so the graph has a vertical jump, not a fictitious
-      // interval of partly-on states between two regular samples.
-      const initial = rows[0]!, warming = p.temperatureEnd! > p.temperatureStart!;
-      const nextRelay = warming ? 1 : 0;
-      const relayRows = [...rows];
-      if (p.temperatureEnd !== p.temperatureStart && initial.relayOn !== nextRelay) {
-        const boundary = warming ? initial.upperThreshold! : initial.lowerThreshold!;
-        const ratio = (boundary - p.temperatureEnd!) / (p.temperatureStart! - p.temperatureEnd!);
-        if (ratio > 0 && ratio < 1) {
-          const crossing = -p.responseTime! * Math.log(ratio);
-          if (crossing > 0 && crossing < durationSeconds) {
-            const atCrossing = at(crossing);
-            for (let index = relayRows.length - 1; index >= 0; index--) {
-              if (Math.abs(relayRows[index]!.time! - crossing) < 1e-10) relayRows.splice(index, 1);
-            }
-            relayRows.push({ ...atCrossing, relayOn: initial.relayOn! }, { ...atCrossing, relayOn: nextRelay });
-            relayRows.sort((a,b) => a.time! - b.time!);
-          }
-        }
+      at = t => calculators.calculateSensorControl(p,t); durationSeconds = 12;
+      const transitions = calculators.sensorRelayTransitions(p, durationSeconds);
+      const sampleTimes = [...new Set([...scan(0,12,t=>({time:t}),240).map(s=>s.time!), ...transitions.map(item=>item.time)])].sort((a,b)=>a-b);
+      const rows = sampleTimes.map(at);
+      // A relay is binary. Add both sides of every analytically determined
+      // threshold crossing so the graph has vertical jumps, not fictitious
+      // intervals of partly-on states between two regular samples.
+      const relayRows: State[] = [];
+      for (const row of rows) {
+        const hit = transitions.find(item => Math.abs(item.time - row.time!) < 1e-10);
+        if (hit) relayRows.push({ ...row, relayOn: hit.beforeRelay }, { ...row, relayOn: hit.afterRelay });
+        else relayRows.push(row);
       }
-      metricFields = [['sensorTemperature','传感器温度','°C'],['environmentTemperature','环境温度','°C'],['outputVoltage','传感器电压','V'],['relayOn','阈值开关开启',''],['upperThreshold','开启阈值','°C'],['lowerThreshold','关闭阈值','°C']];
-      series = [line(rows,'sensorTemperature','响应温度—时间','time','时间','s','°C'),line(rows,'outputVoltage','输出电压—时间','time','时间','s','V'),line(relayRows,'relayOn','带滞回开关—时间','time','时间','s','')]; equations = ['Tₛ=T末+(T初−T末)e^(−t/τ)','V=0.025(Tₛ+20)','达上阈值开，达下阈值关，区间内保持']; break;
+      metricFields = [['sensorTemperature','传感器温度','°C'],['environmentTemperature','当前等效目标温度','°C'],['outputVoltage','传感器电压','V'],['relayOn','阈值开关开启',''],['upperThreshold','开启阈值','°C'],['lowerThreshold','关闭阈值','°C']];
+      series = [line(rows,'sensorTemperature','响应温度—时间','time','时间','s','°C'),line(rows,'outputVoltage','输出电压—时间','time','时间','s','V'),line(relayRows,'relayOn','带滞回开关—时间','time','时间','s','')];
+      equations = p.controlMode === 1
+        ? ['闭环分段指数：T(t)=T目标+(T段初−T目标)e^(−Δt/τ)','V=0.025(Tₛ+20)','越上限开启降温，达下限关闭回温']
+        : ['Tₛ=T末+(T初−T末)e^(−t/τ)','V=0.025(Tₛ+20)','达上阈值开，达下阈值关，区间内保持'];
+      break;
     }
     case 'oil-film': {
       at = () => calculators.calculateOilFilm(p);
@@ -116,7 +111,7 @@ export function createExpandedModel(id: HighSchoolExperimentId, p: Record<string
       // The zero endpoint marks the theoretical threshold, not a measured
       // stopping potential in a region without photoelectron emission.
       emissionRows[0] = { ...emissionRows[0]!, stoppingVoltage: 0 };
-      series = [line(emissionRows,'stoppingVoltage','正超额能量区：理论遏止电压—频率（零端点为阈值）','frequencyTHz','光频率','THz','V'),line(scan(-5,5,collectorVoltage=>calculators.calculatePhotoelectricEffect({...p,collectorVoltage})),'current','附加均匀能量分布假设的I—V','collectorVoltage','收集极电压','V','A')]; equations = ['K最大=hν−W（hν>W）','eU遏止=K最大','饱和电流=0.1 eP/(hν)（有发射时）']; break;
+      series = [line(emissionRows,'stoppingVoltage','正超额能量区：理论遏止电压—频率（零端点为阈值）','frequencyTHz','光频率','THz','V'),line(scan(-5,5,collectorVoltage=>calculators.calculatePhotoelectricEffect({...p,collectorVoltage}),200),'current','平滑趋近饱和的光电流伏安曲线 I—U','collectorVoltage','收集极电压','V','A')]; equations = ['K最大=hν−W（hν>W）','eU遏止=K最大','饱和电流=0.1 eP/(hν)（正向电压加速趋近饱和）']; break;
     }
     case 'charged-particle-field': {
       at = t => calculators.calculateChargedParticleField(p,t); durationSeconds = 1; const rows = scan(0,1,at,480);

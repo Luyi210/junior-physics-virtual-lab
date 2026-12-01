@@ -11,11 +11,12 @@ export function MechanicsApparatus3D({ experimentId: id, parameters: p, simulati
   const s = simulation.state;
   if (id === 'centripetal-force') {
     const point = radialScene(s).world;
-    const inward: Point3 = [point[0] + (s.force ? s.forceX / s.force * .8 : 0), point[1], point[2] - (s.force ? s.forceY / s.force * .8 : 0)];
+    const forceLen = s.force > 0 ? Math.min(1.85, .35 + .26 * Math.sqrt(s.force)) : 0;
+    const inward: Point3 = [point[0] + (s.force ? s.forceX / s.force * forceLen : 0), point[1], point[2] - (s.force ? s.forceY / s.force * forceLen : 0)];
     return <Bench><Disc position={[0, -.79, 0]} radius={3.15} color="#b1bfa1" /><Disc position={[0, -.65, 0]} radius={.18} color="#385c44" />
       <Line points={Array.from({ length: 97 }, (_, i): Point3 => [p.radius * 3 * Math.cos(i / 96 * 2 * Math.PI), -.7, p.radius * 3 * Math.sin(i / 96 * 2 * Math.PI)])} color="#708767" dashed dashSize={.12} gapSize={.1} />
       <Rod start={[0, -.5, 0]} end={point} color="#496e50" radius={.018} /><Bead position={point} />{s.force > 0 && <Arrow3D start={point} end={inward} />}
-      <Label position={[0, 1.1, 0]}>F向心 {formatMeasurement(s.force)} N · 箭头示方向</Label>
+      <Label position={[0, 1.1, 0]}>F向心 {formatMeasurement(s.force)} N · 箭长随力增大</Label>
       <SceneAction position={[-2.5, -.8, 2.5]} label="减小半径" onClick={onChange && (() => onChange({ radius: Math.max(.1, p.radius - .1) }))} />
       <SceneAction position={[2.5, -.8, 2.5]} label="增大半径" onClick={onChange && (() => onChange({ radius: Math.min(1, p.radius + .1) }))} />
     </Bench>;

@@ -73,3 +73,20 @@ export function calculateDoubleSlitBrightPosition(parameters: DoubleSlitParamete
   if (Math.abs(delta) >= d) return null;
   return delta * Math.sqrt(distance * distance / (d * d - delta * delta) + 0.25);
 }
+
+/** Approximate CIE/Bruton visible-spectrum RGB hex for 380..750 nm (with UV/IR endpoints). */
+export function wavelengthToVisibleHex(wavelengthNm: number): string {
+  if (!Number.isFinite(wavelengthNm)) return "#bd6436";
+  if (wavelengthNm < 380) return "#7c3aed";
+  if (wavelengthNm > 750) return "#991b1b";
+  let r = 0; let g = 0; let b = 0;
+  if (wavelengthNm < 440) { r = (440 - wavelengthNm) / 60; b = 1; }
+  else if (wavelengthNm < 490) { g = (wavelengthNm - 440) / 50; b = 1; }
+  else if (wavelengthNm < 510) { g = 1; b = (510 - wavelengthNm) / 20; }
+  else if (wavelengthNm < 580) { r = (wavelengthNm - 510) / 70; g = 1; }
+  else if (wavelengthNm < 645) { r = 1; g = (645 - wavelengthNm) / 65; }
+  else { r = 1; }
+  const edge = wavelengthNm < 420 ? 0.35 + 0.65 * (wavelengthNm - 380) / 40 : wavelengthNm > 700 ? 0.35 + 0.65 * (750 - wavelengthNm) / 50 : 1;
+  const ch = (v: number) => Math.round(255 * Math.pow(Math.max(0, Math.min(1, v * edge)), 0.8)).toString(16).padStart(2, "0");
+  return `#${ch(r)}${ch(g)}${ch(b)}`;
+}

@@ -1,0 +1,398 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="5000" height="4540" viewBox="0 0 5000 4540">
+<defs>
+  <radialGradient id="bg" cx="52%" cy="14%" r="100%"><stop stop-color="#112D42"/><stop offset="0.45" stop-color="#0B1C2B"/><stop offset="1" stop-color="#07121F"/></radialGradient>
+  <linearGradient id="flow" x1="0" x2="1"><stop stop-color="#1A5A68"/><stop offset="0.5" stop-color="#184B76"/><stop offset="1" stop-color="#483D75"/></linearGradient>
+  <linearGradient id="live" x1="0" x2="1"><stop stop-color="#0B3A43"/><stop offset="1" stop-color="#102E43"/></linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#59CDBF"/></marker>
+  <style><![CDATA[
+    @font-face{font-family:CN;src:local('STHeiti'),local('Hiragino Sans GB'),local('PingFang SC')}
+    @font-face{font-family:LATIN;src:local('Helvetica Neue'),local('Arial')}
+  ]]></style>
+</defs>
+<rect x="0" y="0" width="5000" height="4540" rx="0" fill="url(#bg)" stroke="none" stroke-width="0" />
+<circle cx="4520" cy="90" r="340" fill="#2D7BA0" opacity="0.07"/>
+<circle cx="340" cy="2650" r="360" fill="#7B5CBF" opacity="0.045"/>
+<text x="105" y="94" fill="#72EAD9" font-family="LATIN" font-size="29" font-weight="700" text-anchor="start">PHYSICS LAB  /  PRODUCT × TECHNOLOGY MAP</text>
+<text x="105" y="178" fill="#F7FCFF" font-family="CN" font-size="66" font-weight="750" text-anchor="start">格物实验室 · 产品与技术全景图</text>
+<text x="107" y="230" fill="#A8C2D2" font-family="CN" font-size="30" font-weight="400" text-anchor="start">从实验交互、物理模型、智能辅导到课堂数据与发布部署｜依据当前仓库代码绘制</text>
+<rect x="3610" y="130" width="340" height="46" rx="23" fill="#124642" stroke="none" stroke-width="0" />
+<text x="3780.0" y="163" fill="#8CE9D6" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">已在公开演示站运行</text>
+<rect x="3980" y="130" width="415" height="46" rx="23" fill="#584323" stroke="none" stroke-width="0" />
+<text x="4187.5" y="163" fill="#FFD08C" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">代码已实现，需后台上线</text>
+<rect x="4425" y="130" width="390" height="46" rx="23" fill="#313B5A" stroke="none" stroke-width="0" />
+<text x="4620.0" y="163" fill="#B8C4E2" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">规划中的上线环节</text>
+<text x="105" y="323" fill="#6AE8DA" font-family="CN" font-size="27" font-weight="700" text-anchor="start">01</text>
+<text x="190" y="323" fill="#F4FAFF" font-family="CN" font-size="41" font-weight="700" text-anchor="start">用户与学习闭环</text>
+<text x="670" y="323" fill="#99B1C1" font-family="CN" font-size="27" font-weight="400" text-anchor="start">一次操作怎样变成可观察、可解释、可保存的实验过程</text>
+<path d="M105 347 L4895 347" fill="none" stroke="#27485C" stroke-width="2" stroke-linecap="round"/>
+<rect x="105" y="369" width="4790" height="124" rx="22" fill="url(#flow)" stroke="#387F93" stroke-width="2" />
+<text x="160" y="449" fill="#F4FAFF" font-family="CN" font-size="31" font-weight="700" text-anchor="start">电脑 / 手机打开网页</text>
+<text x="850" y="449" fill="#88E9DC" font-family="CN" font-size="42" font-weight="700" text-anchor="start">→</text>
+<text x="950" y="449" fill="#F4FAFF" font-family="CN" font-size="31" font-weight="700" text-anchor="start">选实验 · 调参数</text>
+<text x="1640" y="449" fill="#88E9DC" font-family="CN" font-size="42" font-weight="700" text-anchor="start">→</text>
+<text x="1740" y="449" fill="#F4FAFF" font-family="CN" font-size="31" font-weight="700" text-anchor="start">物理模型实时求值</text>
+<text x="2430" y="449" fill="#88E9DC" font-family="CN" font-size="42" font-weight="700" text-anchor="start">→</text>
+<text x="2560" y="449" fill="#F4FAFF" font-family="CN" font-size="31" font-weight="700" text-anchor="start">二维 / 三维装置 + 读数</text>
+<text x="3250" y="449" fill="#88E9DC" font-family="CN" font-size="42" font-weight="700" text-anchor="start">→</text>
+<text x="3400" y="449" fill="#F4FAFF" font-family="CN" font-size="31" font-weight="700" text-anchor="start">光光 / 力力提示</text>
+<text x="4090" y="449" fill="#88E9DC" font-family="CN" font-size="42" font-weight="700" text-anchor="start">→</text>
+<text x="4200" y="449" fill="#F4FAFF" font-family="CN" font-size="31" font-weight="700" text-anchor="start">记录 · 报告 · 反馈</text>
+<text x="105" y="586" fill="#6AE8DA" font-family="CN" font-size="27" font-weight="700" text-anchor="start">02</text>
+<text x="190" y="586" fill="#F4FAFF" font-family="CN" font-size="41" font-weight="700" text-anchor="start">用户看得见的完整功能</text>
+<text x="670" y="586" fill="#99B1C1" font-family="CN" font-size="27" font-weight="400" text-anchor="start">首页统一入口；初中、高中和教师空间在同一网页内</text>
+<path d="M105 610 L4895 610" fill="none" stroke="#27485C" stroke-width="2" stroke-linecap="round"/>
+<rect x="105" y="635" width="1150" height="666" rx="28" fill="#0D2131" stroke="#28485C" stroke-width="2" />
+<rect x="105" y="635" width="9" height="666" rx="4" fill="#68E6D4" stroke="none" stroke-width="0" />
+<text x="153" y="691" fill="#68E6D4" font-family="CN" font-size="24" font-weight="700" text-anchor="start">JUNIOR / 学生实验</text>
+<text x="153" y="754" fill="#F4FAFF" font-family="CN" font-size="43" font-weight="700" text-anchor="start">初中探索空间</text>
+<text x="153" y="799" fill="#A9C0D0" font-family="CN" font-size="24" font-weight="400" text-anchor="start">六大领域，按主题自由进入</text>
+<rect x="1000" y="666" width="220" height="46" rx="23" fill="#124642" stroke="none" stroke-width="0" />
+<text x="1110.0" y="699" fill="#8CE9D6" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">公开可体验</text>
+<path d="M153 829 L1207 829" fill="none" stroke="#34566A" stroke-width="2" stroke-linecap="round"/>
+<text x="157" y="887" fill="#68E6D4" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="189" y="887" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">光学：透镜、成像、光具座、视力矫正</text>
+<text x="157" y="938" fill="#68E6D4" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="189" y="938" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">声学：频率、振幅、传播与波形</text>
+<text x="157" y="989" fill="#68E6D4" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="189" y="989" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">力学：杠杆、运动、浮力等装置</text>
+<text x="157" y="1040" fill="#68E6D4" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="189" y="1040" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">电学：串并联、电流、电压与开关</text>
+<text x="157" y="1091" fill="#68E6D4" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="189" y="1091" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">热学：加热、温度变化与曲线</text>
+<text x="157" y="1142" fill="#68E6D4" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="189" y="1142" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">测量：天平、量筒、密度与读数</text>
+<text x="157" y="1193" fill="#68E6D4" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="189" y="1193" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">拖动、调参、复位、撤销与数据导出</text>
+<rect x="1300" y="635" width="1150" height="666" rx="28" fill="#0D2131" stroke="#28485C" stroke-width="2" />
+<rect x="1300" y="635" width="9" height="666" rx="4" fill="#87AEFF" stroke="none" stroke-width="0" />
+<text x="1348" y="691" fill="#87AEFF" font-family="CN" font-size="24" font-weight="700" text-anchor="start">SENIOR / 高中实验</text>
+<text x="1348" y="754" fill="#F4FAFF" font-family="CN" font-size="43" font-weight="700" text-anchor="start">高中实验室</text>
+<text x="1348" y="799" fill="#A9C0D0" font-family="CN" font-size="24" font-weight="400" text-anchor="start">24 项开放实验 · 独立工作台</text>
+<rect x="2195" y="666" width="220" height="46" rx="23" fill="#124642" stroke="none" stroke-width="0" />
+<text x="2305.0" y="699" fill="#8CE9D6" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">公开可体验</text>
+<path d="M1348 829 L2402 829" fill="none" stroke="#34566A" stroke-width="2" stroke-linecap="round"/>
+<text x="1352" y="887" fill="#87AEFF" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="1384" y="887" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">运动、力、电磁、光学与近代物理</text>
+<text x="1352" y="938" fill="#87AEFF" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="1384" y="938" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">单摆、碰撞、电表、折射等重点器材</text>
+<text x="1352" y="989" fill="#87AEFF" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="1384" y="989" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">参数、时钟、装置、图表、状态读数</text>
+<text x="1352" y="1040" fill="#87AEFF" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="1384" y="1040" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">自动采样与手动读数分别记录</text>
+<text x="1352" y="1091" fill="#87AEFF" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="1384" y="1091" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">控制变量、拟合和测量分析</text>
+<text x="1352" y="1142" fill="#87AEFF" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="1384" y="1142" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">电脑三维观察；手机默认二维</text>
+<text x="1352" y="1193" fill="#87AEFF" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="1384" y="1193" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">本地档案、CSV 与生活联系讲解</text>
+<rect x="2495" y="635" width="1150" height="666" rx="28" fill="#0D2131" stroke="#28485C" stroke-width="2" />
+<rect x="2495" y="635" width="9" height="666" rx="4" fill="#FFC58A" stroke="none" stroke-width="0" />
+<text x="2543" y="691" fill="#FFC58A" font-family="CN" font-size="24" font-weight="700" text-anchor="start">AI TUTORS / 实验辅导</text>
+<text x="2543" y="754" fill="#F4FAFF" font-family="CN" font-size="43" font-weight="700" text-anchor="start">光光 + 力力</text>
+<text x="2543" y="799" fill="#A9C0D0" font-family="CN" font-size="24" font-weight="400" text-anchor="start">结合当前实验状态的分步引导</text>
+<rect x="3370" y="666" width="240" height="46" rx="23" fill="#124642" stroke="none" stroke-width="0" />
+<text x="3490.0" y="699" fill="#8CE9D6" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">本地规则可用</text>
+<path d="M2543 829 L3597 829" fill="none" stroke="#34566A" stroke-width="2" stroke-linecap="round"/>
+<text x="2547" y="887" fill="#FFC58A" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="2579" y="887" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">光光：初中实验与器材操作辅导</text>
+<text x="2547" y="938" fill="#FFC58A" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="2579" y="938" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">力力：高中 24 项实验专属辅导</text>
+<text x="2547" y="989" fill="#FFC58A" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="2579" y="989" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">读取参数、状态、读数及操作证据</text>
+<text x="2547" y="1040" fill="#FFC58A" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="2579" y="1040" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">三级提示：观察 → 操作 → 自检</text>
+<text x="2547" y="1091" fill="#FFC58A" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="2579" y="1091" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">错误条件提醒、追问、生活案例</text>
+<text x="2547" y="1142" fill="#FFC58A" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="2579" y="1142" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">本地规则在演示站可用</text>
+<text x="2547" y="1193" fill="#FFC58A" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="2579" y="1193" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">在线模型增强需后台与密钥服务</text>
+<rect x="3690" y="635" width="1205" height="666" rx="28" fill="#0D2131" stroke="#28485C" stroke-width="2" />
+<rect x="3690" y="635" width="9" height="666" rx="4" fill="#D8A5F2" stroke="none" stroke-width="0" />
+<text x="3738" y="691" fill="#D8A5F2" font-family="CN" font-size="24" font-weight="700" text-anchor="start">TEACHING / 教学协同</text>
+<text x="3738" y="754" fill="#F4FAFF" font-family="CN" font-size="43" font-weight="700" text-anchor="start">学生 + 教师工作台</text>
+<text x="3738" y="799" fill="#A9C0D0" font-family="CN" font-size="24" font-weight="400" text-anchor="start">演示页可看完整教学流程</text>
+<rect x="4590" y="666" width="270" height="46" rx="23" fill="#584323" stroke="none" stroke-width="0" />
+<text x="4725.0" y="699" fill="#FFD08C" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">教学后台待上线</text>
+<path d="M3738 829 L4847 829" fill="none" stroke="#34566A" stroke-width="2" stroke-linecap="round"/>
+<text x="3742" y="887" fill="#D8A5F2" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="3774" y="887" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">学生：任务入口、实验笔记、报告</text>
+<text x="3742" y="938" fill="#D8A5F2" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="3774" y="938" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">教师：总览、班级、备课、课堂</text>
+<text x="3742" y="989" fill="#D8A5F2" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="3774" y="989" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">任务布置、学习记录、报告与反馈</text>
+<text x="3742" y="1040" fill="#D8A5F2" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="3774" y="1040" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">学校账号、权限与班级隔离</text>
+<text x="3742" y="1091" fill="#D8A5F2" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="3774" y="1091" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">当前公开站为演示模式和样例数据</text>
+<text x="3742" y="1142" fill="#D8A5F2" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="3774" y="1142" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">真实账号、跨设备同步需启动 API</text>
+<text x="3742" y="1193" fill="#D8A5F2" font-family="CN" font-size="29" font-weight="700" text-anchor="start">•</text>
+<text x="3774" y="1193" fill="#DCEAF2" font-family="CN" font-size="29" font-weight="400" text-anchor="start">原始仪器记录须明确选择后入报告</text>
+<text x="105" y="1395" fill="#6AE8DA" font-family="CN" font-size="27" font-weight="700" text-anchor="start">03</text>
+<text x="190" y="1395" fill="#F4FAFF" font-family="CN" font-size="41" font-weight="700" text-anchor="start">技术组合与核心模块</text>
+<text x="670" y="1395" fill="#99B1C1" font-family="CN" font-size="27" font-weight="400" text-anchor="start">视图展示和物理计算分离；前端、后台按数据契约共用核心包</text>
+<path d="M105 1419 L4895 1419" fill="none" stroke="#27485C" stroke-width="2" stroke-linecap="round"/>
+<rect x="105" y="1445" width="4790" height="137" rx="23" fill="#0F2D3B" stroke="#32717A" stroke-width="2" />
+<text x="151" y="1500" fill="#8DEBDE" font-family="LATIN" font-size="35" font-weight="700" text-anchor="start">apps/web  ·  React 19 + TypeScript + Vite 7</text>
+<text x="151" y="1548" fill="#E0EEF5" font-family="CN" font-size="29" font-weight="400" text-anchor="start">React Router / Zustand 组织路由与状态；SVG / Canvas / Konva 绘图；Three.js + React Three Fiber / Drei 呈现可用的三维实验场景；响应式布局与二维回退。</text>
+<rect x="105" y="1625" width="920" height="505" rx="25" fill="#102737" stroke="#315368" stroke-width="2" />
+<rect x="105" y="1625" width="920" height="9" rx="4" fill="#76E5DA" stroke="none" stroke-width="0" />
+<text x="144" y="1693" fill="#76E5DA" font-family="LATIN" font-size="34" font-weight="700" text-anchor="start">packages/physics</text>
+<text x="144" y="1737" fill="#F1FAFF" font-family="CN" font-size="26" font-weight="650" text-anchor="start">可信的物理计算层</text>
+<path d="M144 1766 L986 1766" fill="none" stroke="#35546A" stroke-width="2" stroke-linecap="round"/>
+<text x="148" y="1822" fill="#76E5DA" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="181" y="1822" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">初中六领域纯计算模型</text>
+<text x="148" y="1870" fill="#76E5DA" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="181" y="1870" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">高中 24 项参数与仿真</text>
+<text x="148" y="1918" fill="#76E5DA" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="181" y="1918" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">边界、单位、状态有效性</text>
+<text x="148" y="1966" fill="#76E5DA" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="181" y="1966" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">测量值和理论值区分</text>
+<text x="148" y="2014" fill="#76E5DA" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="181" y="2014" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">曲线、拟合与证据分析</text>
+<text x="148" y="2062" fill="#76E5DA" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="181" y="2062" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">不依赖页面或大模型</text>
+<rect x="1073" y="1625" width="920" height="505" rx="25" fill="#102737" stroke="#315368" stroke-width="2" />
+<rect x="1073" y="1625" width="920" height="9" rx="4" fill="#F7BF7F" stroke="none" stroke-width="0" />
+<text x="1112" y="1693" fill="#F7BF7F" font-family="LATIN" font-size="34" font-weight="700" text-anchor="start">packages/knowledge</text>
+<text x="1112" y="1737" fill="#F1FAFF" font-family="CN" font-size="26" font-weight="650" text-anchor="start">课程知识与生活联系</text>
+<path d="M1112 1766 L1954 1766" fill="none" stroke="#35546A" stroke-width="2" stroke-linecap="round"/>
+<text x="1116" y="1822" fill="#F7BF7F" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="1149" y="1822" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">初高中实验目录</text>
+<text x="1116" y="1870" fill="#F7BF7F" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="1149" y="1870" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">教材内容与概念图谱</text>
+<text x="1116" y="1918" fill="#F7BF7F" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="1149" y="1918" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">生活情境和原理讲解</text>
+<text x="1116" y="1966" fill="#F7BF7F" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="1149" y="1966" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">课堂实验注册表</text>
+<text x="1116" y="2014" fill="#F7BF7F" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="1149" y="2014" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">知识检索与依据组织</text>
+<text x="1116" y="2062" fill="#F7BF7F" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="1149" y="2062" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">前后端读取同一知识源</text>
+<rect x="2041" y="1625" width="920" height="505" rx="25" fill="#102737" stroke="#315368" stroke-width="2" />
+<rect x="2041" y="1625" width="920" height="9" rx="4" fill="#A7BFFF" stroke="none" stroke-width="0" />
+<text x="2080" y="1693" fill="#A7BFFF" font-family="LATIN" font-size="34" font-weight="700" text-anchor="start">packages/harness</text>
+<text x="2080" y="1737" fill="#F1FAFF" font-family="CN" font-size="26" font-weight="650" text-anchor="start">光光、力力的辅导规则</text>
+<path d="M2080 1766 L2922 1766" fill="none" stroke="#35546A" stroke-width="2" stroke-linecap="round"/>
+<text x="2084" y="1822" fill="#A7BFFF" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="2117" y="1822" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">实验上下文校验</text>
+<text x="2084" y="1870" fill="#A7BFFF" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="2117" y="1870" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">操作证据与错误诊断</text>
+<text x="2084" y="1918" fill="#A7BFFF" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="2117" y="1918" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">分级提示和追问规则</text>
+<text x="2084" y="1966" fill="#A7BFFF" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="2117" y="1966" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">本地回退与边界说明</text>
+<text x="2084" y="2014" fill="#A7BFFF" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="2117" y="2014" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">助手与实验状态桥接</text>
+<text x="2084" y="2062" fill="#A7BFFF" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="2117" y="2062" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">禁止旧答复替代新测量</text>
+<rect x="3009" y="1625" width="920" height="505" rx="25" fill="#102737" stroke="#315368" stroke-width="2" />
+<rect x="3009" y="1625" width="920" height="9" rx="4" fill="#D4A7F5" stroke="none" stroke-width="0" />
+<text x="3048" y="1693" fill="#D4A7F5" font-family="LATIN" font-size="34" font-weight="700" text-anchor="start">packages/contracts</text>
+<text x="3048" y="1737" fill="#F1FAFF" font-family="CN" font-size="26" font-weight="650" text-anchor="start">统一的数据约定</text>
+<path d="M3048 1766 L3890 1766" fill="none" stroke="#35546A" stroke-width="2" stroke-linecap="round"/>
+<text x="3052" y="1822" fill="#D4A7F5" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="3085" y="1822" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">前后端共享类型</text>
+<text x="3052" y="1870" fill="#D4A7F5" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="3085" y="1870" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">请求与响应结构</text>
+<text x="3052" y="1918" fill="#D4A7F5" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="3085" y="1918" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">实验、任务与报告约束</text>
+<text x="3052" y="1966" fill="#D4A7F5" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="3085" y="1966" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">减少页面与 API 口径偏差</text>
+<text x="3052" y="2014" fill="#D4A7F5" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="3085" y="2014" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">支撑身份隔离和同步</text>
+<text x="3052" y="2062" fill="#D4A7F5" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="3085" y="2062" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">辅助架构边界检查</text>
+<rect x="3977" y="1625" width="918" height="505" rx="25" fill="#102737" stroke="#315368" stroke-width="2" />
+<rect x="3977" y="1625" width="918" height="9" rx="4" fill="#93D4E8" stroke="none" stroke-width="0" />
+<text x="4016" y="1693" fill="#93D4E8" font-family="LATIN" font-size="34" font-weight="700" text-anchor="start">apps/optics-research</text>
+<text x="4016" y="1737" fill="#F1FAFF" font-family="CN" font-size="26" font-weight="650" text-anchor="start">独立的光学研究工具</text>
+<path d="M4016 1766 L4856 1766" fill="none" stroke="#35546A" stroke-width="2" stroke-linecap="round"/>
+<text x="4020" y="1822" fill="#93D4E8" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="4053" y="1822" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">光学论文相关研究应用</text>
+<text x="4020" y="1870" fill="#93D4E8" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="4053" y="1870" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">与教学网页分开维护</text>
+<text x="4020" y="1918" fill="#93D4E8" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="4053" y="1918" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">不属于学生实验入口</text>
+<text x="4020" y="1966" fill="#93D4E8" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="4053" y="1966" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">可为后续课程研究提供资料</text>
+<text x="4020" y="2014" fill="#93D4E8" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="4053" y="2014" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">同仓库独立应用</text>
+<text x="4020" y="2062" fill="#93D4E8" font-family="CN" font-size="32" font-weight="700" text-anchor="start">›</text>
+<text x="4053" y="2062" fill="#D4E4EF" font-family="CN" font-size="27" font-weight="400" text-anchor="start">不作为已上线教学能力</text>
+<text x="105" y="2230" fill="#6AE8DA" font-family="CN" font-size="27" font-weight="700" text-anchor="start">04</text>
+<text x="190" y="2230" fill="#F4FAFF" font-family="CN" font-size="41" font-weight="700" text-anchor="start">数据与智能服务</text>
+<text x="670" y="2230" fill="#99B1C1" font-family="CN" font-size="27" font-weight="400" text-anchor="start">公开演示站保存本机数据；学校级协作需要独立 API 与数据库</text>
+<path d="M105 2254 L4895 2254" fill="none" stroke="#27485C" stroke-width="2" stroke-linecap="round"/>
+<rect x="105" y="2276" width="1500" height="635" rx="27" fill="#0D2B35" stroke="#387A79" stroke-width="2" />
+<text x="151" y="2342" fill="#8DEAD6" font-family="CN" font-size="39" font-weight="700" text-anchor="start">A  当前公开演示：浏览器本机</text>
+<path d="M151 2366 L1559 2366" fill="none" stroke="#316966" stroke-width="2" stroke-linecap="round"/>
+<text x="159" y="2430" fill="#DDEBF1" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• GitHub Pages 承载前端静态文件</text>
+<text x="159" y="2492" fill="#DDEBF1" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• localStorage / IndexedDB 保存本机记录</text>
+<text x="159" y="2554" fill="#DDEBF1" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 访客与演示身份分开呈现</text>
+<text x="159" y="2616" fill="#DDEBF1" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 实验操作、读数、笔记与 CSV 导出</text>
+<text x="159" y="2678" fill="#DDEBF1" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 光光 / 力力本地规则无需云端模型</text>
+<text x="159" y="2740" fill="#DDEBF1" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 刷新、换设备不会自动同步学校数据</text>
+<text x="159" y="2802" fill="#DDEBF1" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 教师区显示演示流程与样例内容</text>
+<rect x="1324" y="2305" width="230" height="46" rx="23" fill="#124642" stroke="none" stroke-width="0" />
+<text x="1439.0" y="2338" fill="#8CE9D6" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">已运行</text>
+<rect x="1650" y="2276" width="1700" height="635" rx="27" fill="#2D2A24" stroke="#8D6C40" stroke-width="2" />
+<text x="1695" y="2342" fill="#FFD395" font-family="CN" font-size="39" font-weight="700" text-anchor="start">B  已开发的教学后台：apps/api</text>
+<path d="M1696 2366 L3304 2366" fill="none" stroke="#7B6545" stroke-width="2" stroke-linecap="round"/>
+<text x="1704" y="2430" fill="#F0E9DB" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• Node.js 24 服务：账号、学校、班级与权限</text>
+<text x="1704" y="2492" fill="#F0E9DB" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 课堂任务、会话、学习报告及教师反馈</text>
+<text x="1704" y="2554" fill="#F0E9DB" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 请求鉴权、数据隔离、限流和异常降级</text>
+<text x="1704" y="2616" fill="#F0E9DB" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• SQLite 本地模式 / PostgreSQL 部署选项</text>
+<text x="1704" y="2678" fill="#F0E9DB" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 知识图谱检索与 RAG 辅助回答</text>
+<text x="1704" y="2740" fill="#F0E9DB" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• DeepSeek SDK；可选向量检索 / 重排服务</text>
+<text x="1704" y="2802" fill="#F0E9DB" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 正式 AI 回答取决于配置、密钥与服务状态</text>
+<rect x="3070" y="2305" width="225" height="46" rx="23" fill="#584323" stroke="none" stroke-width="0" />
+<text x="3182.5" y="2338" fill="#FFD395" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">未上线</text>
+<rect x="3395" y="2276" width="1500" height="635" rx="27" fill="#1F253D" stroke="#6975A8" stroke-width="2" />
+<text x="3440" y="2342" fill="#BFCBFF" font-family="CN" font-size="39" font-weight="700" text-anchor="start">C  正式上线后的数据流</text>
+<path d="M3440 2366 L4848 2366" fill="none" stroke="#616D96" stroke-width="2" stroke-linecap="round"/>
+<text x="3449" y="2430" fill="#E0E3F3" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 学生 / 教师登录 → 后台身份验证</text>
+<text x="3449" y="2492" fill="#E0E3F3" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 班级任务 → 实验操作 → 学习报告</text>
+<text x="3449" y="2554" fill="#E0E3F3" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 报告版本 → 教师反馈 → 学生修订</text>
+<text x="3449" y="2616" fill="#E0E3F3" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 实验上下文 → 助手服务 → 引导回复</text>
+<text x="3449" y="2678" fill="#E0E3F3" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 后台数据存独立库，按学校与身份隔离</text>
+<text x="3449" y="2740" fill="#E0E3F3" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 当前 GitHub 演示站不提供这条云端闭环</text>
+<text x="3449" y="2802" fill="#E0E3F3" font-family="CN" font-size="29" font-weight="400" text-anchor="start">• 服务器联通与真实手机验收仍需完成</text>
+<rect x="4635" y="2305" width="225" height="46" rx="23" fill="#343B66" stroke="none" stroke-width="0" />
+<text x="4747.5" y="2338" fill="#C5CCFF" font-family="CN" font-size="23" font-weight="700" text-anchor="middle">待验收</text>
+<path d="M1605 2574 L1641 2574" fill="none" stroke="#70E5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="11 8" marker-end="url(#arrow)"/>
+<path d="M3350 2574 L3385 2574" fill="none" stroke="#FFD395" stroke-width="5" stroke-linecap="round" stroke-dasharray="11 8" marker-end="url(#arrow)"/>
+<text x="105" y="3015" fill="#6AE8DA" font-family="CN" font-size="27" font-weight="700" text-anchor="start">05</text>
+<text x="190" y="3015" fill="#F4FAFF" font-family="CN" font-size="41" font-weight="700" text-anchor="start">工程交付与部署路线</text>
+<text x="670" y="3015" fill="#99B1C1" font-family="CN" font-size="27" font-weight="400" text-anchor="start">两条路径服务同一套网页代码；腾讯云路径还没有对外开放</text>
+<path d="M105 3039 L4895 3039" fill="none" stroke="#27485C" stroke-width="2" stroke-linecap="round"/>
+<rect x="105" y="3065" width="2350" height="413" rx="26" fill="url(#live)" stroke="#3C9291" stroke-width="2" />
+<text x="150" y="3131" fill="#8DEAD6" font-family="CN" font-size="38" font-weight="700" text-anchor="start">公开演示路径  ·  当前可访问</text>
+<text x="150" y="3197" fill="#E3F1F5" font-family="CN" font-size="30" font-weight="400" text-anchor="start">代码提交</text>
+<text x="410" y="3197" fill="#71E5D6" font-family="CN" font-size="38" font-weight="700" text-anchor="start">→</text>
+<text x="485" y="3197" fill="#E3F1F5" font-family="LATIN" font-size="30" font-weight="400" text-anchor="start">GitHub Actions</text>
+<text x="995" y="3197" fill="#71E5D6" font-family="CN" font-size="38" font-weight="700" text-anchor="start">→</text>
+<text x="1070" y="3197" fill="#E3F1F5" font-family="CN" font-size="30" font-weight="400" text-anchor="start">类型 / 测试 / 知识评估 / 构建</text>
+<text x="1840" y="3197" fill="#71E5D6" font-family="CN" font-size="38" font-weight="700" text-anchor="start">→</text>
+<text x="1905" y="3197" fill="#E3F1F5" font-family="LATIN" font-size="30" font-weight="400" text-anchor="start">GitHub Pages</text>
+<path d="M150 3229 L2409 3229" fill="none" stroke="#357374" stroke-width="2" stroke-linecap="round"/>
+<text x="150" y="3290" fill="#A4DDF1" font-family="LATIN" font-size="30" font-weight="400" text-anchor="start">https://luyi210.github.io/junior-physics-virtual-lab/</text>
+<text x="150" y="3363" fill="#D8E9EF" font-family="CN" font-size="29" font-weight="400" text-anchor="start">合并初中 + 高中 + 教师演示；访客即开即用；本机保存记录。</text>
+<text x="150" y="3418" fill="#A9D8D2" font-family="CN" font-size="28" font-weight="400" text-anchor="start">此站不承载真实学校账号、跨设备同步或在线模型服务。</text>
+<rect x="2500" y="3065" width="2395" height="413" rx="26" fill="#202940" stroke="#7681A9" stroke-width="2" stroke-dasharray="15 10"/>
+<text x="2545" y="3131" fill="#CCD4FF" font-family="CN" font-size="38" font-weight="700" text-anchor="start">独立正式路径  ·  服务器上线后启用</text>
+<text x="2545" y="3197" fill="#E6E9FA" font-family="CN" font-size="30" font-weight="400" text-anchor="start">腾讯云服务器</text>
+<text x="2880" y="3197" fill="#C3C9FF" font-family="CN" font-size="38" font-weight="700" text-anchor="start">→</text>
+<text x="2955" y="3197" fill="#E6E9FA" font-family="LATIN" font-size="30" font-weight="400" text-anchor="start">DNS / HTTPS / Nginx</text>
+<text x="3645" y="3197" fill="#C3C9FF" font-family="CN" font-size="38" font-weight="700" text-anchor="start">→</text>
+<text x="3720" y="3197" fill="#E6E9FA" font-family="CN" font-size="30" font-weight="400" text-anchor="start">独立 Web + API + 数据库</text>
+<path d="M2545 3229 L4849 3229" fill="none" stroke="#5C6689" stroke-width="2" stroke-linecap="round"/>
+<text x="2545" y="3290" fill="#C4D8FF" font-family="LATIN" font-size="30" font-weight="400" text-anchor="start">physics.xianghuiacademy.cn</text>
+<text x="2545" y="3363" fill="#E2E5F5" font-family="CN" font-size="29" font-weight="400" text-anchor="start">与原有网站分站点、分进程、分目录；教师和学生数据走后台。</text>
+<text x="2545" y="3418" fill="#C5CCEA" font-family="CN" font-size="28" font-weight="400" text-anchor="start">子域名 DNS、证书、服务启动及端到端验收尚未完成。</text>
+<text x="105" y="3595" fill="#6AE8DA" font-family="CN" font-size="27" font-weight="700" text-anchor="start">06</text>
+<text x="190" y="3595" fill="#F4FAFF" font-family="CN" font-size="41" font-weight="700" text-anchor="start">实验入口总览</text>
+<text x="670" y="3595" fill="#99B1C1" font-family="CN" font-size="27" font-weight="400" text-anchor="start">列出课堂注册表中的 21 个初中入口与高中目录中的 24 项开放实验</text>
+<path d="M105 3619 L4895 3619" fill="none" stroke="#27485C" stroke-width="2" stroke-linecap="round"/>
+<rect x="105" y="3645" width="2350" height="748" rx="26" fill="#0E2A35" stroke="#3D8B86" stroke-width="2" />
+<rect x="2500" y="3645" width="2395" height="748" rx="26" fill="#13243B" stroke="#687DB0" stroke-width="2" />
+<text x="151" y="3706" fill="#8BEADB" font-family="CN" font-size="37" font-weight="700" text-anchor="start">初中 · 21 个课堂实验入口</text>
+<text x="2545" y="3706" fill="#B6CCFF" font-family="CN" font-size="37" font-weight="700" text-anchor="start">高中 · 24 项开放实验</text>
+<path d="M151 3730 L2409 3730" fill="none" stroke="#3A716E" stroke-width="2" stroke-linecap="round"/>
+<path d="M2545 3730 L4849 3730" fill="none" stroke="#4B6387" stroke-width="2" stroke-linecap="round"/>
+<text x="155" y="3792" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">01</text>
+<text x="207" y="3792" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">光的反射与折射</text>
+<text x="155" y="3868" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">02</text>
+<text x="207" y="3868" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">凸透镜成像</text>
+<text x="155" y="3944" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">03</text>
+<text x="207" y="3944" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">力与运动</text>
+<text x="155" y="4020" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">04</text>
+<text x="207" y="4020" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">串并联电路</text>
+<text x="155" y="4096" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">05</text>
+<text x="207" y="4096" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">声音的特性</text>
+<text x="155" y="4172" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">06</text>
+<text x="207" y="4172" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">物态变化</text>
+<text x="155" y="4248" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">07</text>
+<text x="207" y="4248" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">质量与密度</text>
+<text x="900" y="3792" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">08</text>
+<text x="952" y="3792" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">光的反射定律</text>
+<text x="900" y="3868" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">09</text>
+<text x="952" y="3868" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">声音的产生与传播</text>
+<text x="900" y="3944" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">10</text>
+<text x="952" y="3944" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">响度、音调与音色</text>
+<text x="900" y="4020" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">11</text>
+<text x="952" y="4020" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">运动与速度</text>
+<text x="900" y="4096" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">12</text>
+<text x="952" y="4096" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">滑动摩擦力</text>
+<text x="900" y="4172" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">13</text>
+<text x="952" y="4172" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">杠杆平衡</text>
+<text x="900" y="4248" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">14</text>
+<text x="952" y="4248" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">浮力与浮沉</text>
+<text x="1645" y="3792" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">15</text>
+<text x="1697" y="3792" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">串联与并联电路</text>
+<text x="1645" y="3868" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">16</text>
+<text x="1697" y="3868" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">欧姆定律</text>
+<text x="1645" y="3944" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">17</text>
+<text x="1697" y="3944" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">电功率与电能</text>
+<text x="1645" y="4020" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">18</text>
+<text x="1697" y="4020" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">电磁铁</text>
+<text x="1645" y="4096" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">19</text>
+<text x="1697" y="4096" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">水的沸腾</text>
+<text x="1645" y="4172" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">20</text>
+<text x="1697" y="4172" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">蒸发与蒸发降温</text>
+<text x="1645" y="4248" fill="#6DD9CD" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">21</text>
+<text x="1697" y="4248" fill="#E0EFF2" font-family="CN" font-size="26" font-weight="400" text-anchor="start">不规则固体密度</text>
+<text x="2550" y="3792" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">01</text>
+<text x="2602" y="3792" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">小车运动与速度—时间图像</text>
+<text x="2550" y="3860" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">02</text>
+<text x="2602" y="3860" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">加速度与合力、质量</text>
+<text x="2550" y="3928" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">03</text>
+<text x="2602" y="3928" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">平抛运动的分解</text>
+<text x="2550" y="3996" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">04</text>
+<text x="2602" y="3996" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">单摆周期与重力加速度</text>
+<text x="2550" y="4064" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">05</text>
+<text x="2602" y="4064" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">电源电动势与内阻测量</text>
+<text x="2550" y="4132" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">06</text>
+<text x="2602" y="4132" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">双缝干涉测量波长</text>
+<text x="2550" y="4200" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">07</text>
+<text x="2602" y="4200" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">弹簧伸长与弹力</text>
+<text x="2550" y="4268" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">08</text>
+<text x="2602" y="4268" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">两个力的矢量合成</text>
+<text x="3300" y="3792" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">09</text>
+<text x="3352" y="3792" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">机械能守恒检验</text>
+<text x="3300" y="3860" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">10</text>
+<text x="3352" y="3860" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">向心力的影响因素</text>
+<text x="3300" y="3928" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">11</text>
+<text x="3352" y="3928" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">电容器充放电</text>
+<text x="3300" y="3996" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">12</text>
+<text x="3352" y="3996" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">游标卡尺与螺旋测微器</text>
+<text x="3300" y="4064" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">13</text>
+<text x="3352" y="4064" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">金属丝电阻率</text>
+<text x="3300" y="4132" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">14</text>
+<text x="3352" y="4132" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">多用电表的选择与读数</text>
+<text x="3300" y="4200" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">15</text>
+<text x="3352" y="4200" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">一维碰撞与动量</text>
+<text x="3300" y="4268" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">16</text>
+<text x="3352" y="4268" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">玻璃折射率测量</text>
+<text x="4050" y="3792" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">17</text>
+<text x="4102" y="3792" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">感应电流方向</text>
+<text x="4050" y="3860" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">18</text>
+<text x="4102" y="3860" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">变压器电压与匝数</text>
+<text x="4050" y="3928" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">19</text>
+<text x="4102" y="3928" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">传感器自动控制</text>
+<text x="4050" y="3996" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">20</text>
+<text x="4102" y="3996" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">油膜估测分子尺度</text>
+<text x="4050" y="4064" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">21</text>
+<text x="4102" y="4064" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">等温气体压强与体积</text>
+<text x="4050" y="4132" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">22</text>
+<text x="4102" y="4132" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">自由落体的模型与测量</text>
+<text x="4050" y="4200" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">23</text>
+<text x="4102" y="4200" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">光电效应的频率阈值</text>
+<text x="4050" y="4268" fill="#A5BEFF" font-family="LATIN" font-size="24" font-weight="700" text-anchor="start">24</text>
+<text x="4102" y="4268" fill="#E3E9FA" font-family="CN" font-size="25" font-weight="400" text-anchor="start">带电粒子轨迹设计</text>
+<text x="151" y="4360" fill="#86A9AA" font-family="LATIN" font-size="24" font-weight="400" text-anchor="start">数据源：packages/knowledge/src/classroomExperiments.ts</text>
+<text x="2545" y="4360" fill="#9AAED2" font-family="LATIN" font-size="24" font-weight="400" text-anchor="start">数据源：packages/knowledge/src/highSchool/catalog.ts</text>
+<text x="105" y="4480" fill="#B6CAD6" font-family="CN" font-size="27" font-weight="400" text-anchor="start">图例：青色 = 当前公开演示可用；琥珀色 = 后台代码已具备但服务未上线；紫色虚线 = 后续部署 / 验收。虚拟模型不等同实体测量。</text>
+<text x="4895" y="4480" fill="#7897A9" font-family="LATIN" font-size="25" font-weight="600" text-anchor="end">SOURCE-BASED  ·  2026-11-21</text>
+</svg>

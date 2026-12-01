@@ -187,12 +187,24 @@ describe('optics electromagnetism and modern boundaries',()=>{
     const offTime = -Math.log((39 - 20) / (60 - 20));
     expect(off.points.filter(point => Math.abs(point.x - offTime) < 1e-10).map(point => point.y)).toEqual([1, 0]);
   });
-  it('photoelectric intensity changes current but not stopping potential, below threshold cannot emit',()=>{
+  it('photoelectric intensity changes current but not stopping potential, zero bias is partial and forward voltage approaches saturation smoothly',()=>{
     const a=model.calculatePhotoelectricEffect({}), b=model.calculatePhotoelectricEffect({opticalPowerMilliwatts:2});expect(b.stoppingVoltage).toBe(a.stoppingVoltage);expect(b.current).toBeCloseTo(a.current!*2,12);
     expect(a.maxKineticEnergyEv).toBeCloseTo(model.PLANCK_CONSTANT*800e12/model.ELEMENTARY_CHARGE-2,12);
+    const zeroBias=model.calculatePhotoelectricEffect({collectorVoltage:0}), pos1=model.calculatePhotoelectricEffect({collectorVoltage:1}), pos4=model.calculatePhotoelectricEffect({collectorVoltage:4});
+    expect(zeroBias.current).toBeGreaterThan(0);expect(zeroBias.current).toBeLessThan(zeroBias.saturationCurrent!);
+    expect(pos1.current).toBeGreaterThan(zeroBias.current!);expect(pos4.current).toBeGreaterThan(pos1.current!);expect(pos4.current).toBeLessThanOrEqual(pos4.saturationCurrent!);
     const below=model.calculatePhotoelectricEffect({frequencyTHz:100,opticalPowerMilliwatts:5});expect(below.emissionAllowed).toBe(0);expect(below.current).toBe(0);
     expect(model.calculatePhotoelectricEffect({opticalPowerMilliwatts:0}).emitting).toBe(0);
     expect(model.calculatePhotoelectricEffect({collectorVoltage:-a.stoppingVoltage!}).current).toBeCloseTo(0,14);
+  });
+  it('closed-loop sensor thermostat switches actuator repeatedly to keep temperature oscillating between hysteresis bounds',()=>{
+    const p={controlMode:1,temperatureStart:20,temperatureEnd:60,threshold:40,hysteresis:4,responseTime:.6,initialRelayOn:0};
+    const transitions=model.sensorRelayTransitions(p,12);
+    expect(transitions.length).toBeGreaterThanOrEqual(4);
+    expect(transitions[0]!.beforeRelay).toBe(0);expect(transitions[0]!.afterRelay).toBe(1);expect(transitions[0]!.temperature).toBeCloseTo(42,12);
+    expect(transitions[1]!.beforeRelay).toBe(1);expect(transitions[1]!.afterRelay).toBe(0);expect(transitions[1]!.temperature).toBeCloseTo(38,12);
+    const late=model.calculateSensorControl(p,10);
+    expect(late.sensorTemperature).toBeGreaterThanOrEqual(38);expect(late.sensorTemperature).toBeLessThanOrEqual(42);
   });
   it('Lorentz sign, circle centre, speed conservation and derivative use the same analytic trajectory',()=>{
     const s=model.calculateChargedParticleField({},.05);expect(s.y).toBeLessThan(0);expect(s.ay).toBeLessThan(0);expect(s.radius).toBeCloseTo(200,12);

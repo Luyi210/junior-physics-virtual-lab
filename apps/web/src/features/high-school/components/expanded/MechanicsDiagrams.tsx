@@ -10,13 +10,15 @@ export function MechanicsDiagram({ experimentId: id, parameters: p, simulation, 
   const s = simulation.state;
   if (id === 'centripetal-force') {
     const { center, point } = radialScene(s);
-    return <DiagramFrame title="转盘与径向合力" description="俯视；铜色箭头表示径向合力方向，箭长不表示大小">
+    const forceArrowLength = Math.min(125, 22 + 18 * Math.sqrt(s.force));
+    const speedArrowLength = Math.min(115, 22 + 16 * Math.sqrt(s.speed));
+    return <DiagramFrame title="转盘与径向合力" description="俯视；铜色箭头表示向心力，绿色箭头表示线速度，箭长均随大小单调变化">
       <circle cx={center.x} cy={center.y} r="139" fill="#e6ead9" stroke="#7f9272" strokeWidth="2" />
       <circle data-orbit-radius={p.radius} cx={center.x} cy={center.y} r={p.radius * 125} fill="none" stroke="#7a9170" strokeDasharray="5 4" />
       <path d={`M${center.x} ${center.y}L${point.x} ${point.y}`} stroke="#455f45" strokeWidth="2" />
       <circle cx={center.x} cy={center.y} r="5" fill="#355d44" /><circle data-particle="centripetal" cx={point.x} cy={point.y} r="11" fill="#b7683b" />
-      {s.force > 0 && <Arrow from={point} to={{ x: point.x + s.forceX / s.force * 50, y: point.y - s.forceY / s.force * 50 }} label="F向心" />}
-      {s.speed > 0 && <Arrow from={point} to={{ x: point.x + s.vx / s.speed * 50, y: point.y - s.vy / s.speed * 50 }} color="#416e52" label="v方向" />}
+      {s.force > 0 && <Arrow from={point} to={{ x: point.x + s.forceX / s.force * forceArrowLength, y: point.y - s.forceY / s.force * forceArrowLength }} label="F向心" />}
+      {s.speed > 0 && <Arrow from={point} to={{ x: point.x + s.vx / s.speed * speedArrowLength, y: point.y - s.vy / s.speed * speedArrowLength }} color="#416e52" label="v方向" />}
       <Readout x={450} y={80} label="径向合力" value={s.force} unit="N" /><Readout x={450} y={142} label="线速度大小" value={s.speed} unit="m/s" />
       <Readout x={450} y={204} label="旋转半径" value={p.radius} unit="m" />
       <Action x={235} y={340} label="半径 −0.1 m" onClick={onChange && (() => onChange({ radius: Math.max(.1, p.radius - .1) }))} />

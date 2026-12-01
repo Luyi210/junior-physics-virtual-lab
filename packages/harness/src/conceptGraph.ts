@@ -377,11 +377,11 @@ const measurementConcepts: HarnessConceptNode[] = [
   }),
   domainConcept("measurement", {
     id: "measurement.liquid-density", module: "measurement-liquid-density", title: "测量液体密度",
-    inquiryQuestion: "怎样排除容器质量的影响，得到液体净质量与体积？",
+    inquiryQuestion: "怎样排除容器质量和烧杯挂壁残留的影响，准确得到倒出液体的质量与体积？",
     prerequisites: ["天平", "量筒"],
-    evidenceCriteria: ["容器质量单独测量或去皮", "液体质量扣除容器质量", "量筒平视凹液面最低处并分析残留误差"],
-    misconceptions: [{ id: "container-included", claim: "装有液体的容器总质量可以直接除以液体体积", triggers: ["总质量除体积", "烧杯和液体一起算", "不用减容器"], correction: "密度计算中的质量必须是液体净质量，应扣除容器质量或先完成去皮。", probe: "分别记录空容器和容器加液体的质量，再求差。" }],
-    hintLadder: ["先测空容器质量或进行去皮。", "测容器和液体总质量，求出液体净质量。", "读取液体体积并计算密度，同时说明转移残留可能造成的误差。"],
+    evidenceCriteria: ["先测烧杯与液体总质量m₁", "倒出部分液体后测烧杯与剩余液体总质量m₂", "量筒平视凹液面最低处并对比残留误差"],
+    misconceptions: [{ id: "container-included", claim: "装有液体的容器总质量可以直接除以液体体积，或先测空杯再全部倒入量筒最准", triggers: ["总质量除体积", "烧杯和液体一起算", "不用减容器", "先测空杯再全倒"], correction: "应采用剩余质量法：先测烧杯和液体总质量m₁，倒出一部分入量筒测V，再测烧杯和剩余液体总质量m₂，用(m₁−m₂)/V计算，避免烧杯内壁残留导致体积偏小、密度偏大。", probe: "比较“倒出前后两次总质量求差”与“先测空杯再全倒入量筒”哪种不会受杯壁残留影响？" }],
+    hintLadder: ["先向烧杯装入适量待测液体，测出烧杯与液体总质量m₁。", "将一部分液体倒入量筒平视读取体积V，再测烧杯与剩余液体的总质量m₂。", "用(m₁−m₂)/V计算密度，并对比“先空杯后全倒入”挂壁残留为何使结果偏大。"],
     connections: ["牛奶品质", "盐水配制", "液体分选"]
   })
 ];

@@ -9,12 +9,24 @@ import {
 
 import { getSessionLearningRecord, listTaskLearningRecords, saveSessionLearningRecord, validateLearningRecord } from "./learning-records.js";
 import { createSessionLearningFeedback, listSessionLearningFeedback, validateLearningFeedback } from "./learning-feedback.js";
-import { deleteLearnerMemory, listLearnerMemories, upsertLearnerMemory, validateLearnerMemoryDraft } from "./learner-memory.js";
-import { runPhysicsTutorAgent } from "@physics-lab/harness/agent";
 import { validateLiliRequest } from "./lili.js";
+import { createBackendAgentService } from "./agent-engine.js";
+import { isTokenRevoked, listAuditLogs, recordAuditLog, revokeToken } from "./safety-guard.js";
+import { handleAgentRoutes } from "./routes-agent.js";
+import { createRealtimeBus } from "./realtime-bus.js";
+import { createRateLimiter } from "./rate-limiter.js";
 
-const loginAttempts = new Map();
+const defaultLoginLimiter = createRateLimiter({ windowMs: 60_000, max: 12 });
 export const API_COMPATIBILITY = "desktop-managed-accounts-v1";
+
+function clientIp(request, config) {
+  if (config.trustProxy) {
+    const forwarded = request.headers["x-forwarded-for"];
+    const first = typeof forwarded === "string" ? forwarded.split(",")[0]?.trim() : "";
+    if (first) return first;
+  }
+  return request.socket?.remoteAddress ?? "unknown";
+}
 
 function corsHeaders(request, config) {
   const origin = request.headers.origin;
@@ -26,6 +38,10 @@ function corsHeaders(request, config) {
     "access-control-max-age": "600",
     vary: "Origin",
     "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    ...(config.production ? { "strict-transport-security": "max-age=31536000; includeSubDomains" } : {}),
     "cache-control": "no-store"
   };
 }
@@ -35,9 +51,10 @@ async function authenticate(request, db, config) {
   const token = typeof header === "string" && header.startsWith("Bearer ") ? header.slice(7) : "";
   const payload = verifyAccessToken(token, config);
   if (!payload) throw new ApiError(401, "AUTH_REQUIRED", "需要有效的登录令牌");
+  if (payload.jti && await isTokenRevoked(db, payload.jti)) throw new ApiError(401, "AUTH_REVOKED", "登录会话已退出或失效，请重新登录");
   const user = await findUser(db, payload.sub);
   if (!user || user.schoolId !== payload.schoolId || user.role !== payload.role || user.status !== "active") throw new ApiError(401, "AUTH_INVALID", "登录身份已经失效");
-  return user;
+  return { user, tokenPayload: payload };
 }
 
 function requireRole(user, ...roles) {
@@ -52,14 +69,10 @@ function match(pathname, pattern) {
   return Object.fromEntries(names.map((name, index) => [name, decodeURIComponent(result[index + 1])]));
 }
 
-function throttleLogin(request) {
-  const address = request.socket.remoteAddress ?? "unknown";
-  const now = Date.now();
-  const record = loginAttempts.get(address) ?? { count: 0, resetAt: now + 60_000 };
-  if (now > record.resetAt) { record.count = 0; record.resetAt = now + 60_000; }
-  record.count += 1;
-  loginAttempts.set(address, record);
-  if (record.count > 12) throw new ApiError(429, "LOGIN_RATE_LIMIT", "登录尝试过于频繁，请稍后再试");
+async function throttleLogin(request, config, limiter) {
+  const address = clientIp(request, config);
+  const verdict = await limiter.check(`login:${address}`);
+  if (!verdict.allowed) throw new ApiError(429, "LOGIN_RATE_LIMIT", "登录尝试过于频繁，请稍后再试");
 }
 
 function validateEvents(body) {
@@ -73,7 +86,10 @@ function validateEvents(body) {
   }));
 }
 
-export function createApiHandler({ db, config, guangguang, lili }) {
+export function createApiHandler({ db, config, guangguang, lili, agent, realtimeBus, loginLimiter }) {
+  const agentService = agent ?? createBackendAgentService(config);
+  const bus = realtimeBus ?? createRealtimeBus();
+  const authLimiter = loginLimiter ?? defaultLoginLimiter;
   return async function handle(request, response) {
     const id = requestId(request);
     const headers = corsHeaders(request, config);
@@ -84,28 +100,49 @@ export function createApiHandler({ db, config, guangguang, lili }) {
 
       if (request.method === "GET" && path === "/api/health") {
         const guangguangStatus = guangguang?.status?.() ?? { enabled: false, provider: "rules", model: "local" };
-        const capabilities = ["managed-teacher-accounts", "managed-student-accounts", "class-membership", "teaching-tasks", "experiment-evidence", "structured-learning-records", "learning-feedback", "agent-state-graph", "learner-long-term-memory"];
+        const agentStatus = agentService?.status?.() ?? { enabled: false, streaming: false };
+        const capabilities = ["managed-teacher-accounts", "managed-student-accounts", "class-membership", "teaching-tasks", "experiment-evidence", "structured-learning-records", "learning-feedback", "agent-state-graph", "learner-long-term-memory", "backend-agent-runtime", "agent-sse-stream", "token-revocation", "audit-logs", "minor-content-safety", "agent-run-observability", "school-token-quota", "classroom-live-sse", "pluggable-rate-limiter"];
         if (guangguangStatus.enabled) capabilities.push("deepseek-harness-guangguang");
         if (guangguangStatus.rag?.vector?.ready) capabilities.push("semantic-vector-rag");
         if (lili) capabilities.push("high-school-lili");
-        return sendJson(response, 200, { status: "ok", service: "physics-lab-api", version: "0.1.0", compatibility: API_COMPATIBILITY, capabilities, database: db.dialect, guangguang: guangguangStatus, lili: lili?.status?.() ?? { enabled: false }, time: new Date().toISOString() }, id, headers);
+        return sendJson(response, 200, { status: "ok", service: "physics-lab-api", version: "0.1.0", compatibility: API_COMPATIBILITY, capabilities, database: db.dialect, guangguang: guangguangStatus, lili: lili?.status?.() ?? { enabled: false }, agent: agentStatus, time: new Date().toISOString() }, id, headers);
       }
 
+      const ip = clientIp(request, config);
       if (request.method === "POST" && path === "/api/auth/login") {
-        throttleLogin(request);
+        await throttleLogin(request, config, authLimiter);
         const body = await readJson(request, config.bodyLimitBytes);
         const email = requiredString(body, "email", { max: 254 });
         const password = requiredString(body, "password", { max: 200, trim: false });
         const row = await findUserForLogin(db, email);
-        if (!row || !verifyPassword(password, row.password_hash)) throw new ApiError(401, "LOGIN_FAILED", "邮箱或密码不正确");
+        if (!row || !verifyPassword(password, row.password_hash)) {
+          if (row) await recordAuditLog(db, { schoolId: row.school_id, actorId: row.id, actorRole: row.role, action: "auth.login_failed", targetType: "user", targetId: row.id, ip, requestId: id }).catch(() => undefined);
+          throw new ApiError(401, "LOGIN_FAILED", "邮箱或密码不正确");
+        }
         if (row.status === "disabled") throw new ApiError(403, "ACCOUNT_DISABLED", "这个账号已停用，请联系学校管理员");
         const user = await recordUserLogin(db, row.id);
+        await recordAuditLog(db, { schoolId: user.schoolId, actorId: user.id, actorRole: user.role, action: "auth.login_success", targetType: "user", targetId: user.id, ip, requestId: id }).catch(() => undefined);
         return sendJson(response, 200, { accessToken: signAccessToken(user, config), expiresIn: config.tokenTtlSeconds, user }, id, headers);
       }
 
-      const user = await authenticate(request, db, config);
+      const { user, tokenPayload } = await authenticate(request, db, config);
 
       if (request.method === "GET" && path === "/api/auth/me") return sendJson(response, 200, user, id, headers);
+
+      if (request.method === "POST" && path === "/api/auth/logout") {
+        if (tokenPayload.jti) {
+          await revokeToken(db, { jti: tokenPayload.jti, userId: user.id, schoolId: user.schoolId, expiresAt: tokenPayload.exp, reason: "logout" });
+        }
+        await recordAuditLog(db, { schoolId: user.schoolId, actorId: user.id, actorRole: user.role, action: "auth.logout", targetType: "session", targetId: tokenPayload.jti ?? null, ip, requestId: id }).catch(() => undefined);
+        return sendJson(response, 200, { revoked: true }, id, headers);
+      }
+
+      if (request.method === "GET" && path === "/api/audit/logs") {
+        requireRole(user, "admin");
+        const limit = url.searchParams.get("limit");
+        const action = url.searchParams.get("action");
+        return sendJson(response, 200, await listAuditLogs(db, user, { limit, action }), id, headers);
+      }
 
       if (request.method === "POST" && path === "/api/lili/chat") {
         // Bounded RC histories accompany up to 30 saved samples; the semantic
@@ -130,43 +167,7 @@ export function createApiHandler({ db, config, guangguang, lili }) {
         return sendJson(response, 200, result, id, headers);
       }
 
-      if (request.method === "GET" && path === "/api/learner/memories") {
-        const scope = url.searchParams.get("scope");
-        return sendJson(response, 200, await listLearnerMemories(db, user, scope), id, headers);
-      }
-
-      if (request.method === "POST" && path === "/api/learner/memories") {
-        const draft = validateLearnerMemoryDraft(await readJson(request, config.bodyLimitBytes));
-        return sendJson(response, 201, await upsertLearnerMemory(db, user, draft), id, headers);
-      }
-
-      let memoryParams = match(path, "/api/learner/memories/:memoryId");
-      if (request.method === "DELETE" && memoryParams) {
-        return sendJson(response, 200, await deleteLearnerMemory(db, user, memoryParams.memoryId), id, headers);
-      }
-
-      if (request.method === "POST" && path === "/api/agent/analyze") {
-        const body = await readJson(request, config.bodyLimitBytes);
-        const scope = requiredEnum(body, "scope", ["junior", "high-school"]);
-        const question = requiredString(body, "question", { max: 1600 });
-        const experimentId = optionalString(body, "experimentId", { max: 80 });
-        const experimentName = optionalString(body, "experimentName", { max: 120 });
-        const existingMemories = await listLearnerMemories(db, user, scope);
-        const agentResult = runPhysicsTutorAgent({
-          scope,
-          experimentId,
-          experimentName,
-          question,
-          memories: existingMemories,
-          hasMeasurements: Boolean(body.hasMeasurements),
-          hasWarning: Boolean(body.hasWarning)
-        });
-        const savedMemories = [];
-        for (const draft of agentResult.newMemories) {
-          savedMemories.push(await upsertLearnerMemory(db, user, draft));
-        }
-        return sendJson(response, 200, { ...agentResult, savedMemories }, id, headers);
-      }
+      if (await handleAgentRoutes({ request, response, path, url, id, headers, db, config, user, agentService, match, requireRole })) return;
 
       if (request.method === "GET" && path === "/api/users") {
         requireRole(user, "teacher", "admin");
@@ -234,11 +235,47 @@ export function createApiHandler({ db, config, guangguang, lili }) {
         return sendJson(response, 200, await getLiveClass(db, user, params.classId), id, headers);
       }
 
+      params = match(path, "/api/classes/:classId/live/stream");
+      if (request.method === "GET" && params) {
+        requireRole(user, "teacher", "admin");
+        const initialSnapshot = await getLiveClass(db, user, params.classId);
+        response.writeHead(200, {
+          ...headers,
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache, no-transform",
+          connection: "keep-alive",
+          "x-request-id": id
+        });
+        const sendEvent = (event, data) => {
+          if (!response.writableEnded) response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+        };
+        sendEvent("class.snapshot", initialSnapshot);
+        const unsubscribe = bus.subscribe(user.schoolId, params.classId, async (event) => {
+          try {
+            const latest = await getLiveClass(db, user, params.classId);
+            sendEvent("class.update", { event, live: latest });
+          } catch { /* ignore transient refresh errors on closed stream */ }
+        });
+        const heartbeat = setInterval(() => {
+          if (!response.writableEnded) response.write(": heartbeat\n\n");
+        }, 25_000);
+        heartbeat.unref?.();
+        const cleanup = () => {
+          clearInterval(heartbeat);
+          unsubscribe();
+        };
+        request.on("close", cleanup);
+        response.on("close", cleanup);
+        return;
+      }
+
       params = match(path, "/api/classes/:classId/prompts");
       if (request.method === "POST" && params) {
         requireRole(user, "teacher", "admin");
         const body = await readJson(request, config.bodyLimitBytes);
-        return sendJson(response, 201, await addClassPrompt(db, user, params.classId, requiredString(body, "text", { max: 600 })), id, headers);
+        const prompt = await addClassPrompt(db, user, params.classId, requiredString(body, "text", { max: 600 }));
+        bus.publish(user.schoolId, params.classId, { type: "class.prompt", promptId: prompt.id });
+        return sendJson(response, 201, prompt, id, headers);
       }
 
       params = match(path, "/api/classes/:classId/report");

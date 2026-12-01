@@ -49,7 +49,7 @@ export const textbookChapters: TextbookChapter[] = [
     illustration: "light",
     summary: "用光线模型解释色彩、影区、平面镜成像和反射，让看得见的现象变成可追踪的路径。",
     law: "光沿直线传播 · ∠反射 = ∠入射 · 像物关于镜面对称",
-    nodeIds: ["color-mix", "straight", "celestial", "plane-mirror", "reflection", "curved-mirror"]
+    nodeIds: ["dispersion", "color-mix", "straight", "celestial", "plane-mirror", "reflection", "curved-mirror"]
   },
   {
     id: "refraction-lens",
@@ -62,8 +62,8 @@ export const textbookChapters: TextbookChapter[] = [
     accent: "#7ea8ff",
     illustration: "lens",
     summary: "把界面偏折、透镜会聚和两级成像连起来，理解相机、人眼、眼镜与光学仪器。",
-    law: "1 / f = 1 / u + 1 / v · 实像可由光屏承接",
-    nodeIds: ["dispersion", "refraction", "magnifier", "bench", "camera", "eye", "correction", "instruments", "invisible-light"]
+    law: "u > 2f 缩小实像 · f < u < 2f 放大实像 · u < f 放大虚像",
+    nodeIds: ["refraction", "magnifier", "bench", "camera", "eye", "correction", "instruments", "invisible-light"]
   },
   {
     id: "state-change",

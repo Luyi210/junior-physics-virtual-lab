@@ -13,8 +13,8 @@ interface ContextSpec {
 
 const defaultSpecs: Record<PhysicsField, ContextSpec> = {
   mixed: { field: "mixed", title: "初中物理开放实验", formula: "v=s/t · ρ=m/V", note: "观察 · 操作 · 证据", symbols: ["光", "声", "力", "电", "热", "测"] },
-  light: { field: "light", title: "光现象", formula: "λν=c", note: "追踪光路，而非只看结果", symbols: ["F", "2F", "u", "v", "光轴"] },
-  sound: { field: "sound", title: "声现象", formula: "v=fλ", note: "从振动到接收", symbols: ["A", "f", "λ", "dB"] },
+  light: { field: "light", title: "光现象", formula: "c=3.0×10⁸ m/s", note: "追踪光路，而非只看结果", symbols: ["F", "2F", "u", "v", "光轴"] },
+  sound: { field: "sound", title: "声现象", formula: "振动 → 声波 → 人耳", note: "从振动到接收", symbols: ["A", "f", "s", "dB"] },
   mechanics: { field: "mechanics", title: "运动与力", formula: "F₁l₁=F₂l₂", note: "确定对象，再分析变量", symbols: ["F", "s", "t", "p"] },
   circuit: { field: "circuit", title: "电与磁", formula: "I=U/R", note: "先寻找闭合电流路径", symbols: ["I", "U", "R", "P"] },
   thermal: { field: "thermal", title: "热与物态", formula: "Q=cmΔT", note: "连续记录时间与状态", symbols: ["T", "t", "Q", "℃"] },
@@ -23,17 +23,17 @@ const defaultSpecs: Record<PhysicsField, ContextSpec> = {
 
 const lightModes: Record<string, Partial<ContextSpec>> = {
   overview: { title: "光学探究总览", formula: "c=3.0×10⁸ m/s", note: "传播路径决定看见什么" },
-  dispersion: { title: "光的色散", formula: "n=n(λ)", note: "不同色光 · 不同偏折" },
+  dispersion: { title: "光的色散", formula: "白光 → 七色光（紫偏折最大）", note: "不同色光 · 不同偏折" },
   straight: { title: "光的直线传播", formula: "A → O → A′", note: "小孔处交叉 · 光屏承接" },
-  reflection: { title: "光的反射", formula: "∠i=∠r", note: "角度以法线为基准" },
-  refraction: { title: "光的折射", formula: "n₁sin i=n₂sin r", note: "跨越介质界面 · 方向改变" },
+  reflection: { title: "光的反射", formula: "∠r=∠i", note: "反射角等于入射角 · 法线基准" },
+  refraction: { title: "光的折射", formula: "空气 ↔ 水/玻璃（空气中角更大）", note: "跨越介质界面 · 方向改变" },
   "color-mix": { title: "色光三原色", formula: "R+G+B≈W", note: "加法混色 · 独立调光" },
   celestial: { title: "日食与月食", formula: "本影 / 半影", note: "天体排列 · 光沿直线" },
   "plane-mirror": { title: "平面镜成像", formula: "d像=d物", note: "等大 · 等距 · 正立虚像" },
   "curved-mirror": { title: "曲面镜", formula: "近轴平行光 ↔ F", note: "凹面近轴光会聚 · 凸面近轴光发散" },
-  "invisible-light": { title: "红外线与紫外线", formula: "λIR＞λ可见＞λUV", note: "借助探测器看见不可见光" },
+  "invisible-light": { title: "红外线与紫外线", formula: "红外热效应 · 紫外荧光", note: "借助探测器看见不可见光" },
   magnifier: { title: "放大镜", formula: "u＜f", note: "正立 · 放大 · 虚像" },
-  bench: { title: "凸透镜成像", formula: "1/f=1/u+1/v", note: "物距 · 像距 · 焦距" },
+  bench: { title: "凸透镜成像", formula: "u＞2f 缩小 · f＜u＜2f 放大", note: "物距 · 像距 · 焦距" },
   camera: { title: "照相机", formula: "u＞2f", note: "倒立缩小实像落在传感器" },
   eye: { title: "眼睛的调节", formula: "像面=视网膜", note: "改变晶状体会聚能力" },
   correction: { title: "视力矫正", formula: "近视→凹 · 远视→凸", note: "让焦点重新落回视网膜" },
@@ -61,12 +61,12 @@ const scienceModules: Record<string, Partial<ContextSpec>> = {
   "measurement-balance": { title: "托盘天平", formula: "m物=m砝+m游码", note: "归零 · 调平 · 称量" },
   "measurement-mass-volume": { title: "质量与体积", formula: "同种物质 m∝V", note: "图像斜率反映密度" },
   "measurement-density": { title: "固体密度", formula: "ρ=m/(V₂−V₁)", note: "天平称量 · 排水测体积" },
-  "measurement-liquid-density": { title: "液体密度", formula: "ρ=(m总−m杯)/V", note: "用质量差扣除容器" }
+  "measurement-liquid-density": { title: "液体密度", formula: "ρ=(m₁−m₂)/V", note: "剩余质量差量法减小挂壁误差" }
 };
 
 function resolveContext(pathname: string, search: string): ContextSpec {
   if (pathname === "/" || pathname === "/student" || pathname === "/teacher") return defaultSpecs.mixed;
-  if (pathname === "/lab/lens") return { ...defaultSpecs.light, title: "凸透镜精密工作台", formula: "1/f=1/u+1/v", note: "场景状态与物理计算实时同步" };
+  if (pathname === "/lab/lens") return { ...defaultSpecs.light, title: "凸透镜精密工作台", formula: "u＞2f · u=2f · f＜u＜2f · u＜f", note: "场景状态与物理计算实时同步" };
 
   const params = new URLSearchParams(search);
   if (pathname === "/student/explore/light") return { ...defaultSpecs.light, ...(lightModes[params.get("mode") ?? "overview"] ?? {}) };

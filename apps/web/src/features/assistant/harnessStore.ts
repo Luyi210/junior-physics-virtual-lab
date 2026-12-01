@@ -76,6 +76,8 @@ interface HarnessUiState {
   session?: HarnessSession;
   loading: boolean;
   asking: boolean;
+  streamingText: string;
+  activeToolLabel?: string;
   guidedHintLevel: 0 | 1 | 2 | 3;
   questionNotice?: string;
   dialogueProvider: "rules" | "deepseek-harness";
@@ -95,6 +97,8 @@ interface HarnessUiState {
 export const useHarnessStore = create<HarnessUiState>((set, get) => ({
   loading: false,
   asking: false,
+  streamingText: "",
+  activeToolLabel: undefined,
   guidedHintLevel: 0,
   dialogueProvider: "rules",
   dialogueFallbackReason: undefined,
@@ -143,7 +147,7 @@ export const useHarnessStore = create<HarnessUiState>((set, get) => ({
 
   cancelQuestion() {
     stopPendingQuestion();
-    set({ asking: false, questionNotice: "已停止本次提问，输入内容仍保留，可以修改后再问。" });
+    set({ asking: false, streamingText: "", activeToolLabel: undefined, questionNotice: "已停止本次提问，输入内容仍保留，可以修改后再问。" });
   },
 
   record(type, payload = {}) {
@@ -232,7 +236,7 @@ export const useHarnessStore = create<HarnessUiState>((set, get) => ({
     let reply = localReply;
     let dialogueProvider: HarnessUiState["dialogueProvider"] = "rules";
     let dialogueFallbackReason: HarnessUiState["dialogueFallbackReason"] = hintLevel ? "guided-hint" : checkingApparatus ? "guided-check" : planningNextStep ? "guided-next-step" : (shortFollowUp || agentResult.overrideText) ? "guided-follow-up" : "login-required";
-    set({ asking: true, questionNotice: undefined });
+    set({ asking: true, streamingText: "", activeToolLabel: undefined, questionNotice: undefined });
     let apparatusChangedWhileWaiting = false;
     const unsubscribeApparatus = subscribeApparatusSnapshots((context) => {
       if (!apparatusChangedWhileWaiting && context.current.module === module) {
@@ -243,11 +247,17 @@ export const useHarnessStore = create<HarnessUiState>((set, get) => ({
       if (version === questionVersion && getStudentRecordScope().revision !== scope.revision) {
         stopPendingQuestion();
         if (conversationWindow?.revision === scope.revision) conversationWindow = undefined;
-        set({ asking: false, guidedHintLevel: 0, questionNotice: "登录身份已变化，本次回答未加入对话，请重新提问。" });
+        set({ asking: false, streamingText: "", activeToolLabel: undefined, guidedHintLevel: 0, questionNotice: "登录身份已变化，本次回答未加入对话，请重新提问。" });
       }
     });
     let timeout: ReturnType<typeof setTimeout> | undefined;
     let removeAbortListener = () => {};
+    const toolLabels: Record<string, string> = {
+      retrieve_physics_knowledge: "正在检索人教版课标知识库…",
+      map_problem_to_experiment: "正在定位对应物理实验台…",
+      verify_high_school_model: "正在调用物理引擎核对理论模型…",
+      read_learner_memories: "正在读取你的历史学习记录…"
+    };
     try {
       if (!agentResult.overrideText && !hintLevel && !checkingApparatus && !planningNextStep && !shortFollowUp && studentApi.hasSession() && scope.mode === "account" && scope.canWrite) {
         const interrupted = new Promise<never>((_, reject) => {
@@ -256,25 +266,55 @@ export const useHarnessStore = create<HarnessUiState>((set, get) => ({
           removeAbortListener = () => controller.signal.removeEventListener("abort", onAbort);
         });
         timeout = setTimeout(() => controller.abort(), QUESTION_TIMEOUT);
-        const aiReply = await Promise.race([studentApi.askGuangguang({
-          conversationId: current.id,
-          question,
-          context: {
-            area: current.area,
-            module,
-            apparatus,
-            recentEvents: scopedSession.events.slice(-18),
-            observations: scopedSession.observations.slice(-8),
-            recentDialogue: conversation.dialogue
+        const chatContext = {
+          area: current.area,
+          module,
+          apparatus,
+          recentEvents: scopedSession.events.slice(-18),
+          observations: scopedSession.observations.slice(-8),
+          recentDialogue: conversation.dialogue
+        };
+        let usedStream = false;
+        if (typeof studentApi.streamAgent === "function") {
+          try {
+            const streamReply = await Promise.race([studentApi.streamAgent({
+              scope: "junior",
+              persona: "guangguang",
+              experimentId: module,
+              experimentName: module,
+              question,
+              context: chatContext,
+              hasMeasurements: scopedSession.observations.length > 0
+            }, {
+              onToolCall: (tool) => { if (isCurrent()) set({ activeToolLabel: toolLabels[tool.name] ?? `正在调用工具 ${tool.name}…` }); },
+              onToolResult: () => { if (isCurrent()) set({ activeToolLabel: undefined }); },
+              onDelta: (_chunk, accumulated) => { if (isCurrent()) set({ streamingText: accumulated }); }
+            }, controller.signal), interrupted]);
+            if (streamReply.mode === "agent-llm" && streamReply.text.trim()) {
+              reply = { ...localReply, text: streamReply.text, provider: "deepseek-harness" };
+              dialogueProvider = "deepseek-harness";
+              dialogueFallbackReason = undefined;
+              usedStream = true;
+            }
+          } catch (streamErr) {
+            if (controller.signal.aborted) throw streamErr;
+            set({ streamingText: "", activeToolLabel: undefined });
           }
-        }, controller.signal), interrupted]);
-        if (!aiReply || typeof aiReply.text !== "string" || !aiReply.text.trim() || !Array.isArray(aiReply.citations)
-          || aiReply.citations.some(citation => !citation || typeof citation.title !== "string" || typeof citation.section !== "string")) {
-          throw new Error("Incomplete assistant reply");
         }
-        reply = { ...localReply, text: aiReply.text, citations: aiReply.citations, provider: "deepseek-harness" };
-        dialogueProvider = "deepseek-harness";
-        dialogueFallbackReason = undefined;
+        if (!usedStream) {
+          const aiReply = await Promise.race([studentApi.askGuangguang({
+            conversationId: current.id,
+            question,
+            context: chatContext
+          }, controller.signal), interrupted]);
+          if (!aiReply || typeof aiReply.text !== "string" || !aiReply.text.trim() || !Array.isArray(aiReply.citations)
+            || aiReply.citations.some(citation => !citation || typeof citation.title !== "string" || typeof citation.section !== "string")) {
+            throw new Error("Incomplete assistant reply");
+          }
+          reply = { ...localReply, text: aiReply.text, citations: aiReply.citations, provider: "deepseek-harness" };
+          dialogueProvider = "deepseek-harness";
+          dialogueFallbackReason = undefined;
+        }
       }
     } catch {
       dialogueProvider = "rules";
@@ -289,7 +329,7 @@ export const useHarnessStore = create<HarnessUiState>((set, get) => ({
     if (!latest || !isCurrent()) {
       if (version === questionVersion) {
         pendingQuestion = undefined;
-        set({ asking: false, questionNotice: "提问所在的实验或登录状态已变化，请重新提问。" });
+        set({ asking: false, streamingText: "", activeToolLabel: undefined, questionNotice: "提问所在的实验或登录状态已变化，请重新提问。" });
       }
       return false;
     }
@@ -310,7 +350,7 @@ export const useHarnessStore = create<HarnessUiState>((set, get) => ({
     const nextAgentResults = assistantMessage ? { ...get().agentResults, [assistantMessage.id]: agentResult } : get().agentResults;
     set({ session, agentResults: nextAgentResults });
     scheduleSave(session);
-    set({ asking: false, dialogueProvider, dialogueFallbackReason,
+    set({ asking: false, streamingText: "", activeToolLabel: undefined, dialogueProvider, dialogueFallbackReason,
       guidedHintLevel: hintLevel || (relativeHint?.previous ? relativeHint.nextHintLevel : get().guidedHintLevel) });
     return true;
   },

@@ -177,7 +177,7 @@ export function expansionCurrentGuidance(question: string, context: LiliExperime
         : `当前原边有效值${value('primaryRmsVoltage')} V、副边${value('secondaryRmsVoltage')} V，匝数比${value('turnsRatio')}。${p.primaryRmsVoltage === 0 ? '输入为0，电流和功率也为0，不能直接除以U₁求电压比。' : `理想输出功率${value('secondaryPower')} W，不因升压而产生额外功率。`}瞬时过零不是有效值为0；本模型不含真实损耗与饱和。`;
       break;
     case 'sensor-control':
-      text = `当前传感器${value('sensorTemperature')} ℃，环境${value('environmentTemperature')} ℃，输出${value('outputVoltage')} V，执行器${state.relayOn ? '开' : '关'}；上下阈值为${value('upperThreshold')}、${value('lowerThreshold')} ℃。到上限开、到下限关，中间依初态/此前状态保持；无滞回且恰在阈值时模型规定开。一阶响应不是NTC，执行器没有反过来改变本模型环境温度。`;
+      text = `当前传感器${value('sensorTemperature')} ℃，目标环境${value('environmentTemperature')} ℃，输出${value('outputVoltage')} V，执行器${state.relayOn ? '开' : '关'}；上下阈值为${value('upperThreshold')}、${value('lowerThreshold')} ℃。到上限开、到下限关，中间依初态/此前状态保持；无滞回且恰在阈值时模型规定开。一阶响应不是NTC，${p.controlMode === 1 ? '当前为闭环恒温控制，执行器开启后会驱动温度回落并在上下阈值间往复调节' : '当前为开环阶跃标定模式，执行器没有反过来改变本模型环境温度（可切换至闭环恒温控制观察负反馈振荡）'}。`;
       break;
     case 'oil-film':
       text = `本次${p.usedDrops}滴溶液中的纯油体积${value('pureOilVolume')} m³，面积${value('filmArea')} m²，估计厚度${value('thicknessNm')} nm。先用标定体积除以标定滴数，再乘使用滴数和纯油体积分数；示意面积是输入，不是自动识别出的真实膜轮廓。`;
@@ -190,7 +190,7 @@ export function expansionCurrentGuidance(question: string, context: LiliExperime
       break;
     case 'photoelectric-effect':
       text = state.emissionAllowed === 0 ? `当前光子能量${value('photonEnergyEv')} eV未超过逸出功${p.workFunctionEv} eV；等阈值对应最大动能为零的边界，低于阈值则不能逸出。增加光强不能补足单光子能量；截止电压占位0不是已测得0 V。`
-        : `当前最大动能${value('maxKineticEnergyEv')} eV，理论截止电压大小${value('stoppingVoltage')} V，光电流${value('current')} A。${p.opticalPowerMilliwatts === 0 ? '光功率为0，因此没有实际发射电流；理论阈值仍由频率和逸出功决定。' : '外加负收集电压可阻挡电子，达到遏止条件时电流为0。'}最大动能不代表所有电子；本页I—V使用均匀能量分布和固定10%量子效率的教学假设。`;
+        : `当前最大动能${value('maxKineticEnergyEv')} eV，理论截止电压大小${value('stoppingVoltage')} V，光电流${value('current')} A。${p.opticalPowerMilliwatts === 0 ? '光功率为0，因此没有实际发射电流；理论阈值仍由频率和逸出功决定。' : '外加负收集电压可阻挡电子，达到遏止条件时电流平滑降为0；零电压下仅部分光电子到达阳极，加正向电压后逐渐趋近饱和电流。'}最大动能不代表所有电子；本页采用平滑收集效率与固定10%量子效率的教学模型。`;
       break;
     case 'charged-particle-field':
       text = state.radiusDefined === 0 || state.periodDefined === 0 ? '当前圆轨道半径或周期没有可用定义；当磁场或q/m为0时轨迹为直线，不应把占位0解释成零半径圆或0秒周期。接近零场时也须按有效标记处理。'

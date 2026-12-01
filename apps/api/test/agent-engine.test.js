@@ -1,0 +1,150 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadConfig } from "../src/config.js";
+import { openDatabase } from "../src/database.js";
+import { createBackendAgentService } from "../src/agent-engine.js";
+
+const demoUser = { id: "user-student-1", schoolId: "school-demo", role: "student", name: "陈一诺" };
+
+function sseResponse(chunks) {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    start(controller) {
+      for (const chunk of chunks) {
+        controller.enqueue(encoder.encode(`data: ${typeof chunk === "string" ? chunk : JSON.stringify(chunk)}\n\n`));
+      }
+      controller.close();
+    }
+  });
+  return new Response(stream, { status: 200, headers: { "content-type": "text/event-stream; charset=utf-8" } });
+}
+
+test("backend agent runs local deterministic fallback when disabled", async () => {
+  const config = loadConfig({ databasePath: ":memory:", seedDemoData: true, agentEnabled: false });
+  const db = await openDatabase(config);
+  const agent = createBackendAgentService(config);
+  try {
+    const res = await agent.run({
+      db,
+      user: demoUser,
+      scope: "junior",
+      experimentId: "lens",
+      question: "题目：焦距 10cm 的凸透镜前 25cm 处放一个物体，成什么像？"
+    });
+    assert.equal(res.mode, "agent-local");
+    assert.equal(res.persona, "guangguang");
+    assert.equal(res.intent, "problem-to-lab");
+    assert.ok(res.text.includes("凸透镜"));
+    assert.ok(Array.isArray(res.actions) && res.actions.length >= 1);
+  } finally {
+    db.close();
+  }
+});
+
+test("backend agent streams true upstream SSE tool calls and live text deltas", async () => {
+  let turn = 0;
+  const mockClient = async () => {
+    turn += 1;
+    if (turn === 1) {
+      return sseResponse([
+        { choices: [{ delta: { tool_calls: [{ index: 0, id: "tc_1", type: "function", function: { name: "map_problem_to_experiment", arguments: "{\"question\":\"单摆摆长" } }] } }] },
+        { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: "从 0.5m 变到 2.0m\"}" } }] } }] },
+        { choices: [], usage: { prompt_tokens: 110, completion_tokens: 30, total_tokens: 140 } },
+        "[DONE]"
+      ]);
+    }
+    return sseResponse([
+      { choices: [{ delta: { content: "先把摆长设为 0.5 m 测一次周期，" } }] },
+      { choices: [{ delta: { content: "再调到 2.0 m 对比读数。" } }] },
+      { choices: [], usage: { prompt_tokens: 180, completion_tokens: 40, total_tokens: 220 } },
+      "[DONE]"
+    ]);
+  };
+
+  const config = loadConfig({ databasePath: ":memory:", seedDemoData: true, deepseekApiKey: "unit-mock", agentEnabled: true });
+  const db = await openDatabase(config);
+  const agent = createBackendAgentService(config, { fetchImpl: mockClient });
+  try {
+    const events = [];
+    const res = await agent.stream({
+      db,
+      user: demoUser,
+      scope: "high-school",
+      experimentId: "pendulum",
+      experimentName: "单摆测重力加速度",
+      question: "单摆摆长从 0.5m 变到 2.0m 周期怎么变？"
+    }, (event, data) => events.push({ event, data }));
+
+    assert.equal(res.mode, "agent-llm");
+    assert.equal(res.persona, "lili");
+    assert.equal(res.toolCalls.length, 1);
+    assert.equal(res.toolCalls[0].name, "map_problem_to_experiment");
+    assert.equal(res.usage.totalTokens, 360);
+    const deltas = events.filter((e) => e.event === "agent.delta").map((e) => e.data.text);
+    assert.deepEqual(deltas, ["先把摆长设为 0.5 m 测一次周期，", "再调到 2.0 m 对比读数。"]);
+  } finally {
+    db.close();
+  }
+});
+
+test("backend agent automatically fails over to fallback model when primary model errors", async () => {
+  const requestedModels = [];
+  const mockClient = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    requestedModels.push(body.model);
+    if (body.model === "primary-model") return new Response("overloaded", { status: 503 });
+    return sseResponse([
+      { choices: [{ delta: { content: "已由备用模型接管回答：先检查开关与滑动变阻器位置。" } }] },
+      { choices: [], usage: { prompt_tokens: 90, completion_tokens: 25, total_tokens: 115 } },
+      "[DONE]"
+    ]);
+  };
+
+  const config = loadConfig({
+    databasePath: ":memory:",
+    seedDemoData: true,
+    deepseekApiKey: "unit-mock",
+    agentEnabled: true,
+    agentModel: "primary-model",
+    agentFallbackModel: "backup-model"
+  });
+  const db = await openDatabase(config);
+  const agent = createBackendAgentService(config, { fetchImpl: mockClient });
+  try {
+    const events = [];
+    const res = await agent.stream({
+      db,
+      user: demoUser,
+      scope: "junior",
+      experimentId: "circuit-ohm",
+      question: "为什么电流表示数偏小？"
+    }, (event, data) => events.push({ event, data }));
+
+    assert.deepEqual(requestedModels, ["primary-model", "backup-model"]);
+    assert.equal(res.mode, "agent-llm");
+    assert.equal(res.model, "backup-model");
+    assert.ok(events.some((e) => e.event === "agent.failover" && e.data.to === "backup-model"));
+  } finally {
+    db.close();
+  }
+});
+
+test("backend agent falls back cleanly to local rules when all upstream models fail", async () => {
+  const failingClient = async () => new Response("error", { status: 500 });
+  const config = loadConfig({ databasePath: ":memory:", seedDemoData: true, deepseekApiKey: "unit-mock", agentEnabled: true });
+  const db = await openDatabase(config);
+  const agent = createBackendAgentService(config, { fetchImpl: failingClient });
+  try {
+    const res = await agent.run({
+      db,
+      user: demoUser,
+      scope: "junior",
+      experimentId: "circuit-ohm",
+      question: "为什么电流表示数偏小？"
+    });
+    assert.equal(res.mode, "agent-local");
+    assert.ok(res.text.length > 0);
+  } finally {
+    db.close();
+  }
+});

@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6500" height="4700" viewBox="0 0 6500 4700" role="img" aria-labelledby="title desc">
+<title id="title">格物实验室产品技术思维导图</title>
+<desc id="desc">透明底放射式思维导图。中心是格物实验室，六个主枝分别为初中实验、高中实验、光光和力力、教学协同、技术底座、数据与部署。子枝列出主要功能和实现技术，虚线表示待部署的服务器能力。</desc>
+<defs><style><![CDATA[
+  @font-face{font-family:CN;src:local('Hiragino Sans GB'),local('STHeiti'),local('PingFang SC')}
+  @font-face{font-family:LATIN;src:local('Helvetica Neue'),local('Arial')}
+]]></style></defs>
+<rect x="122" y="80" width="12" height="143" rx="6" fill="#1B3447" stroke="none" stroke-width="0" opacity="1"/>
+<text x="173" y="130" font-family="LATIN" font-size="30" font-weight="700" fill="#087F79" text-anchor="start" letter-spacing="2">GEWU PHYSICS LAB  /  PRODUCT × TECHNOLOGY</text>
+<text x="173" y="222" font-family="CN" font-size="82" font-weight="750" fill="#1B3447" text-anchor="start" >格物实验室 · 产品技术思维导图</text>
+<text x="174" y="287" font-family="CN" font-size="37" font-weight="400" fill="#526B7B" text-anchor="start" >虚拟实验  ×  物理模型  ×  智能辅导  ×  教学协同</text>
+<path d="M122 346 H6380" fill="none" stroke="#B6C8D0" stroke-width="3" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3250.0 2400.0 C2678.0 2400.0 2522.0 1120.0 1950.0 1120.0" fill="none" stroke="#087F79" stroke-width="20" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3250.0 2400.0 C3822.0 2400.0 3978.0 1120.0 4550.0 1120.0" fill="none" stroke="#326FA7" stroke-width="20" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3250.0 2400.0 C4196.0 2400.0 4454.0 2400.0 5400.0 2400.0" fill="none" stroke="#96600A" stroke-width="20" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3250.0 2400.0 C3250.0 2972.0 4550.0 3128.0 4550.0 3700.0" fill="none" stroke="#7653A0" stroke-width="20" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3250.0 2400.0 C3250.0 2972.0 1950.0 3128.0 1950.0 3700.0" fill="none" stroke="#426784" stroke-width="20" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3250.0 2400.0 C2260.0 2400.0 1990.0 2400.0 1000.0 2400.0" fill="none" stroke="#2E7C5D" stroke-width="20" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 1120.0 C1488.0 1120.0 1362.0 550.0 900.0 550.0" fill="none" stroke="#087F79" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 1120.0 C1950.0 847.2 1800.0 772.8 1800.0 500.0" fill="none" stroke="#087F79" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 1120.0 C2324.0 1120.0 2426.0 550.0 2800.0 550.0" fill="none" stroke="#087F79" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 1120.0 C1391.2 1120.0 1238.8 1100.0 680.0 1100.0" fill="none" stroke="#087F79" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 1120.0 C1496.8 1120.0 1373.2 1640.0 920.0 1640.0" fill="none" stroke="#087F79" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 1120.0 C1950.0 1370.8 2050.0 1439.2 2050.0 1690.0" fill="none" stroke="#087F79" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="575.0" y="484.0" width="650" height="132" rx="66.0" fill="#FFFFFF" stroke="#087F79" stroke-width="3" opacity="1"/>
+<circle cx="607.0" cy="550" r="7" fill="#087F79" stroke="none" stroke-width="0" opacity="1"/>
+<text x="910" y="545" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >光学</text>
+<text x="910" y="588" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >反射 · 折射 · 透镜</text>
+<rect x="1475.0" y="434.0" width="650" height="132" rx="66.0" fill="#FFFFFF" stroke="#087F79" stroke-width="3" opacity="1"/>
+<circle cx="1507.0" cy="500" r="7" fill="#087F79" stroke="none" stroke-width="0" opacity="1"/>
+<text x="1810" y="495" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >声学</text>
+<text x="1810" y="538" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >振动 · 传播 · 音调</text>
+<rect x="2475.0" y="484.0" width="650" height="132" rx="66.0" fill="#FFFFFF" stroke="#087F79" stroke-width="3" opacity="1"/>
+<circle cx="2507.0" cy="550" r="7" fill="#087F79" stroke="none" stroke-width="0" opacity="1"/>
+<text x="2810" y="545" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >力学</text>
+<text x="2810" y="588" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >运动 · 杠杆 · 浮力</text>
+<rect x="320.0" y="1034.0" width="720" height="132" rx="66.0" fill="#FFFFFF" stroke="#087F79" stroke-width="3" opacity="1"/>
+<circle cx="352.0" cy="1100" r="7" fill="#087F79" stroke="none" stroke-width="0" opacity="1"/>
+<text x="690" y="1095" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >电学</text>
+<text x="690" y="1138" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >串并联 · 欧姆 · 电功率</text>
+<rect x="570.0" y="1574.0" width="700" height="132" rx="66.0" fill="#FFFFFF" stroke="#087F79" stroke-width="3" opacity="1"/>
+<circle cx="602.0" cy="1640" r="7" fill="#087F79" stroke="none" stroke-width="0" opacity="1"/>
+<text x="930" y="1635" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >热学</text>
+<text x="930" y="1678" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >沸腾 · 蒸发 · 温度曲线</text>
+<rect x="1675.0" y="1624.0" width="750" height="132" rx="66.0" fill="#FFFFFF" stroke="#087F79" stroke-width="3" opacity="1"/>
+<circle cx="1707.0" cy="1690" r="7" fill="#087F79" stroke="none" stroke-width="0" opacity="1"/>
+<text x="2060" y="1685" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >测量与操作</text>
+<text x="2060" y="1728" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >天平 · 密度 · 拖动调参</text>
+<rect x="1610.0" y="1027.0" width="680" height="186" rx="93" fill="#087F79" stroke="none" stroke-width="0" opacity="1"/>
+<circle cx="1674.0" cy="1120" r="41" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/>
+<text x="1674.0" y="1131" font-family="LATIN" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle" >01</text>
+<text x="1980" y="1113" font-family="CN" font-size="51" font-weight="700" fill="#FFFFFF" text-anchor="middle" >初中实验</text>
+<text x="1980" y="1166" font-family="CN" font-size="28" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.92">6 领域 · 21 个课堂入口</text>
+<path d="M4550.0 1120.0 C4176.0 1120.0 4074.0 550.0 3700.0 550.0" fill="none" stroke="#326FA7" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4550.0 1120.0 C4550.0 847.2 4650.0 772.8 4650.0 500.0" fill="none" stroke="#326FA7" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4550.0 1120.0 C5056.0 1120.0 5194.0 550.0 5700.0 550.0" fill="none" stroke="#326FA7" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4550.0 1120.0 C5122.0 1120.0 5278.0 1120.0 5850.0 1120.0" fill="none" stroke="#326FA7" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4550.0 1120.0 C4968.0 1120.0 5082.0 1650.0 5500.0 1650.0" fill="none" stroke="#326FA7" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4550.0 1120.0 C4550.0 1370.8 4450.0 1439.2 4450.0 1690.0" fill="none" stroke="#326FA7" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="3360.0" y="484.0" width="680" height="132" rx="66.0" fill="#FFFFFF" stroke="#326FA7" stroke-width="3" opacity="1"/>
+<circle cx="3392.0" cy="550" r="7" fill="#326FA7" stroke="none" stroke-width="0" opacity="1"/>
+<text x="3710" y="545" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >运动与力</text>
+<text x="3710" y="588" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >小车 · 平抛 · 动量</text>
+<rect x="4290.0" y="434.0" width="720" height="132" rx="66.0" fill="#FFFFFF" stroke="#326FA7" stroke-width="3" opacity="1"/>
+<circle cx="4322.0" cy="500" r="7" fill="#326FA7" stroke="none" stroke-width="0" opacity="1"/>
+<text x="4660" y="495" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >电磁与电路</text>
+<text x="4660" y="538" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >电源 · 感应 · 变压器</text>
+<rect x="5360.0" y="484.0" width="680" height="132" rx="66.0" fill="#FFFFFF" stroke="#326FA7" stroke-width="3" opacity="1"/>
+<circle cx="5392.0" cy="550" r="7" fill="#326FA7" stroke="none" stroke-width="0" opacity="1"/>
+<text x="5710" y="545" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >振动与光</text>
+<text x="5710" y="588" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >单摆 · 双缝 · 折射</text>
+<rect x="5505.0" y="1054.0" width="690" height="132" rx="66.0" fill="#FFFFFF" stroke="#326FA7" stroke-width="3" opacity="1"/>
+<circle cx="5537.0" cy="1120" r="7" fill="#326FA7" stroke="none" stroke-width="0" opacity="1"/>
+<text x="5860" y="1115" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >热学与近代</text>
+<text x="5860" y="1158" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >气体 · 光电 · 带电粒子</text>
+<rect x="5165.0" y="1584.0" width="670" height="132" rx="66.0" fill="#FFFFFF" stroke="#326FA7" stroke-width="3" opacity="1"/>
+<circle cx="5197.0" cy="1650" r="7" fill="#326FA7" stroke="none" stroke-width="0" opacity="1"/>
+<text x="5510" y="1645" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >实验交互</text>
+<text x="5510" y="1688" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >2D / 3D · 时钟 · 仪表</text>
+<rect x="4110.0" y="1624.0" width="680" height="132" rx="66.0" fill="#FFFFFF" stroke="#326FA7" stroke-width="3" opacity="1"/>
+<circle cx="4142.0" cy="1690" r="7" fill="#326FA7" stroke="none" stroke-width="0" opacity="1"/>
+<text x="4460" y="1685" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >学习证据</text>
+<text x="4460" y="1728" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >手动读数 · 拟合 · CSV</text>
+<rect x="4210.0" y="1027.0" width="680" height="186" rx="93" fill="#326FA7" stroke="none" stroke-width="0" opacity="1"/>
+<circle cx="4274.0" cy="1120" r="41" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/>
+<text x="4274.0" y="1131" font-family="LATIN" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle" >02</text>
+<text x="4580" y="1113" font-family="CN" font-size="51" font-weight="700" fill="#FFFFFF" text-anchor="middle" >高中实验</text>
+<text x="4580" y="1166" font-family="CN" font-size="28" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.92">24 项开放 · 独立工作台</text>
+<path d="M5400.0 2400.0 C5664.0 2400.0 5736.0 1950.0 6000.0 1950.0" fill="none" stroke="#96600A" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5400.0 2400.0 C5716.8 2400.0 5803.2 2250.0 6120.0 2250.0" fill="none" stroke="#96600A" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5400.0 2400.0 C5716.8 2400.0 5803.2 2550.0 6120.0 2550.0" fill="none" stroke="#96600A" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5400.0 2400.0 C5642.0 2400.0 5708.0 2870.0 5950.0 2870.0" fill="none" stroke="#96600A" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5400.0 2400.0 C5400.0 2708.0 5100.0 2792.0 5100.0 3100.0" fill="none" stroke="#96600A" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="5690.0" y="1884.0" width="620" height="132" rx="66.0" fill="#FFFFFF" stroke="#96600A" stroke-width="3" opacity="1"/>
+<circle cx="5722.0" cy="1950" r="7" fill="#96600A" stroke="none" stroke-width="0" opacity="1"/>
+<text x="6010" y="1945" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >光光</text>
+<text x="6010" y="1988" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >初中装置与操作辅导</text>
+<rect x="5810.0" y="2184.0" width="620" height="132" rx="66.0" fill="#FFFFFF" stroke="#96600A" stroke-width="3" opacity="1"/>
+<circle cx="5842.0" cy="2250" r="7" fill="#96600A" stroke="none" stroke-width="0" opacity="1"/>
+<text x="6130" y="2245" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >力力</text>
+<text x="6130" y="2288" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >高中 24 项实验辅导</text>
+<rect x="5810.0" y="2484.0" width="620" height="132" rx="66.0" fill="#FFFFFF" stroke="#96600A" stroke-width="3" opacity="1"/>
+<circle cx="5842.0" cy="2550" r="7" fill="#96600A" stroke="none" stroke-width="0" opacity="1"/>
+<text x="6130" y="2545" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >三级提示</text>
+<text x="6130" y="2588" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >观察 → 操作 → 自检</text>
+<rect x="5625.0" y="2804.0" width="650" height="132" rx="66.0" fill="#FFFFFF" stroke="#96600A" stroke-width="3" opacity="1"/>
+<circle cx="5657.0" cy="2870" r="7" fill="#96600A" stroke="none" stroke-width="0" opacity="1"/>
+<text x="5960" y="2865" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >诊断与追问</text>
+<text x="5960" y="2908" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >条件 · 读数 · 错误提醒</text>
+<rect x="4750.0" y="3034.0" width="700" height="132" rx="66.0" fill="#FFFFFF" stroke="#96600A" stroke-width="3" opacity="1"/>
+<circle cx="4782.0" cy="3100" r="7" fill="#96600A" stroke="none" stroke-width="0" opacity="1"/>
+<text x="5110" y="3095" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >回答策略</text>
+<text x="5110" y="3138" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >本地规则 / DeepSeek 增强</text>
+<rect x="5060.0" y="2307.0" width="680" height="186" rx="93" fill="#96600A" stroke="none" stroke-width="0" opacity="1"/>
+<circle cx="5124.0" cy="2400" r="41" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/>
+<text x="5124.0" y="2411" font-family="LATIN" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle" >03</text>
+<text x="5430" y="2393" font-family="CN" font-size="51" font-weight="700" fill="#FFFFFF" text-anchor="middle" >光光 + 力力</text>
+<text x="5430" y="2446" font-family="CN" font-size="28" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.92">实验状态驱动的辅导</text>
+<path d="M4550.0 3700.0 C4088.0 3700.0 3962.0 3240.0 3500.0 3240.0" fill="none" stroke="#7653A0" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4550.0 3700.0 C4836.0 3700.0 4914.0 3280.0 5200.0 3280.0" fill="none" stroke="#7653A0" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4550.0 3700.0 C5122.0 3700.0 5278.0 3600.0 5850.0 3600.0" fill="none" stroke="#7653A0" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4550.0 3700.0 C5100.0 3700.0 5250.0 4210.0 5800.0 4210.0" fill="none" stroke="#7653A0" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4550.0 3700.0 C4550.0 4030.0 4650.0 4120.0 4650.0 4450.0" fill="none" stroke="#7653A0" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 10"/>
+<path d="M4550.0 3700.0 C4110.0 3700.0 3990.0 4220.0 3550.0 4220.0" fill="none" stroke="#7653A0" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="3175.0" y="3174.0" width="650" height="132" rx="66.0" fill="#FFFFFF" stroke="#7653A0" stroke-width="3" opacity="1"/>
+<circle cx="3207.0" cy="3240" r="7" fill="#7653A0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="3510" y="3235" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >学生</text>
+<text x="3510" y="3278" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >任务 · 笔记 · 实验报告</text>
+<rect x="4875.0" y="3214.0" width="650" height="132" rx="66.0" fill="#FFFFFF" stroke="#7653A0" stroke-width="3" opacity="1"/>
+<circle cx="4907.0" cy="3280" r="7" fill="#7653A0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="5210" y="3275" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >教师</text>
+<text x="5210" y="3318" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >班级 · 课例 · 课堂</text>
+<rect x="5540.0" y="3534.0" width="620" height="132" rx="66.0" fill="#FFFFFF" stroke="#7653A0" stroke-width="3" opacity="1"/>
+<circle cx="5572.0" cy="3600" r="7" fill="#7653A0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="5860" y="3595" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >反馈</text>
+<text x="5860" y="3638" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >版本 · 修订 · 权限</text>
+<rect x="5465.0" y="4144.0" width="670" height="132" rx="66.0" fill="#FFFFFF" stroke="#7653A0" stroke-width="3" opacity="1"/>
+<circle cx="5497.0" cy="4210" r="7" fill="#7653A0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="5810" y="4205" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >演示模式</text>
+<text x="5810" y="4248" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >公开站使用样例数据</text>
+<rect x="4300.0" y="4384.0" width="700" height="132" rx="66.0" fill="#FFFFFF" stroke="#7653A0" stroke-width="3" opacity="1" stroke-dasharray="13 9"/>
+<circle cx="4332.0" cy="4450" r="7" fill="#7653A0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="4660" y="4445" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >正式教学</text>
+<text x="4660" y="4488" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >学校账号与跨设备同步</text>
+<rect x="3205.0" y="4154.0" width="690" height="132" rx="66.0" fill="#FFFFFF" stroke="#7653A0" stroke-width="3" opacity="1"/>
+<circle cx="3237.0" cy="4220" r="7" fill="#7653A0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="3560" y="4215" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >报告证据</text>
+<text x="3560" y="4258" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >预测 · 数据 · 结论 · 疑问</text>
+<rect x="4210.0" y="3607.0" width="680" height="186" rx="93" fill="#7653A0" stroke="none" stroke-width="0" opacity="1"/>
+<circle cx="4274.0" cy="3700" r="41" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/>
+<text x="4274.0" y="3711" font-family="LATIN" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle" >04</text>
+<text x="4580" y="3693" font-family="CN" font-size="51" font-weight="700" fill="#FFFFFF" text-anchor="middle" >教学协同</text>
+<text x="4580" y="3746" font-family="CN" font-size="28" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.92">学生 · 教师 · 课堂</text>
+<path d="M1950.0 3700.0 C1444.0 3700.0 1306.0 3250.0 800.0 3250.0" fill="none" stroke="#426784" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 3700.0 C1950.0 3480.0 1650.0 3420.0 1650.0 3200.0" fill="none" stroke="#426784" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 3700.0 C2258.0 3700.0 2342.0 3240.0 2650.0 3240.0" fill="none" stroke="#426784" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 3700.0 C2368.0 3700.0 2482.0 3700.0 2900.0 3700.0" fill="none" stroke="#426784" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 3700.0 C2302.0 3700.0 2398.0 4440.0 2750.0 4440.0" fill="none" stroke="#426784" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 3700.0 C1950.0 4030.0 1650.0 4120.0 1650.0 4450.0" fill="none" stroke="#426784" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1950.0 3700.0 C1400.0 3700.0 1250.0 4220.0 700.0 4220.0" fill="none" stroke="#426784" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="425.0" y="3184.0" width="750" height="132" rx="66.0" fill="#FFFFFF" stroke="#426784" stroke-width="3" opacity="1"/>
+<circle cx="457.0" cy="3250" r="7" fill="#426784" stroke="none" stroke-width="0" opacity="1"/>
+<text x="810" y="3245" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >网页框架</text>
+<text x="810" y="3288" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >React 19 · TypeScript · Vite 7</text>
+<rect x="1300.0" y="3134.0" width="700" height="132" rx="66.0" fill="#FFFFFF" stroke="#426784" stroke-width="3" opacity="1"/>
+<circle cx="1332.0" cy="3200" r="7" fill="#426784" stroke="none" stroke-width="0" opacity="1"/>
+<text x="1660" y="3195" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >状态与导航</text>
+<text x="1660" y="3238" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >React Router · Zustand</text>
+<rect x="2300.0" y="3174.0" width="700" height="132" rx="66.0" fill="#FFFFFF" stroke="#426784" stroke-width="3" opacity="1"/>
+<circle cx="2332.0" cy="3240" r="7" fill="#426784" stroke="none" stroke-width="0" opacity="1"/>
+<text x="2660" y="3235" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >二维渲染</text>
+<text x="2660" y="3278" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >SVG · Canvas · Konva</text>
+<rect x="2550.0" y="3634.0" width="700" height="132" rx="66.0" fill="#FFFFFF" stroke="#426784" stroke-width="3" opacity="1"/>
+<circle cx="2582.0" cy="3700" r="7" fill="#426784" stroke="none" stroke-width="0" opacity="1"/>
+<text x="2910" y="3695" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >三维渲染</text>
+<text x="2910" y="3738" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >Three.js · R3F · Drei</text>
+<rect x="2410.0" y="4374.0" width="680" height="132" rx="66.0" fill="#FFFFFF" stroke="#426784" stroke-width="3" opacity="1"/>
+<circle cx="2442.0" cy="4440" r="7" fill="#426784" stroke="none" stroke-width="0" opacity="1"/>
+<text x="2760" y="4435" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >物理计算</text>
+<text x="2760" y="4478" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >packages/physics</text>
+<rect x="1270.0" y="4384.0" width="760" height="132" rx="66.0" fill="#FFFFFF" stroke="#426784" stroke-width="3" opacity="1"/>
+<circle cx="1302.0" cy="4450" r="7" fill="#426784" stroke="none" stroke-width="0" opacity="1"/>
+<text x="1660" y="4445" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >共享教学能力</text>
+<text x="1660" y="4488" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >knowledge · harness · contracts</text>
+<rect x="335.0" y="4154.0" width="730" height="132" rx="66.0" fill="#FFFFFF" stroke="#426784" stroke-width="3" opacity="1"/>
+<circle cx="367.0" cy="4220" r="7" fill="#426784" stroke="none" stroke-width="0" opacity="1"/>
+<text x="710" y="4215" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >独立研究支线</text>
+<text x="710" y="4258" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >apps/optics-research</text>
+<rect x="1610.0" y="3607.0" width="680" height="186" rx="93" fill="#426784" stroke="none" stroke-width="0" opacity="1"/>
+<circle cx="1674.0" cy="3700" r="41" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/>
+<text x="1674.0" y="3711" font-family="LATIN" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle" >05</text>
+<text x="1980" y="3693" font-family="CN" font-size="51" font-weight="700" fill="#FFFFFF" text-anchor="middle" >技术底座</text>
+<text x="1980" y="3746" font-family="CN" font-size="28" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.92">前端渲染 · 共享模块</text>
+<path d="M1000.0 2400.0 C1000.0 2166.8 500.0 2103.2 500.0 1870.0" fill="none" stroke="#2E7C5D" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1000.0 2400.0 C727.2 2400.0 652.8 2200.0 380.0 2200.0" fill="none" stroke="#2E7C5D" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1000.0 2400.0 C727.2 2400.0 652.8 2520.0 380.0 2520.0" fill="none" stroke="#2E7C5D" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 10"/>
+<path d="M1000.0 2400.0 C780.0 2400.0 720.0 2850.0 500.0 2850.0" fill="none" stroke="#2E7C5D" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 10"/>
+<path d="M1000.0 2400.0 C1000.0 2672.8 1150.0 2747.2 1150.0 3020.0" fill="none" stroke="#2E7C5D" stroke-width="6" opacity="0.77" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 10"/>
+<rect x="150.0" y="1804.0" width="700" height="132" rx="66.0" fill="#FFFFFF" stroke="#2E7C5D" stroke-width="3" opacity="1"/>
+<circle cx="182.0" cy="1870" r="7" fill="#2E7C5D" stroke="none" stroke-width="0" opacity="1"/>
+<text x="510" y="1865" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >本机记录</text>
+<text x="510" y="1908" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >localStorage · IndexedDB · CSV</text>
+<rect x="80.0" y="2134.0" width="600" height="132" rx="66.0" fill="#FFFFFF" stroke="#2E7C5D" stroke-width="3" opacity="1"/>
+<circle cx="112.0" cy="2200" r="7" fill="#2E7C5D" stroke="none" stroke-width="0" opacity="1"/>
+<text x="390" y="2195" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >公开演示</text>
+<text x="390" y="2238" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >GitHub Actions → Pages</text>
+<rect x="70.0" y="2454.0" width="620" height="132" rx="66.0" fill="#FFFFFF" stroke="#2E7C5D" stroke-width="3" opacity="1" stroke-dasharray="13 9"/>
+<circle cx="102.0" cy="2520" r="7" fill="#2E7C5D" stroke="none" stroke-width="0" opacity="1"/>
+<text x="390" y="2515" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >教学 API</text>
+<text x="390" y="2558" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >Node.js 24 · 身份与班级</text>
+<rect x="150.0" y="2784.0" width="700" height="132" rx="66.0" fill="#FFFFFF" stroke="#2E7C5D" stroke-width="3" opacity="1" stroke-dasharray="13 9"/>
+<circle cx="182.0" cy="2850" r="7" fill="#2E7C5D" stroke="none" stroke-width="0" opacity="1"/>
+<text x="510" y="2845" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >数据与检索</text>
+<text x="510" y="2888" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >SQLite / PostgreSQL · 知识图谱/RAG</text>
+<rect x="770.0" y="2954.0" width="760" height="132" rx="66.0" fill="#FFFFFF" stroke="#2E7C5D" stroke-width="3" opacity="1" stroke-dasharray="13 9"/>
+<circle cx="802.0" cy="3020" r="7" fill="#2E7C5D" stroke="none" stroke-width="0" opacity="1"/>
+<text x="1160" y="3015" font-family="CN" font-size="35" font-weight="700" fill="#1B3447" text-anchor="middle" >正式部署</text>
+<text x="1160" y="3058" font-family="CN" font-size="27" font-weight="400" fill="#526B7B" text-anchor="middle" >腾讯云子域名 · HTTPS · Nginx</text>
+<rect x="660.0" y="2307.0" width="680" height="186" rx="93" fill="#2E7C5D" stroke="none" stroke-width="0" opacity="1"/>
+<circle cx="724.0" cy="2400" r="41" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/>
+<text x="724.0" y="2411" font-family="LATIN" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle" >06</text>
+<text x="1030" y="2393" font-family="CN" font-size="51" font-weight="700" fill="#FFFFFF" text-anchor="middle" >数据与部署</text>
+<text x="1030" y="2446" font-family="CN" font-size="28" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.92">本机演示 · 独立后台</text>
+<circle cx="3250" cy="2400" r="472" fill="none" stroke="#CAD8DE" stroke-width="4" opacity="1"/>
+<circle cx="3250" cy="2400" r="438" fill="#FFFFFF" stroke="#1B3447" stroke-width="8" opacity="1"/>
+<circle cx="3250" cy="2400" r="377" fill="none" stroke="#DCE7EA" stroke-width="3" opacity="1"/>
+<circle cx="2943" cy="2093" r="19" fill="#087F79" stroke="#FFFFFF" stroke-width="5" opacity="1"/>
+<circle cx="3557" cy="2093" r="19" fill="#326FA7" stroke="#FFFFFF" stroke-width="5" opacity="1"/>
+<circle cx="3687" cy="2400" r="19" fill="#96600A" stroke="#FFFFFF" stroke-width="5" opacity="1"/>
+<circle cx="3557" cy="2707" r="19" fill="#7653A0" stroke="#FFFFFF" stroke-width="5" opacity="1"/>
+<circle cx="2943" cy="2707" r="19" fill="#426784" stroke="#FFFFFF" stroke-width="5" opacity="1"/>
+<circle cx="2813" cy="2400" r="19" fill="#2E7C5D" stroke="#FFFFFF" stroke-width="5" opacity="1"/>
+<text x="3250" y="2278" font-family="LATIN" font-size="33" font-weight="700" fill="#087F79" text-anchor="middle" letter-spacing="1.8">GEWU  /  PHYSICS LAB</text>
+<text x="3250" y="2408" font-family="CN" font-size="89" font-weight="750" fill="#1B3447" text-anchor="middle" >格物实验室</text>
+<text x="3250" y="2490" font-family="CN" font-size="42" font-weight="500" fill="#526B7B" text-anchor="middle" >初中 + 高中虚拟物理实验</text>
+<path d="M3040 2532 H3460" fill="none" stroke="#CFDEE2" stroke-width="3" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="3250" y="2600" font-family="CN" font-size="33" font-weight="500" fill="#526B7B" text-anchor="middle" >交互 · 仿真 · 证据 · 辅导</text>
+<rect x="4300" y="87" width="1050" height="94" rx="47" fill="#FFFFFF" stroke="#BFCED4" stroke-width="2" opacity="1"/>
+<circle cx="4350" cy="134" r="13" fill="#087F79" stroke="none" stroke-width="0" opacity="1"/>
+<text x="4390" y="145" font-family="CN" font-size="28" font-weight="400" fill="#1B3447" text-anchor="start" >彩色曲线＝功能分支</text>
+<path d="M4800 134 H4880" fill="none" stroke="#2E7C5D" stroke-width="5" opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<text x="4910" y="145" font-family="CN" font-size="28" font-weight="400" fill="#1B3447" text-anchor="start" >虚线＝待部署</text>
+<text x="125" y="4625" font-family="CN" font-size="29" font-weight="400" fill="#526B7B" text-anchor="start" >依据当前仓库代码绘制｜公开网页可体验本地实验；学校账号、云端记录与在线模型仍需独立后台。</text>
+<text x="6380" y="4625" font-family="LATIN" font-size="27" font-weight="600" fill="#526B7B" text-anchor="end" >SOURCE-BASED  ·  2026-11-21</text>
+</svg>

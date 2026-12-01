@@ -65,11 +65,15 @@ export function ElectricDiagram(props: ExpandedSceneProps) {
       <Action x={106} y={345} label="直流电压" selected={p.functionMode === 0} onClick={onChange && (() => onChange({ functionMode: 0 }))} /><Action x={245} y={345} label="直流电流" selected={p.functionMode === 1} onClick={onChange && (() => onChange({ functionMode: 1 }))} /><Action x={384} y={345} label="电阻挡" selected={p.functionMode === 2} onClick={onChange && (() => onChange({ functionMode: 2 }))} /><Action x={559} y={345} label={p.powerOn ? '断开外部电源' : '接通外部电源'} onClick={onChange && (() => onChange({ powerOn: p.powerOn ? 0 : 1 }))} />
     </DiagramFrame>;
   }
-  return <DiagramFrame title="线性温度传感器与阈值控制" description="温度阶跃→传感器响应→上下阈值→执行器；不是特定NTC器件模型">
+  const closedLoop = p.controlMode === 1;
+  return <DiagramFrame title="线性温度传感器与滞回温控" description={closedLoop ? "闭环恒温控制：风扇开启后反作用于温度，在上下阈值间往复稳温" : "开环阶跃标定：传感器按指数响应环境阶跃；可切换闭环恒温控制"}>
     <rect x="53" y="75" width="140" height="200" rx="12" fill="#e6dac4" stroke="#9c896b" /><path d="M123 108v102" stroke="#8c9c7b" strokeWidth="14" /><path d={`M123 210V${210 - s.sensorTemperature / 80 * 100}`} stroke="#bb7041" strokeWidth="8" /><circle cx="123" cy="220" r="15" fill="#bb7041" /><text x="123" y="296" textAnchor="middle">线性温度传感器</text>
     <path d="M193 170H257m143 0h80" stroke="#607c59" strokeWidth="3" /><path d="M258 110v120l141-60z" fill="#dde3cb" stroke="#5c7854" strokeWidth="2" /><text x="315" y="166" textAnchor="middle">阈值</text><text x="315" y="188" textAnchor="middle">比较</text>
+    {closedLoop && <path d="M545 233V252H123V237" fill="none" stroke={s.relayOn ? '#3f7856' : '#8b9783'} strokeWidth="2" strokeDasharray="5 3" />}
     <circle cx="545" cy="170" r="63" fill={s.relayOn ? '#d5e3c6' : '#e9eadb'} stroke="#57754e" strokeWidth="3" /><g transform={`rotate(${s.relayOn ? s.time * 160 : 0} 545 170)`}>{[0, 120, 240].map(angle => <path key={angle} transform={`rotate(${angle} 545 170)`} d="M545 170q-10-58 23-44q35 13-23 44" fill="#719266" />)}</g><circle cx="545" cy="170" r="9" fill="#34583c" />
-    <Readout x={450} y={270} label={s.relayOn ? '执行器：开启' : '执行器：关闭'} value={s.outputVoltage} unit="V输出" />
-    <text x="65" y="51">环境 {formatMeasurement(s.environmentTemperature)} ℃</text><text x="249" y="72">上限 {formatMeasurement(s.upperThreshold)} ℃</text><text x="249" y="274">下限 {formatMeasurement(s.lowerThreshold)} ℃</text><text x="350" y="344" textAnchor="middle">传感器 {formatMeasurement(s.sensorTemperature)} ℃ · 滞回区间内保持状态</text>
+    <Readout x={450} y={266} label={s.relayOn ? '散热执行器：开启' : '散热执行器：关闭'} value={s.outputVoltage} unit="V输出" />
+    <text x="65" y="51">{closedLoop ? '闭环目标' : '环境'} {formatMeasurement(s.environmentTemperature)} ℃</text><text x="249" y="72">上限 {formatMeasurement(s.upperThreshold)} ℃</text><text x="249" y="274">下限 {formatMeasurement(s.lowerThreshold)} ℃</text>
+    <Action x={140} y={342} label="开环阶跃标定" selected={!closedLoop} onClick={onChange && (() => onChange({ controlMode: 0 }))} />
+    <Action x={315} y={342} label="闭环恒温控制" selected={closedLoop} onClick={onChange && (() => onChange({ controlMode: 1 }))} />
   </DiagramFrame>;
 }

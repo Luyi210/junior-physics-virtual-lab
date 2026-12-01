@@ -73,7 +73,7 @@ const moduleProfiles: Record<string, Partial<ModuleProfile> & Pick<ModuleProfile
   "measurement-balance": { title: "托盘天平测质量", focus: "调平、砝码、游码和指针位置", principle: "平衡时物体质量等于砝码总质量与游码示数之和", action: "先空载归零调平，再由大到小加砝码并用游码微调" },
   "measurement-mass-volume": { title: "质量与体积的关系", focus: "同种材料的质量、总体积及二者比值", principle: "同种物质在状态不变时质量与体积成正比，质量体积比保持不变", action: "改变样品总体积，记录对应质量并比较比值" },
   "measurement-density": { title: "测量固体密度", focus: "天平质量与量筒前后体积差", principle: "密度等于质量除以体积", action: "先选样品称量，再完全浸没读取排水体积" },
-  "measurement-liquid-density": { title: "测量液体密度", focus: "液体质量、量筒体积和空容器质量", principle: "液体密度等于扣除容器后的液体质量除以体积", action: "先求液体净质量，再读取体积并计算密度" }
+  "measurement-liquid-density": { title: "测量液体密度", focus: "倒出前总质量m₁、倒出部分体积V与剩余总质量m₂", principle: "倒出液体的质量等于m₁−m₂，再除以量筒体积V得到密度，可消除烧杯壁残留误差", action: "先测烧杯与液体总质量m₁，倒出一部分入量筒平视读出体积V，再测烧杯与剩余液体总质量m₂并计算ρ=(m₁−m₂)/V" }
 };
 
 const calculationGuides: Record<string, string> = {
@@ -87,7 +87,7 @@ const calculationGuides: Record<string, string> = {
   "measurement-balance": "天平平衡后，物体质量等于砝码总质量加游码示数。",
   "measurement-mass-volume": "用 m/V 比较同种物质各组数据，状态不变时比值应近似稳定。",
   "measurement-density": "固体体积 V=V₂−V₁，密度 ρ=m/V。",
-  "measurement-liquid-density": "液体净质量 m=m总−m杯，密度 ρ=m/V。"
+  "measurement-liquid-density": "倒出液体净质量 m=m₁−m₂（倒出前总质量减剩余总质量），密度 ρ=(m₁−m₂)/V。"
 };
 
 const safetyGuides: Record<HarnessArea, string> = {
