@@ -11,7 +11,7 @@ import {
   formatFeedbackPlainText,
   OPEN_FEEDBACK_EVENT,
   resolveFeedbackPageLabel,
-  submitFeedbackOnline
+  submitFeedbackWithQuickAck
 } from "./feedbackContext";
 import type { FeedbackCategory, FeedbackSubmissionDraft, FeedbackSubmitResult } from "./feedbackContext";
 import "./FeedbackContactWidget.css";
@@ -23,6 +23,14 @@ export function FeedbackContactWidget() {
   const titleId = useId();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const lastSentAtRef = useRef<number>(0);
+  const mountedRef = useRef<boolean>(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<FeedbackCategory>("bug");
@@ -108,18 +116,33 @@ export function FeedbackContactWidget() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const now = Date.now();
-    if (now - lastSentAtRef.current < COOLDOWN_MS && result?.status === "sent") {
-      setResult({ status: "sent", message: "您的反馈刚刚已提交成功，请稍后再发送新的内容。" });
+    if (now - lastSentAtRef.current < COOLDOWN_MS && (result?.status === "sent" || result?.status === "queued")) {
+      setResult({ status: "sent", message: "您的反馈刚刚已提交成功，正在投递中，请稍后再发送新的内容。" });
       return;
     }
 
+    const submittedText = message;
+    const draft = buildDraft();
     setSubmitting(true);
     setResult(null);
-    const submitResult = await submitFeedbackOnline(buildDraft());
+
+    const submitResult = await submitFeedbackWithQuickAck(draft, {
+      quickAckMs: 1800,
+      onSettled: (finalResult) => {
+        if (!mountedRef.current) return;
+        setResult(finalResult);
+        if (finalResult.status === "error") {
+          lastSentAtRef.current = 0;
+          setMessage((current) => (current.trim().length === 0 ? submittedText : current));
+        }
+      }
+    });
+
+    if (!mountedRef.current) return;
     setSubmitting(false);
     setResult(submitResult);
 
-    if (submitResult.status === "sent") {
+    if (submitResult.status === "sent" || submitResult.status === "queued") {
       lastSentAtRef.current = Date.now();
       setMessage("");
     }

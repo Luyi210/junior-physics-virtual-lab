@@ -4,7 +4,8 @@ import {
   FEEDBACK_RECIPIENT_EMAIL,
   formatFeedbackPlainText,
   resolveFeedbackPageLabel,
-  submitFeedbackOnline
+  submitFeedbackOnline,
+  submitFeedbackWithQuickAck
 } from "./feedbackContext";
 
 describe("feedbackContext", () => {
@@ -77,5 +78,37 @@ describe("feedbackContext", () => {
     const honeypot = await submitFeedbackOnline({ ...baseDraft, honeypot: "bot-filled" }, { fetchImpl: spamFetch as unknown as typeof fetch });
     expect(honeypot.status).toBe("sent");
     expect(spamFetch).not.toHaveBeenCalled();
+  });
+
+  it("acknowledges slow overseas SMTP relays quickly while keeping delivery alive in background", async () => {
+    let resolveSlowFetch!: (val: unknown) => void;
+    const slowFetch = vi.fn().mockImplementation(
+      () => new Promise((resolve) => { resolveSlowFetch = resolve; })
+    );
+    const onSettled = vi.fn();
+
+    const ack = await submitFeedbackWithQuickAck(
+      {
+        category: "bug",
+        message: "点击提交后应立即给出受理反馈而不卡死按钮",
+        pageLabel: "平台首页",
+        pageUrl: "https://luyi210.github.io/junior-physics-virtual-lab/",
+        viewport: "1440×900"
+      },
+      {
+        fetchImpl: slowFetch as unknown as typeof fetch,
+        quickAckMs: 15,
+        onSettled
+      }
+    );
+
+    expect(ack.status).toBe("queued");
+    expect(slowFetch).toHaveBeenCalledTimes(1);
+    expect(slowFetch.mock.calls[0]?.[1]?.keepalive).toBe(true);
+    expect(onSettled).not.toHaveBeenCalled();
+
+    resolveSlowFetch({ ok: true, json: async () => ({ success: "true" }) });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(onSettled).toHaveBeenCalledWith(expect.objectContaining({ status: "sent" }));
   });
 });

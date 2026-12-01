@@ -46,6 +46,7 @@ export interface FeedbackSubmissionDraft {
 
 export type FeedbackSubmitResult =
   | { status: "sent"; message: string }
+  | { status: "queued"; message: string }
   | { status: "needs_activation"; message: string }
   | { status: "error"; message: string };
 
@@ -204,39 +205,18 @@ export async function submitFeedbackOnline(
   const formSubmitTarget = (options?.formSubmitTarget ?? envMeta.VITE_FEEDBACK_ENDPOINT ?? FEEDBACK_RECIPIENT_EMAIL).trim();
 
   try {
-    if (web3FormsKey) {
-      const response = await fetcher("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: web3FormsKey,
-          subject,
-          from_name: draft.senderName?.trim() || "格物实验室访客",
-          反馈类型: categoryLabel,
-          所在实验或页面: draft.pageLabel,
-          反馈内容: trimmed,
-          称呼与身份: draft.senderName?.trim() || "未填写",
-          回复联系方式: draft.replyContact?.trim() || "未填写",
-          页面链接: draft.pageUrl,
-          设备视口: draft.viewport,
-          提交时间: submittedAt
-        })
-      });
-      const data = (await response.json().catch(() => ({}))) as { success?: boolean; message?: string };
-      if (response.ok && data.success) {
-        return { status: "sent", message: "反馈已发送至开发者邮箱，感谢您的支持！" };
-      }
-      return { status: "error", message: data.message || "在线通道暂时繁忙，请点击下方“打开邮件发送”或复制内容。" };
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      return {
+        status: "error",
+        message: "当前设备处于离线状态，请恢复网络后重试，或点击下方“复制反馈内容”。"
+      };
     }
 
-    const response = await fetcher(`https://formsubmit.co/ajax/${encodeURI(formSubmitTarget)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        _subject: subject,
-        _template: "table",
-        _captcha: "false",
-        _honey: draft.honeypot ?? "",
+    if (web3FormsKey) {
+      const payload = JSON.stringify({
+        access_key: web3FormsKey,
+        subject,
+        from_name: draft.senderName?.trim() || "格物实验室访客",
         反馈类型: categoryLabel,
         所在实验或页面: draft.pageLabel,
         反馈内容: trimmed,
@@ -245,7 +225,40 @@ export async function submitFeedbackOnline(
         页面链接: draft.pageUrl,
         设备视口: draft.viewport,
         提交时间: submittedAt
-      })
+      });
+      const response = await fetcher("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: payload,
+        keepalive: payload.length < 60_000
+      });
+      const data = (await response.json().catch(() => ({}))) as { success?: boolean; message?: string };
+      if (response.ok && data.success) {
+        return { status: "sent", message: "反馈已发送至开发者邮箱，感谢您的支持！" };
+      }
+      return { status: "error", message: data.message || "在线通道暂时繁忙，请点击下方“打开邮件发送”或复制内容。" };
+    }
+
+    const payload = JSON.stringify({
+      _subject: subject,
+      _template: "table",
+      _captcha: "false",
+      _honey: draft.honeypot ?? "",
+      反馈类型: categoryLabel,
+      所在实验或页面: draft.pageLabel,
+      反馈内容: trimmed,
+      称呼与身份: draft.senderName?.trim() || "未填写",
+      回复联系方式: draft.replyContact?.trim() || "未填写",
+      页面链接: draft.pageUrl,
+      设备视口: draft.viewport,
+      提交时间: submittedAt
+    });
+
+    const response = await fetcher(`https://formsubmit.co/ajax/${encodeURI(formSubmitTarget)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: payload,
+      keepalive: payload.length < 60_000
     });
 
     const data = (await response.json().catch(() => ({}))) as { success?: boolean | string; message?: string };
@@ -272,4 +285,47 @@ export async function submitFeedbackOnline(
       message: "当前网络受限未能直连投递服务，请点击下方“打开邮件客户端发送”或复制内容发送至 1530139660@qq.com。"
     };
   }
+}
+
+export async function submitFeedbackWithQuickAck(
+  draft: FeedbackSubmissionDraft,
+  options?: {
+    fetchImpl?: typeof fetch;
+    web3FormsKey?: string;
+    formSubmitTarget?: string;
+    quickAckMs?: number;
+    onSettled?: (finalResult: FeedbackSubmitResult) => void;
+  }
+): Promise<FeedbackSubmitResult> {
+  const quickAckMs = options?.quickAckMs ?? 1800;
+  const deliveryPromise = submitFeedbackOnline(draft, options);
+
+  let settled = false;
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+
+  const raceResult = await Promise.race<FeedbackSubmitResult>([
+    deliveryPromise.then((res) => {
+      settled = true;
+      if (timerId !== undefined) clearTimeout(timerId);
+      return res;
+    }),
+    new Promise<FeedbackSubmitResult>((resolve) => {
+      timerId = setTimeout(() => {
+        if (!settled) {
+          resolve({
+            status: "queued",
+            message: "已提交成功！邮件正在后台投递至开发者邮箱（1530139660@qq.com，跨国网关约 30~60 秒送达，您现在可直接关闭此窗口继续实验）。"
+          });
+        }
+      }, quickAckMs);
+    })
+  ]);
+
+  if (raceResult.status === "queued" && options?.onSettled) {
+    void deliveryPromise.then((finalResult) => {
+      options.onSettled?.(finalResult);
+    });
+  }
+
+  return raceResult;
 }
