@@ -195,7 +195,8 @@ export function FeedbackContactWidget() {
       >
         <span className="feedback-contact-fab-dot" aria-hidden="true" />
         <MessageSquarePlus size={15} />
-        <span>反馈与联系</span>
+        <span className="feedback-fab-label-full">反馈与联系</span>
+        <span className="feedback-fab-label-short">反馈</span>
       </button>
 
       {open && typeof document !== "undefined" && createPortal(

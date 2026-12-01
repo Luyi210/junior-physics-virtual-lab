@@ -17,7 +17,12 @@
   box-shadow: 0 12px 32px rgba(2, 14, 24, 0.36), 0 0 18px rgba(120, 221, 255, 0.12);
   backdrop-filter: blur(12px);
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.feedback-fab-label-short {
+  display: none;
 }
 
 .feedback-contact-fab:hover {
@@ -67,17 +72,32 @@
   }
 }
 
+@media (max-width: 960px) {
+  .home-nav .feedback-nav-button {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
   .feedback-contact-toast {
     left: max(12px, env(safe-area-inset-left));
-    bottom: calc(120px + env(safe-area-inset-bottom));
+    bottom: calc(124px + env(safe-area-inset-bottom));
   }
   .feedback-contact-fab {
     left: max(12px, env(safe-area-inset-left));
     bottom: calc(76px + env(safe-area-inset-bottom));
-    min-height: 36px;
+    min-height: 38px;
     padding: 0 12px 0 10px;
-    font-size: 12px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .feedback-fab-label-full {
+    display: none;
+  }
+  .feedback-fab-label-short {
+    display: inline;
   }
 }
 
@@ -107,14 +127,18 @@
   z-index: 1250;
   display: grid;
   place-items: center;
-  padding: 18px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgba(3, 13, 22, 0.74);
   backdrop-filter: blur(10px);
 }
 
 .feedback-contact-modal {
   width: min(560px, 100%);
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
   color: #eaf6ff;
   border: 1px solid rgba(136, 214, 248, 0.36);
   border-top: 3px solid #63d7ff;
@@ -178,6 +202,9 @@
   display: grid;
   gap: 14px;
   padding: 16px 20px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .feedback-context-bar {
@@ -386,8 +413,36 @@
   background: rgba(140, 221, 255, 0.16);
 }
 
+@media (max-width: 760px) {
+  .feedback-contact-header {
+    padding: 14px 16px 12px;
+  }
+  .feedback-contact-close {
+    width: 40px;
+    height: 40px;
+  }
+  .feedback-contact-body {
+    gap: 12px;
+    padding: 14px 16px 16px;
+  }
+  /* 16px prevents iOS Safari / WeChat WebView from auto-zooming on input focus */
+  .feedback-field textarea,
+  .feedback-field input {
+    font-size: 16px;
+  }
+  .feedback-field textarea {
+    min-height: 92px;
+  }
+  .feedback-submit-btn {
+    min-height: 46px;
+    font-size: 15px;
+  }
+}
+
 @media (max-width: 560px) {
-  .feedback-category-grid,
+  .feedback-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .feedback-two-cols {
     grid-template-columns: 1fr;
   }
