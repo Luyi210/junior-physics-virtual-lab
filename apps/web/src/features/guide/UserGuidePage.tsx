@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight, BookOpenText, Download, FlaskConical, GraduationCap, HelpCircle, MonitorSmartphone, Presentation, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenText, Download, FlaskConical, GraduationCap, HelpCircle, MessageSquarePlus, MonitorSmartphone, Presentation, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
+import { openFeedbackDialog } from "../../shared/components/feedbackContext";
 import "./UserGuidePage.css";
 
 const sections = [
@@ -87,7 +88,15 @@ export function UserGuidePage() {
         <div className="guide-faq"><details><summary><HelpCircle size={18} />扫二维码后能看到我在电脑上做的记录吗？</summary><p>公开演示的自由探索记录通常只在产生记录的那个浏览器中。要跨设备查看班级任务，需要接入教学后台并使用账号，且以页面显示同步成功为准。</p></details><details><summary><HelpCircle size={18} />为什么题目没有生成场景？</summary><p>题目可视化目前只支持抛体运动和弹簧静态平衡的规定输入。请检查题干是否包含所需数值和单位；其他题型可以先在实验目录寻找相关实验。</p></details><details><summary><HelpCircle size={18} />三维画面打不开怎么办？</summary><p>切换到二维装置继续操作。二维和三维使用同一组实验参数与物理读数；手机会优先使用二维。</p></details><details><summary><HelpCircle size={18} />记录保存失败怎么办？</summary><p>先保留当前页面，复制文字或导出页面提供的 CSV／学习轨迹，再重试保存。不要在导出前清除浏览器站点数据。</p></details></div>
       </section>
 
-      <footer className="guide-footer"><span>格物实验室 · 使用指南</span><Link to="/">返回平台首页 <ArrowRight size={15} /></Link></footer>
+      <footer className="guide-footer">
+        <span>格物实验室 · 使用指南</span>
+        <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
+          <button type="button" className="feedback-nav-button" onClick={() => openFeedbackDialog("bug")}>
+            <MessageSquarePlus size={14} />反馈问题 / 联系我们
+          </button>
+          <Link to="/">返回平台首页 <ArrowRight size={15} /></Link>
+        </div>
+      </footer>
     </main>
   </div>;
 }

@@ -1,0 +1,370 @@
+.feedback-contact-fab {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 84;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  color: #e4f6ff;
+  font: 600 13px/1 var(--sans, "PingFang SC", system-ui, sans-serif);
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(132, 218, 252, 0.42);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(7, 32, 49, 0.94), rgba(11, 47, 68, 0.92));
+  box-shadow: 0 12px 32px rgba(2, 14, 24, 0.36), 0 0 18px rgba(120, 221, 255, 0.12);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.feedback-contact-fab:hover {
+  transform: translateY(-2px);
+  border-color: rgba(140, 221, 255, 0.78);
+  box-shadow: 0 14px 36px rgba(2, 14, 24, 0.46), 0 0 22px rgba(140, 221, 255, 0.22);
+}
+
+.feedback-contact-fab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ee4c2;
+  box-shadow: 0 0 8px rgba(78, 228, 194, 0.8);
+}
+
+@media (min-width: 980px) {
+  .feedback-contact-fab.is-teacher-route {
+    left: 282px;
+  }
+}
+
+@media (max-width: 760px) {
+  .feedback-contact-fab {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    min-height: 36px;
+    padding: 0 12px 0 10px;
+    font-size: 12px;
+  }
+}
+
+.feedback-nav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  color: #dff5ff;
+  font: 600 13px/1.2 var(--sans, "PingFang SC", system-ui, sans-serif);
+  border: 1px solid rgba(140, 221, 255, 0.36);
+  border-radius: 999px;
+  background: rgba(140, 221, 255, 0.09);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.feedback-nav-button:hover {
+  color: #ffffff;
+  border-color: rgba(140, 221, 255, 0.72);
+  background: rgba(140, 221, 255, 0.18);
+}
+
+.feedback-contact-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow-y: auto;
+  background: rgba(3, 13, 22, 0.74);
+  backdrop-filter: blur(10px);
+}
+
+.feedback-contact-modal {
+  width: min(560px, 100%);
+  color: #eaf6ff;
+  border: 1px solid rgba(136, 214, 248, 0.36);
+  border-top: 3px solid #63d7ff;
+  border-radius: 16px;
+  background: linear-gradient(165deg, rgba(9, 34, 52, 0.98), rgba(6, 22, 35, 0.99));
+  box-shadow: 0 26px 72px rgba(0, 8, 16, 0.62), 0 0 36px rgba(99, 215, 255, 0.12);
+  overflow: hidden;
+}
+
+.feedback-contact-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid rgba(136, 214, 248, 0.16);
+}
+
+.feedback-contact-eyebrow {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: #6cd8ff;
+  font: 700 10px/1.2 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  letter-spacing: 0.14em;
+}
+
+.feedback-contact-header h2 {
+  margin: 0;
+  color: #f4fbff;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.feedback-contact-header p {
+  margin: 5px 0 0;
+  color: #9ec0d6;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.feedback-contact-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  color: #b9d7ea;
+  border: 1px solid rgba(136, 214, 248, 0.28);
+  border-radius: 9px;
+  background: rgba(140, 221, 255, 0.06);
+  cursor: pointer;
+}
+
+.feedback-contact-close:hover {
+  color: #ffffff;
+  border-color: rgba(136, 214, 248, 0.64);
+  background: rgba(140, 221, 255, 0.15);
+}
+
+.feedback-contact-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+
+.feedback-context-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid rgba(99, 215, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(14, 52, 76, 0.52);
+  font-size: 12px;
+  color: #bfe4f7;
+}
+
+.feedback-context-bar strong {
+  color: #7ee2ff;
+  font-weight: 600;
+}
+
+.feedback-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.feedback-category-chip {
+  min-height: 38px;
+  padding: 8px 11px;
+  text-align: left;
+  color: #bfd9ea;
+  font: 600 12.5px/1.25 var(--sans, "PingFang SC", system-ui, sans-serif);
+  border: 1px solid rgba(136, 214, 248, 0.22);
+  border-radius: 9px;
+  background: rgba(12, 43, 64, 0.55);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.feedback-category-chip:hover {
+  border-color: rgba(136, 214, 248, 0.5);
+  color: #effaff;
+}
+
+.feedback-category-chip.is-active {
+  color: #062030;
+  border-color: #7be0ff;
+  background: linear-gradient(135deg, #7be0ff, #58e3c4);
+  box-shadow: 0 4px 16px rgba(99, 215, 255, 0.25);
+}
+
+.feedback-field {
+  display: grid;
+  gap: 6px;
+}
+
+.feedback-field label {
+  color: #cde6f5;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.feedback-field label span {
+  color: #84a8bf;
+  font-weight: 400;
+}
+
+.feedback-field textarea,
+.feedback-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  color: #f2faff;
+  font: 400 13.5px/1.55 var(--sans, "PingFang SC", system-ui, sans-serif);
+  border: 1px solid rgba(136, 214, 248, 0.28);
+  border-radius: 10px;
+  background: rgba(4, 19, 31, 0.78);
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.feedback-field textarea:focus,
+.feedback-field input:focus {
+  border-color: #6fdcff;
+  box-shadow: 0 0 0 3px rgba(99, 215, 255, 0.16);
+}
+
+.feedback-field textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+.feedback-two-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.feedback-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.feedback-status-banner {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.feedback-status-banner.is-sent {
+  color: #d7fff1;
+  border: 1px solid rgba(82, 229, 181, 0.5);
+  background: rgba(16, 85, 67, 0.55);
+}
+
+.feedback-status-banner.is-needs_activation {
+  color: #fff5d6;
+  border: 1px solid rgba(250, 204, 85, 0.52);
+  background: rgba(92, 67, 14, 0.55);
+}
+
+.feedback-status-banner.is-error {
+  color: #ffe2de;
+  border: 1px solid rgba(248, 129, 115, 0.5);
+  background: rgba(94, 29, 26, 0.55);
+}
+
+.feedback-actions-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.feedback-submit-btn {
+  flex: 1;
+  min-width: 180px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  color: #041d2c;
+  font: 700 14px/1 var(--sans, "PingFang SC", system-ui, sans-serif);
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #7be0ff, #4ee4c2);
+  cursor: pointer;
+  transition: filter 0.16s ease, opacity 0.16s ease;
+}
+
+.feedback-submit-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.feedback-submit-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.feedback-backup-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(136, 214, 248, 0.2);
+  font-size: 12px;
+  color: #90b4ca;
+}
+
+.feedback-backup-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.feedback-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
+  color: #cceaff;
+  font: 600 12px/1.2 var(--sans, "PingFang SC", system-ui, sans-serif);
+  text-decoration: none;
+  border: 1px solid rgba(136, 214, 248, 0.28);
+  border-radius: 8px;
+  background: rgba(140, 221, 255, 0.08);
+  cursor: pointer;
+}
+
+.feedback-secondary-btn:hover {
+  color: #ffffff;
+  border-color: rgba(136, 214, 248, 0.6);
+  background: rgba(140, 221, 255, 0.16);
+}
+
+@media (max-width: 560px) {
+  .feedback-category-grid,
+  .feedback-two-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .feedback-contact-fab,
+  .feedback-contact-backdrop,
+  .feedback-nav-button {
+    display: none !important;
+  }
+}

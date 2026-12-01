@@ -8,6 +8,7 @@ import {
   Flame,
   Focus,
   GraduationCap,
+  MessageSquarePlus,
   Presentation,
   Ruler,
   Sparkles,
@@ -16,6 +17,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "../../shared/components/BrandMark";
+import { openFeedbackDialog } from "../../shared/components/feedbackContext";
+import "../../shared/components/FeedbackContactWidget.css";
 import { PageIntroduction } from "../../shared/components/PageIntroduction";
 import { PhysicsFieldMotif } from "../../shared/components/PhysicsFieldMotif";
 import type { PhysicsField } from "../../shared/components/PhysicsFieldMotif";
@@ -70,6 +73,9 @@ export function HomePage() {
           <Link to="/guide">使用指南</Link>
           <a href="#/?section=labs" onClick={(event) => { event.preventDefault(); document.getElementById("labs")?.scrollIntoView({ behavior: "smooth" }); }}>探索领域</a>
           <a href="#/?section=architecture" onClick={(event) => { event.preventDefault(); document.getElementById("architecture")?.scrollIntoView({ behavior: "smooth" }); }}>探究方式</a>
+          <button type="button" className="feedback-nav-button" onClick={() => openFeedbackDialog("bug")}>
+            <MessageSquarePlus size={14} />反馈与联系
+          </button>
           <span className="version-chip"><span /> 六大领域开放探索</span>
         </nav>
       </header>
@@ -178,7 +184,12 @@ export function HomePage() {
       <footer className="home-footer">
         <BrandMark />
         <p>让每一次操作都有回应，让每一个问题都值得探索</p>
-        <Link to="/guide">使用指南 <ArrowRight size={15} /></Link>
+        <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
+          <button type="button" className="feedback-nav-button" onClick={() => openFeedbackDialog("contact")}>
+            <MessageSquarePlus size={14} />联系我们 / 反馈问题
+          </button>
+          <Link to="/guide">使用指南 <ArrowRight size={15} /></Link>
+        </div>
       </footer>
     </div>
   );

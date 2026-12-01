@@ -8,6 +8,7 @@ const HighSchoolExperimentPage = lazy(() => import("../features/high-school/page
 const HighSchoolProblemPage = lazy(() => import("../features/high-school/problems/HighSchoolProblemPage").then((module) => ({ default: module.HighSchoolProblemPage })));
 const LiliAssistant = lazy(() => import("../features/high-school/assistant/LiliAssistant").then((module) => ({ default: module.LiliAssistant })));
 const UserGuidePage = lazy(() => import("../features/guide/UserGuidePage").then((module) => ({ default: module.UserGuidePage })));
+const FeedbackContactWidget = lazy(() => import("../shared/components/FeedbackContactWidget").then((module) => ({ default: module.FeedbackContactWidget })));
 
 const ExperimentTaskContextBar = lazy(async () => {
   const module = await import("../features/experiments/shared/ExperimentTaskContextBar");
@@ -108,6 +109,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <PhysicsContextLayer />
+      <Suspense fallback={null}><FeedbackContactWidget /></Suspense>
       {harnessEnabled && <Suspense fallback={null}><ExperimentTaskContextBar /><HarnessRuntime /></Suspense>}
       {location.pathname.startsWith("/high-school") && <Suspense fallback={null}><LiliAssistant key={location.pathname} /></Suspense>}
     </>
