@@ -229,7 +229,7 @@ export async function submitFeedbackOnline(
       return { status: "error", message: data.message || "在线通道暂时繁忙，请点击下方“打开邮件发送”或复制内容。" };
     }
 
-    const response = await fetcher(`https://formsubmit.co/ajax/${encodeURIComponent(formSubmitTarget)}`, {
+    const response = await fetcher(`https://formsubmit.co/ajax/${encodeURI(formSubmitTarget)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({

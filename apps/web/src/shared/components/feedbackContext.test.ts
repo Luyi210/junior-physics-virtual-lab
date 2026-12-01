@@ -60,7 +60,7 @@ describe("feedbackContext", () => {
     const sent = await submitFeedbackOnline(baseDraft, { fetchImpl: mockFetchSent as unknown as typeof fetch });
     expect(sent.status).toBe("sent");
     expect(mockFetchSent).toHaveBeenCalledTimes(1);
-    expect(mockFetchSent.mock.calls[0]?.[0]).toBe("https://formsubmit.co/ajax/1530139660%40qq.com");
+    expect(mockFetchSent.mock.calls[0]?.[0]).toBe("https://formsubmit.co/ajax/1530139660@qq.com");
 
     const mockFetchActivation = vi.fn().mockResolvedValue({
       ok: true,
