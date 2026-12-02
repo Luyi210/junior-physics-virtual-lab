@@ -18,7 +18,12 @@ export function StudentScienceExplore() {
   const modules = scienceModules[field];
   const requestedModule = params.get("module");
   const activeModule = modules.find((module) => module.key === requestedModule) ?? null;
-  const selectModule = (key?: ScienceModuleMeta["key"]) => setParams(key ? { module: key } : {});
+  const selectModule = (key?: ScienceModuleMeta["key"]) => {
+    const nextParams = new URLSearchParams(params);
+    if (key) nextParams.set("module", key);
+    else nextParams.delete("module");
+    setParams(nextParams);
+  };
   useApparatusDomSync(activeModule?.key, ".science-module-experience > .science-lab");
   return <div className="science-explore-page science-structure-v2" style={{ "--science-accent": meta.accent } as React.CSSProperties}>
     {!activeModule && <PageIntroduction

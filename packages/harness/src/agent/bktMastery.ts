@@ -33,14 +33,14 @@ export interface BktSkillSnapshot {
 
 export const BKT_SKILL_CATALOG: readonly BktSkillDefinition[] = [
   // Junior High
-  { id: "junior-lens-imaging", scope: "junior", label: "凸透镜成像规律", experimentIds: ["lens", "lens-imaging", "optics-lens"], route: "/lab/lens", pInit: 0.35, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
-  { id: "junior-optics-ray", scope: "junior", label: "光的反射与折射", experimentIds: ["reflection", "refraction", "light", "optics"], route: "/student/explore/light", pInit: 0.4, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
-  { id: "junior-sound-wave", scope: "junior", label: "声音三要素与传播", experimentIds: ["sound", "sound-features"], route: "/student/explore/sound", pInit: 0.42, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
-  { id: "junior-mechanics-force", scope: "junior", label: "杠杆与滑动摩擦力", experimentIds: ["mechanics", "mechanics-lever", "mechanics-friction"], route: "/student/explore/mechanics", pInit: 0.35, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
-  { id: "junior-buoyancy", scope: "junior", label: "浮力与阿基米德原理", experimentIds: ["mechanics-buoyancy", "buoyancy"], route: "/student/explore/mechanics", pInit: 0.3, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
-  { id: "junior-circuit-ohm", scope: "junior", label: "欧姆定律与串并联电路", experimentIds: ["circuit", "circuit-ohm", "electricity"], route: "/student/explore/circuit", pInit: 0.32, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
-  { id: "junior-thermal", scope: "junior", label: "物态变化与热现象", experimentIds: ["thermal", "thermal-boiling"], route: "/student/explore/thermal", pInit: 0.4, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
-  { id: "junior-density", scope: "junior", label: "天平与密度测量", experimentIds: ["measurement", "measurement-density"], route: "/student/explore/measurement", pInit: 0.38, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
+  { id: "junior-lens-imaging", scope: "junior", label: "凸透镜成像规律", experimentIds: ["lens", "lens-imaging", "optics-lens", "bench"], route: "/lab/lens", pInit: 0.35, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
+  { id: "junior-optics-ray", scope: "junior", label: "光的反射与折射", experimentIds: ["reflection", "refraction", "light", "optics"], route: "/student/explore/light?mode=reflection", pInit: 0.4, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
+  { id: "junior-sound-wave", scope: "junior", label: "声音三要素与传播", experimentIds: ["sound", "sound-features"], route: "/student/explore/sound?module=sound-features", pInit: 0.42, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
+  { id: "junior-mechanics-force", scope: "junior", label: "杠杆与滑动摩擦力", experimentIds: ["mechanics", "mechanics-lever", "mechanics-friction"], route: "/student/explore/mechanics?module=mechanics-lever", pInit: 0.35, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
+  { id: "junior-buoyancy", scope: "junior", label: "浮力与阿基米德原理", experimentIds: ["mechanics-buoyancy", "buoyancy"], route: "/student/explore/mechanics?module=mechanics-buoyancy", pInit: 0.3, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
+  { id: "junior-circuit-ohm", scope: "junior", label: "欧姆定律与串并联电路", experimentIds: ["circuit", "circuit-ohm", "electricity"], route: "/student/explore/circuit?module=circuit-ohm", pInit: 0.32, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
+  { id: "junior-thermal", scope: "junior", label: "物态变化与热现象", experimentIds: ["thermal", "thermal-boiling"], route: "/student/explore/thermal?module=thermal-boiling", pInit: 0.4, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
+  { id: "junior-density", scope: "junior", label: "天平与密度测量", experimentIds: ["measurement", "measurement-density"], route: "/student/explore/measurement?module=measurement-density", pInit: 0.38, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
   // High School
   { id: "hs-pendulum", scope: "high-school", label: "单摆测重力加速度", experimentIds: ["pendulum"], route: "/high-school/experiments/pendulum", pInit: 0.35, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
   { id: "hs-double-slit", scope: "high-school", label: "双缝干涉测波长", experimentIds: ["double-slit"], route: "/high-school/experiments/double-slit", pInit: 0.32, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
@@ -49,7 +49,7 @@ export const BKT_SKILL_CATALOG: readonly BktSkillDefinition[] = [
   { id: "hs-spring-force", scope: "high-school", label: "胡克定律与力的合成", experimentIds: ["spring-force", "force-composition"], route: "/high-school/experiments/spring-force", pInit: 0.38, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
   { id: "hs-mechanical-energy", scope: "high-school", label: "机械能与动量守恒", experimentIds: ["mechanical-energy", "momentum-conservation"], route: "/high-school/experiments/mechanical-energy", pInit: 0.32, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
   { id: "hs-circuit-capacitor", scope: "high-school", label: "电动势内阻与电容器", experimentIds: ["emf-internal-resistance", "capacitor-charge", "multimeter", "transformer-ratio"], route: "/high-school/experiments/capacitor-charge", pInit: 0.3, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 },
-  { id: "hs-modern-em", scope: "high-school", label: "电磁感应与光电效应", experimentIds: ["electromagnetic-induction", "charged-particle", "photoelectric-effect", "refractive-index"], route: "/high-school/experiments/photoelectric-effect", pInit: 0.32, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 }
+  { id: "hs-modern-em", scope: "high-school", label: "电磁感应与光电效应", experimentIds: ["induced-current", "electromagnetic-induction", "charged-particle-field", "charged-particle", "photoelectric-effect", "refractive-index"], route: "/high-school/experiments/photoelectric-effect", pInit: 0.32, pTransit: 0.22, pSlip: 0.12, pGuess: 0.25 }
 ];
 
 export function listSkillsForScope(scope: LearnerMemoryScope): BktSkillDefinition[] {

@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { Readable } from "node:stream";
 import { readFile, stat } from "node:fs/promises";
 import { dirname, extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +22,10 @@ const contentTypes = {
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
-  ".webp": "image/webp"
+  ".ttf": "font/ttf",
+  ".webp": "image/webp",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2"
 };
 
 function safePath(pathname) {
@@ -66,34 +70,66 @@ async function requestBody(request, limit = 2 * 1024 * 1024) {
 }
 
 async function proxyApi(request, response, url) {
+  const abortController = new AbortController();
+  const timeoutMs = apiProxyTimeoutMs(url.pathname);
+  const timer = timeoutMs > 0 ? setTimeout(() => abortController.abort(), timeoutMs) : null;
+  const onClientClose = () => {
+    if (!response.writableEnded) abortController.abort();
+  };
+  response.on("close", onClientClose);
   try {
     const upstreamUrl = new URL(`${url.pathname}${url.search}`, apiUpstream);
     const headers = {};
-    for (const name of ["accept", "authorization", "content-type"]) {
+    for (const name of ["accept", "authorization", "content-type", "x-request-id"]) {
       const value = request.headers[name];
       if (typeof value === "string") headers[name] = value;
+    }
+    const remoteIp = request.socket?.remoteAddress;
+    const priorForwarded = typeof request.headers["x-forwarded-for"] === "string" ? request.headers["x-forwarded-for"] : "";
+    if (priorForwarded || remoteIp) {
+      headers["x-forwarded-for"] = priorForwarded && remoteIp ? `${priorForwarded}, ${remoteIp}` : (priorForwarded || remoteIp);
     }
     const body = request.method === "GET" || request.method === "HEAD" ? undefined : await requestBody(request);
     const upstreamResponse = await fetch(upstreamUrl, {
       method: request.method,
       headers,
       body,
-      signal: AbortSignal.timeout(apiProxyTimeoutMs(url.pathname))
+      signal: abortController.signal
     });
-    const responseBody = request.method === "HEAD" ? undefined : Buffer.from(await upstreamResponse.arrayBuffer());
+    const contentType = upstreamResponse.headers.get("content-type") ?? "application/json; charset=utf-8";
+    const isEventStream = contentType.includes("text/event-stream");
     const responseHeaders = {
-      "content-type": upstreamResponse.headers.get("content-type") ?? "application/json; charset=utf-8",
-      "cache-control": "no-store",
+      "content-type": contentType,
+      "cache-control": isEventStream ? "no-cache, no-transform" : "no-store",
       "x-content-type-options": "nosniff"
     };
     const requestId = upstreamResponse.headers.get("x-request-id");
     if (requestId) responseHeaders["x-request-id"] = requestId;
+
+    if (isEventStream && upstreamResponse.body && request.method !== "HEAD") {
+      response.writeHead(upstreamResponse.status, responseHeaders);
+      for await (const chunk of Readable.fromWeb(upstreamResponse.body)) {
+        if (response.writableEnded) break;
+        response.write(chunk);
+      }
+      if (!response.writableEnded) response.end();
+      return;
+    }
+
+    const responseBody = request.method === "HEAD" ? undefined : Buffer.from(await upstreamResponse.arrayBuffer());
     response.writeHead(upstreamResponse.status, responseHeaders);
     response.end(responseBody);
   } catch (error) {
+    if (response.headersSent) {
+      if (!response.writableEnded) response.end();
+      return;
+    }
     const status = error?.statusCode === 413 ? 413 : 502;
     response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
     response.end(JSON.stringify({ error: { code: status === 413 ? "PAYLOAD_TOO_LARGE" : "API_PROXY_UNAVAILABLE", message: status === 413 ? "请求内容过大" : "教学数据服务暂时不可用" } }));
+  } finally {
+    if (timer) clearTimeout(timer);
+    response.off("close", onClientClose);
   }
 }
 

@@ -36,7 +36,7 @@ interface DiscoveryField {
 
 const fields: DiscoveryField[] = [
   { key: "light", number: "01", title: "光现象", chapter: "八上 · 第二、三章", note: "传播、反射、折射、色散与透镜成像", count: "15 个实验", question: "白光为什么能变成彩虹？", icon: Focus, color: "#36bfa8", preview: "light", previewLabel: "白光通过三棱镜" },
-  { key: "sound", number: "02", title: "声现象", chapter: "八上 · 第一章", note: "声音的产生、传播、特性与听不见的声", count: "4 个实验", question: "真空中为什么听不到声音？", icon: Waves, color: "#4d9ed4", preview: "sound", previewLabel: "振动形成传播波" },
+  { key: "sound", number: "02", title: "声现象", chapter: "八上 · 第一章", note: "声音的产生、传播、特性与听不见的声", count: "7 个实验", question: "真空中为什么听不到声音？", icon: Waves, color: "#4d9ed4", preview: "sound", previewLabel: "振动形成传播波" },
   { key: "mechanics", number: "03", title: "运动与力", chapter: "八上、八下、九上", note: "速度、摩擦、杠杆、压强与浮力", count: "5 个实验", question: "小小的力怎样撬起重物？", icon: Ruler, color: "#d79b2f", preview: "mechanics", previewLabel: "杠杆两侧的转动效果" },
   { key: "circuit", number: "04", title: "电与磁", chapter: "九上、九下", note: "电路连接、欧姆定律、电功率与电磁铁", count: "4 个实验", question: "电流在并联电路里怎样分路？", icon: CircuitBoard, color: "#e4614b", preview: "circuit", previewLabel: "电流沿闭合路径运动" },
   { key: "thermal", number: "05", title: "热与物态", chapter: "八上 · 第四章", note: "温度、沸腾、熔化与蒸发现象", count: "4 个实验", question: "水沸腾后为何不再升温？", icon: Flame, color: "#dc7b34", preview: "thermal", previewLabel: "加热与粒子运动" },

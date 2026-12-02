@@ -121,7 +121,7 @@ export function HomePage() {
             <p className="entry-model-note"><strong>没有固定关卡，也没有唯一的探索路线。</strong>从一个问题出发，尝试改变条件、比较现象，用自己的证据理解物理。</p>
             <dl className="hero-stats">
               <div><dt>06</dt><dd>物理探索领域</dd></div>
-              <div><dt>36</dt><dd>实验与探究主题</dd></div>
+              <div><dt>63</dt><dd>初高中实验与探究主题</dd></div>
               <div><dt>∞</dt><dd>自由尝试的可能</dd></div>
             </dl>
             <PhysicsFieldMotif field="mixed" className="home-field-atlas" />

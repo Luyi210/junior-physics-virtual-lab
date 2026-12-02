@@ -148,3 +148,44 @@ test("backend agent falls back cleanly to local rules when all upstream models f
     db.close();
   }
 });
+
+test("verify_high_school_model tool verifies default and capacitor-charge parameters without throwing", async () => {
+  let step = 0;
+  let observedToolMessages = [];
+  const mockClient = async (_url, init) => {
+    step += 1;
+    const parsedBody = JSON.parse(init.body);
+    if (step === 1) {
+      return sseResponse([
+        { choices: [{ delta: { tool_calls: [{ index: 0, id: "tc_v1", type: "function", function: { name: "verify_high_school_model", arguments: JSON.stringify({ experimentId: "capacitor-charge", parameters: { emf: 6 } }) } }] } }] },
+        "[DONE]"
+      ]);
+    }
+    observedToolMessages = parsedBody.messages.filter((m) => m.role === "tool");
+    return sseResponse([
+      { choices: [{ delta: { content: "已通过物理模型校验电容充电曲线。" } }] },
+      "[DONE]"
+    ]);
+  };
+
+  const config = loadConfig({ databasePath: ":memory:", seedDemoData: true, deepseekApiKey: "unit-mock", agentEnabled: true });
+  const db = await openDatabase(config);
+  const agent = createBackendAgentService(config, { fetchImpl: mockClient });
+  try {
+    const res = await agent.run({
+      db,
+      user: demoUser,
+      scope: "high-school",
+      experimentId: "capacitor-charge",
+      question: "把电动势调到 6V 后充电电流怎么变？"
+    });
+    assert.equal(res.mode, "agent-llm");
+    assert.equal(observedToolMessages.length, 1);
+    const toolPayload = JSON.parse(observedToolMessages[0].content);
+    assert.equal(toolPayload.verified, true);
+    assert.equal(toolPayload.experimentId, "capacitor-charge");
+    assert.ok(Array.isArray(toolPayload.metrics) && toolPayload.metrics.length > 0);
+  } finally {
+    db.close();
+  }
+});

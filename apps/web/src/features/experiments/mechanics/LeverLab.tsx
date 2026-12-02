@@ -6,6 +6,7 @@ import { LabFrame, EvidenceVerdict } from "../shared/ScienceLabPrimitives";
 import { Focus, Gauge, Save, ClipboardList } from "lucide-react";
 import { ScienceModuleLoading } from "../shared/ScienceModuleLoading";
 import { appendLeverForceLineTrial, compareLeverForceLineTrials, createLeverForceLineTrial, hasLeverForceLineTrial, type LeverForceLineTrial } from "./leverForceLineEvidence";
+import { createSafeId } from "../../../shared/utils/safeRandomId";
 
 const LeverForceLineDiagnostic = lazy(async () => {
   const module = await import("./LeverForceLineDiagnostic");
@@ -99,7 +100,7 @@ export function LeverLab() {
   };
   const recordForceLine = () => {
     if (hasLeverForceLineTrial(forceLineTrials, rightForce, rightArm, forceLineAngle)) return;
-    const trial = createLeverForceLineTrial(crypto.randomUUID(), rightForce, rightArm, forceLineAngle);
+    const trial = createLeverForceLineTrial(createSafeId(), rightForce, rightArm, forceLineAngle);
     setForceLineTrials((items) => appendLeverForceLineTrial(items, trial));
     recordHarness("configuration.changed", { experiment: "mechanics-lever", control: "记录作用线", force: trial.force, pivotDistance: trial.pivotDistance, angle: trial.angle, perpendicularArm: trial.perpendicularArm, moment: trial.moment, value: `F=${trial.force}N / r=${trial.pivotDistance}格 / ${trial.angle}° / l=${trial.perpendicularArm.toFixed(2)}格 / M=${trial.moment.toFixed(2)}N·格` });
   };

@@ -42,7 +42,7 @@ const moduleTitles: Record<string, string> = {
   overview: "光学探究总览", dispersion: "光的色散", straight: "光的直线传播", reflection: "光的反射", refraction: "光的折射",
   "color-mix": "色光三原色", celestial: "日食与月食", "plane-mirror": "平面镜成像", "curved-mirror": "凹面镜与凸面镜", "invisible-light": "红外线与紫外线",
   magnifier: "放大镜", bench: "凸透镜成像", camera: "照相机", eye: "人的眼睛", correction: "视力矫正", instruments: "望远镜与显微镜",
-  "sound-overview": "声音实验场总览", "sound-medium": "声音的产生与传播", "sound-features": "响度、音调和音色", "sound-noise": "噪声的产生与控制", "sound-echo": "听不见的声音与回声测距",
+  "sound-overview": "声音实验场总览", "sound-medium": "声音的产生与传播", "sound-features": "响度、音调和音色", "sound-noise": "噪声的产生与控制", "sound-echo": "听不见的声音与回声测距", "sound-campus": "校园声环境工程挑战", "sound-auditorium": "为每个座位设计清晰的声音", "sound-microphone": "把你的声音变成可见数据",
   "mechanics-overview": "力学工坊总览", "mechanics-speed": "路程、时间与速度", "mechanics-friction": "影响滑动摩擦力的因素", "mechanics-lever": "探究杠杆的平衡条件", "mechanics-pressure": "压力作用效果与压强", "mechanics-buoyancy": "浮力与物体的浮沉条件",
   "circuit-overview": "电学连接室总览", "circuit-basic": "串联与并联电路", "circuit-ohm": "电流与电压、电阻的关系", "circuit-power": "测量用电器的电功率", "circuit-magnet": "通电螺线管与电磁铁",
   "thermal-overview": "热学观察站总览", "thermal-thermometer": "温度计的使用与读数", "thermal-boiling": "观察水的沸腾", "thermal-melting": "冰的熔化温度曲线", "thermal-evaporation": "影响蒸发快慢的因素",

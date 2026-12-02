@@ -2,6 +2,7 @@ import { calculateDoubleSlitPositionMeasurement, calculatePendulumTimingMeasurem
 import { createMeasurementStore, getScopedMeasurementStore, readLegacyMeasurements, type MeasurementSnapshot, type MeasurementStore, type MeasurementStorageAccess } from './measurementStorage';
 import { csvCell, type HighSchoolMeasurement } from './workbench';
 import { checkedMechanicalEnergyTape, mechanicalEnergyReadingLabels } from './mechanicalEnergyEvidence';
+import { createSafeId } from '../../../shared/utils/safeRandomId';
 
 export type ManualExperimentId = 'pendulum' | 'double-slit' | 'mechanical-energy';
 export interface ManualMeasurementRecord extends HighSchoolMeasurement { manual: Omit<ManualMeasurementResult, 'metrics'> }
@@ -73,7 +74,7 @@ function manualRepository(experimentId: ManualExperimentId, store: MeasurementSt
     const current = read();
     if (current.records.length + (current.rawRecoveryRecords?.length ?? 0) >= 120) return { ...current, saved: false };
     const { metrics, ...manual } = result;
-    const record: ManualMeasurementRecord = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), timeSeconds, parameters: { ...parameters }, metrics: metrics.map((metric) => ({ ...metric })), manual: { ...manual, readings: { ...manual.readings }, assumptions: [...manual.assumptions], warnings: [...manual.warnings], resolution: { ...manual.resolution } } };
+    const record: ManualMeasurementRecord = { id: createSafeId(), createdAt: new Date().toISOString(), timeSeconds, parameters: { ...parameters }, metrics: metrics.map((metric) => ({ ...metric })), manual: { ...manual, readings: { ...manual.readings }, assumptions: [...manual.assumptions], warnings: [...manual.warnings], resolution: { ...manual.resolution } } };
     if (!validManual(record, experimentId)) throw new RangeError('手动读数与当前实验不匹配，未保存。');
     store.append(record);
     const next = read();

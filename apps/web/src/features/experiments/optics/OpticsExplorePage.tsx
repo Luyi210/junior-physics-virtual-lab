@@ -44,7 +44,12 @@ export function StudentLensExplore() {
 
   useApparatusDomSync(mode === "overview" ? undefined : mode, ".explore-module-content > .open-experience");
 
-  const selectMode = (next: ExploreMode) => setParams(next === "overview" ? {} : { mode: next });
+  const selectMode = (next: ExploreMode) => {
+    const nextParams = new URLSearchParams(params);
+    if (next === "overview") nextParams.delete("mode");
+    else nextParams.set("mode", next);
+    setParams(nextParams);
+  };
   const moduleContent: Record<ExploreMode, React.ReactNode> = {
     overview: <ExploreOverview onSelect={selectMode} />,
     dispersion: <DispersionModule />,

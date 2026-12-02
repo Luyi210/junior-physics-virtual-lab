@@ -1,5 +1,6 @@
 import type { HighSchoolMeasurement } from "./workbench";
 import { checkedCapacitorRecord } from "./capacitorEvidence";
+import { createSafeId } from "../../../shared/utils/safeRandomId";
 
 export type MeasurementStorageAccess = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
 type StorageAccess = MeasurementStorageAccess;
@@ -81,7 +82,7 @@ function createStore(prefix: string, legacyKey: string | null, suppliedStorage: 
     if (recovery.size === 0) { review = null; return { records: snapshot, failed }; }
     const fingerprint = recoveryFingerprint();
     if (targetReadable && generation !== null && (review?.generation !== generation || review.fingerprint !== fingerprint)) {
-      review = { generation, fingerprint, token: crypto.randomUUID() };
+      review = { generation, fingerprint, token: createSafeId() };
     }
     return {
       records: snapshot, failed: true,
@@ -255,7 +256,7 @@ function createStore(prefix: string, legacyKey: string | null, suppliedStorage: 
       const storage = getStorage();
       if (!storage) throw new Error("Storage unavailable");
       const staleKeys = storageKeys(storage).filter((key) => key === legacyKey || key.startsWith(`${prefix}record:`));
-      const next = crypto.randomUUID();
+      const next = createSafeId();
       storage.setItem(generationKey, next);
       useGeneration(next);
       // Cleanup is optional for correctness: the persisted generation hides old keys.

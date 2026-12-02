@@ -304,22 +304,28 @@ function initializeDatabase(db, plan) {
 }
 
 function wrapSqlite(nativeDb) {
+  let txQueue = Promise.resolve();
   return {
     dialect: "sqlite",
     async get(sql, params = []) { return nativeDb.prepare(sql).get(...params); },
     async all(sql, params = []) { return nativeDb.prepare(sql).all(...params); },
     async run(sql, params = []) { return nativeDb.prepare(sql).run(...params); },
     async exec(sql) { nativeDb.exec(sql); },
-    async transaction(work) {
-      nativeDb.exec("BEGIN");
-      try {
-        const result = await work(this);
-        nativeDb.exec("COMMIT");
-        return result;
-      } catch (error) {
-        nativeDb.exec("ROLLBACK");
-        throw error;
-      }
+    transaction(work) {
+      const runTx = async () => {
+        nativeDb.exec("BEGIN");
+        try {
+          const result = await work(this);
+          nativeDb.exec("COMMIT");
+          return result;
+        } catch (error) {
+          try { nativeDb.exec("ROLLBACK"); } catch { /* already rolled back */ }
+          throw error;
+        }
+      };
+      const next = txQueue.then(runTx, runTx);
+      txQueue = next.then(() => undefined, () => undefined);
+      return next;
     },
     close() { nativeDb.close(); },
     native: nativeDb

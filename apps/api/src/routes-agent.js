@@ -2,6 +2,7 @@ import { runPhysicsTutorAgent } from "@physics-lab/harness/agent";
 import { ApiError, optionalString, readJson, requiredEnum, requiredString, sendJson } from "./http.js";
 import { deleteLearnerMemory, listLearnerMemories, upsertLearnerMemory, validateLearnerMemoryDraft } from "./learner-memory.js";
 import { getAgentUsageSummary, listAgentRuns } from "./agent-observability.js";
+import { inspectContentSafety, sanitizePii } from "./safety-guard.js";
 
 export async function handleAgentRoutes({ request, response, path, url, id, headers, db, config, user, agentService, match, requireRole }) {
   if (request.method === "GET" && path === "/api/learner/memories") {
@@ -25,7 +26,21 @@ export async function handleAgentRoutes({ request, response, path, url, id, head
   if (request.method === "POST" && path === "/api/agent/analyze") {
     const body = await readJson(request, config.bodyLimitBytes);
     const scope = requiredEnum(body, "scope", ["junior", "high-school"]);
-    const question = requiredString(body, "question", { max: 1600 });
+    const rawQuestion = requiredString(body, "question", { max: 1600 });
+    const safety = await inspectContentSafety(rawQuestion, "input");
+    if (!safety.allowed) {
+      sendJson(response, 200, {
+        intent: "safety-blocked",
+        intentLabel: "内容安全保护",
+        overrideText: safety.refusalText,
+        actions: [],
+        newMemories: [],
+        savedMemories: [],
+        trace: []
+      }, id, headers);
+      return true;
+    }
+    const { text: question } = sanitizePii(rawQuestion);
     const experimentId = optionalString(body, "experimentId", { max: 80 });
     const experimentName = optionalString(body, "experimentName", { max: 120 });
     const existingMemories = await listLearnerMemories(db, user, scope);

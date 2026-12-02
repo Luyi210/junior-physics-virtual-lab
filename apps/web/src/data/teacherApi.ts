@@ -236,7 +236,10 @@ async function request<T>(tokenKey: string, path: string, options: RequestInit =
     return (payload as ApiEnvelope<T>).data;
   } catch (error) {
     if (teacher) assertTeacherCredentials(teacher);
-    throw error;
+    if (error instanceof TeacherApiError) throw error;
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    throw new TeacherApiError(0, "NETWORK_UNAVAILABLE", "无法连接教学数据后台，请确认后台服务已启动或检查网络设置");
   }
 }
 
@@ -279,6 +282,7 @@ export const teacherApi = {
     return session;
   },
   logout() {
+    const priorToken = teacherCredentials()?.teacherToken ?? null;
     // Revoke locally before storage access, including empty and failed logouts.
     teacherLoginAttempt += 1; teacherGeneration += 1; teacherStorageBlocked = true;
     try {
@@ -289,6 +293,12 @@ export const teacherApi = {
       teacherStorageBlocked = false; authWriteFailed = false;
     } catch { authWriteFailed = true; }
     notifyAuthChanged();
+    if (API_BASE_URL && priorToken && typeof fetch === "function") {
+      void fetch(`${API_BASE_URL}/auth/logout`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${priorToken}` }
+      }).catch(() => {});
+    }
   },
   me: () => request<PlatformUser>(TEACHER_TOKEN_KEY, "/auth/me", {}, true, true),
   users: (role?: "admin" | "teacher" | "student") => request<PlatformUser[]>(TEACHER_TOKEN_KEY, `/users${role ? `?role=${role}` : ""}`, {}, true, true),
@@ -483,11 +493,18 @@ export const studentApi = {
     return session;
   },
   logout() {
+    const priorToken = storedToken(STUDENT_TOKEN_KEY);
     updateAuthStorage((storage) => {
       storage.removeItem(STUDENT_TOKEN_KEY);
       storage.removeItem(STUDENT_ID_KEY);
       clearAuthSelection(storage, "student");
     }, true);
+    if (API_BASE_URL && priorToken && typeof fetch === "function") {
+      void fetch(`${API_BASE_URL}/auth/logout`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${priorToken}` }
+      }).catch(() => {});
+    }
   },
   async me() {
     const token = storedToken(STUDENT_TOKEN_KEY);

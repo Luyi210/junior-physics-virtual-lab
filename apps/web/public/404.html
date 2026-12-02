@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>格物实验室 · 正在跳转</title>
+    <script>
+      (function () {
+        var loc = window.location;
+        var base = "/junior-physics-virtual-lab/";
+        if (loc.pathname.indexOf(base) === 0) {
+          var sub = loc.pathname.slice(base.length).replace(/^\/+/, "");
+          loc.replace(loc.origin + base + "#/" + sub + loc.search);
+        } else {
+          loc.replace(loc.origin + "/#" + loc.pathname + loc.search);
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

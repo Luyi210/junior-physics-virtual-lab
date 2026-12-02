@@ -73,7 +73,7 @@ export function loadConfig(overrides = {}) {
     deepseekBaseUrl: overrides.deepseekBaseUrl ?? process.env.DEEPSEEK_BASE_URL ?? "",
     agentEnabled: overrides.agentEnabled ?? booleanFromEnv(process.env.PHYSICS_AGENT_ENABLED, Boolean(deepseekApiKey)),
     agentBaseUrl: overrides.agentBaseUrl ?? process.env.PHYSICS_AGENT_BASE_URL ?? process.env.DEEPSEEK_BASE_URL ?? "https://api.deepseek.com/v1",
-    agentModel: overrides.agentModel ?? process.env.PHYSICS_AGENT_MODEL ?? process.env.PHYSICS_GUANGGUANG_MODEL ?? "deepseek-chat",
+    agentModel: overrides.agentModel ?? process.env.PHYSICS_AGENT_MODEL ?? "deepseek-chat",
     agentFallbackModel: overrides.agentFallbackModel ?? process.env.PHYSICS_AGENT_FALLBACK_MODEL ?? "",
     agentMaxSteps: overrides.agentMaxSteps ?? numberFromEnv(process.env.PHYSICS_AGENT_MAX_STEPS, 4),
     agentTimeoutMs: overrides.agentTimeoutMs ?? numberFromEnv(process.env.PHYSICS_AGENT_TIMEOUT_MS, 45_000),

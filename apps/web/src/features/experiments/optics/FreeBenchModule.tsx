@@ -1,6 +1,7 @@
 import { initialLensScene } from "./workbench/lensStore";
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { RotateCcw } from "lucide-react";
+import { registerLabParameterController } from "../../../data/agentLabControlBridge";
 import { type SceneProps, type LensViewMode, LensDimensionSwitch, LensSystem3DView, LensViewLoading, LensCanvas, LensReadingStrip, LensModuleGuide } from "./shared/LensControls";
 import { ModuleIntro, OpticsInteractionCue, RangeControl } from "./shared/OpticsControls";
 
@@ -8,6 +9,20 @@ export function FreeBenchModule({ scene, result, update, replace }: SceneProps &
   const [interacted, setInteracted] = useState(false);
   const [viewMode, setViewMode] = useState<LensViewMode>("2d");
   const interact = () => setInteracted(true);
+
+  useEffect(() => registerLabParameterController("lens", (patch) => {
+    const next: Partial<typeof initialLensScene> = {};
+    if (typeof patch.focalLength === "number" && Number.isFinite(patch.focalLength)) {
+      next.focalLength = Math.min(30, Math.max(8, patch.focalLength));
+    }
+    if (typeof patch.objectX === "number" && Number.isFinite(patch.objectX)) {
+      next.objectX = Math.min(-6, Math.max(-75, patch.objectX));
+    }
+    if (!Object.keys(next).length) return { applied: false, message: "当前光具座没有匹配的可调参数。" };
+    update(next);
+    setInteracted(true);
+    return { applied: true, message: "已将题目参数写入凸透镜光具座。" };
+  }), [update]);
   return <div className="open-experience">
     <ModuleIntro eyebrow="FREE OPTICAL BENCH / 自由实验" title="没有指定目标的光具座" text="实验读数初始关闭。拖动物体或光屏解除待机，再根据实际光路寻找清晰像和临界状态。" action={<button onClick={() => { replace(initialLensScene); setInteracted(false); }}><RotateCcw size={15} />重新布置器材</button>} />
     <LensDimensionSwitch mode={viewMode} apparatus="bench" onChange={(next) => { setViewMode(next); interact(); }} />

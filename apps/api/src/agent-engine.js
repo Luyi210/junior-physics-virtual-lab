@@ -1,5 +1,5 @@
 import { mapPhysicsProblemToExperiment, runPhysicsTutorAgent } from "@physics-lab/harness/agent";
-import { prepareLiliContext } from "@physics-lab/harness/lili";
+import { verifyHighSchoolModelSnapshot } from "@physics-lab/harness/lili";
 import { ApiError } from "./http.js";
 import { createKnowledgeCitations, retrievePhysicsKnowledge } from "./knowledge.js";
 import { listLearnerMemories, upsertLearnerMemory } from "./learner-memory.js";
@@ -266,7 +266,7 @@ export function createBackendAgentService(config, options = {}) {
         : { matched: false, message: "未匹配到具体实验模块" };
     } else if (name === "verify_high_school_model") {
       try {
-        const prepared = prepareLiliContext({
+        const prepared = verifyHighSchoolModelSnapshot({
           experimentId: args.experimentId ?? ctx.experimentId,
           parameters: args.parameters && typeof args.parameters === "object" ? args.parameters : ctx.context?.parameters,
           timeSeconds: typeof args.timeSeconds === "number" ? args.timeSeconds : ctx.context?.timeSeconds
@@ -505,7 +505,7 @@ export function createBackendAgentService(config, options = {}) {
           }
         }
       } catch {
-        const localRetrieval = retrievePhysicsKnowledge({ question: input.question, audience, context: input.context ?? {}, limit: 4 });
+        const localRetrieval = retrievePhysicsKnowledge({ question: safeQuestion, audience, context: input.context ?? {}, limit: 4 });
         citations.push(...createKnowledgeCitations(localRetrieval));
         text = buildLocalFallbackText(graphResult, localRetrieval);
         mode = "agent-local";
@@ -516,19 +516,18 @@ export function createBackendAgentService(config, options = {}) {
     }
 
     const uniqueActions = [...new Map(collectedActions.map((a) => [a.id, a])).values()].slice(0, 5);
-    if (!alreadyStreamed) {
-      for (let i = 0; i < text.length; i += 24) {
-        emit("agent.delta", { text: text.slice(i, i + 24) });
-      }
-    }
-    if (uniqueActions.length) emit("agent.actions", { actions: uniqueActions });
-
     const outputSafety = await inspectContentSafety(text, "output", { externalModerator: options.externalModerator });
     if (!outputSafety.allowed) {
       text = outputSafety.refusalText;
       mode = "safety-blocked";
       usedModel = "safety-guard";
+      emit("agent.safety_blocked", { refusalText: text, category: outputSafety.category });
+    } else if (!alreadyStreamed) {
+      for (let i = 0; i < text.length; i += 24) {
+        emit("agent.delta", { text: text.slice(i, i + 24) });
+      }
     }
+    if (uniqueActions.length && mode !== "safety-blocked") emit("agent.actions", { actions: uniqueActions });
     const payload = {
       text,
       persona,

@@ -154,16 +154,25 @@ export function FeedbackContactWidget() {
 
     void submitFeedbackOnline(draft).then((finalResult) => {
       if (!mountedRef.current) return;
-      if (finalResult.status === "error") {
+      if (finalResult.status === "error" || finalResult.status === "needs_activation") {
         lastSentAtRef.current = 0;
         setMessage((current) => (current.trim().length === 0 ? submittedText : current));
         setResult(finalResult);
-        showToast("warn", "在线投递受阻，点「反馈与联系」可一键邮件直发（内容已为您保留）", 5500);
+        showToast(
+          "warn",
+          finalResult.status === "needs_activation"
+            ? "当前域名首次投递需激活确认，点「反馈与联系」可查看详情或一键邮件直发"
+            : "在线投递受阻，点「反馈与联系」可一键邮件直发（内容已为您保留）",
+          5500
+        );
       }
     });
   };
 
   const isTeacherRoute = location.pathname.startsWith("/teacher");
+  const isJuniorLabRoute = location.pathname === "/lab/lens" || location.pathname.startsWith("/student/explore/");
+  const isHsHomeRoute = location.pathname === "/high-school";
+  const routePlacementClass = `${isTeacherRoute ? " is-teacher-route" : ""}${isJuniorLabRoute ? " is-junior-lab-route" : ""}${isHsHomeRoute ? " is-hs-home-route" : ""}`;
   const mailtoUrl = buildFeedbackMailtoUrl({
     ...buildDraft(),
     message: message.trim() || "您好，我在使用格物实验室时想反馈以下问题："
@@ -173,7 +182,7 @@ export function FeedbackContactWidget() {
     <>
       {toast && (
         <div
-          className={`feedback-contact-toast is-${toast.tone}${isTeacherRoute ? " is-teacher-route" : ""}`}
+          className={`feedback-contact-toast is-${toast.tone}${routePlacementClass}`}
           role="status"
           aria-live="polite"
         >
@@ -184,7 +193,7 @@ export function FeedbackContactWidget() {
 
       <button
         type="button"
-        className={`feedback-contact-fab${isTeacherRoute ? " is-teacher-route" : ""}`}
+        className={`feedback-contact-fab${routePlacementClass}`}
         onClick={() => {
           setResult(null);
           setOpen(true);

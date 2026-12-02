@@ -75,9 +75,33 @@ const DEMO_RUNS: AgentRunRow[] = [
   { id: "demo-3", persona: "guangguang", scope: "junior", experimentId: "circuit-ohm", mode: "safety-blocked", model: "safety-guard", intent: "safety-blocked", usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 }, toolCallCount: 0, piiRedacted: false, latencyMs: 8, createdAt: new Date(Date.now() - 900_000).toISOString() }
 ];
 
+const DEMO_USAGE_30D: UsageSummary = {
+  schoolId: "school-demo",
+  windowDays: 30,
+  todayQuota: { allowed: true, usedTokens: 18420, dailyLimit: 200000, remainingTokens: 181580 },
+  totalRuns: 248,
+  llmRuns: 204,
+  localRuns: 34,
+  safetyBlockedRuns: 3,
+  quotaFallbackRuns: 7,
+  totalTokens: 372640,
+  promptTokens: 236800,
+  completionTokens: 135840,
+  avgLatencyMs: 1140,
+  totalToolCalls: 332,
+  byPersona: {
+    guangguang: { runs: 146, totalTokens: 208400 },
+    lili: { runs: 82, totalTokens: 138940 },
+    teacher: { runs: 20, totalTokens: 25300 }
+  }
+};
+
 const DEMO_AUDIT: AuditLogRow[] = [
   { id: "audit-demo-1", actorId: "user-admin", actorRole: "admin", action: "auth.login_success", targetType: "user", targetId: "user-admin", ip: "127.0.0.1", metadata: {}, createdAt: new Date(Date.now() - 300_000).toISOString() },
-  { id: "audit-demo-2", actorId: "user-student-1", actorRole: "student", action: "agent.safety_blocked", targetType: "agent", targetId: "circuit-ohm", ip: "127.0.0.1", metadata: { category: "dangerous-explosive" }, createdAt: new Date(Date.now() - 900_000).toISOString() }
+  { id: "audit-demo-2", actorId: "user-student-1", actorRole: "student", action: "agent.safety_blocked", targetType: "agent", targetId: "circuit-ohm", ip: "127.0.0.1", metadata: { category: "dangerous-explosive" }, createdAt: new Date(Date.now() - 900_000).toISOString() },
+  { id: "audit-demo-3", actorId: null, actorRole: null, action: "auth.login_failed", targetType: "auth", targetId: "teacher@school.edu", ip: "192.168.10.24", metadata: { reason: "invalid_password" }, createdAt: new Date(Date.now() - 1_800_000).toISOString() },
+  { id: "audit-demo-4", actorId: "user-teacher-1", actorRole: "teacher", action: "auth.logout", targetType: "token", targetId: "jti-demo-9f2a", ip: "192.168.10.18", metadata: { revoked: true }, createdAt: new Date(Date.now() - 3_600_000).toISOString() },
+  { id: "audit-demo-5", actorId: "user-student-2", actorRole: "student", action: "agent.quota_exceeded", targetType: "school", targetId: "school-demo", ip: "192.168.10.52", metadata: { fallback: "local-rules" }, createdAt: new Date(Date.now() - 7_200_000).toISOString() }
 ];
 
 const PERSONA_LABELS: Record<string, string> = { guangguang: "光光（初中）", lili: "力力（高中）", teacher: "教师协作者" };
@@ -125,7 +149,14 @@ export function TeacherGovernancePanel({ currentUser }: { currentUser: PlatformU
     }
   }, [isLiveAdmin, days, actionFilter]);
 
-  useEffect(() => { void loadData(); }, [loadData]);
+  useEffect(() => {
+    if (!isLiveAdmin) {
+      setUsage(days === 30 ? DEMO_USAGE_30D : DEMO_USAGE);
+      setLogs(actionFilter ? DEMO_AUDIT.filter((row) => row.action === actionFilter) : DEMO_AUDIT);
+      return;
+    }
+    void loadData();
+  }, [isLiveAdmin, days, actionFilter, loadData]);
 
   const quotaPct = usage.todayQuota.dailyLimit > 0
     ? Math.min(100, Math.round((usage.todayQuota.usedTokens / usage.todayQuota.dailyLimit) * 100))

@@ -69,8 +69,23 @@ function mergeServer(previous: SessionLearningRecord | undefined, incoming: Sess
   return { ...metadata, session, record };
 }
 
+function safeClientUuid(): string {
+  if (typeof globalThis.crypto !== "undefined") {
+    if (typeof globalThis.crypto.randomUUID === "function") return globalThis.crypto.randomUUID();
+    if (typeof globalThis.crypto.getRandomValues === "function") {
+      const bytes = new Uint8Array(16);
+      globalThis.crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+      bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+  }
+  return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 // Acknowledgements only clear the exact mutation that was sent. Newer local edits survive.
-export function createLearningRecordRepository(storage: StoragePort, api: RecordGateway, newId: () => string = () => crypto.randomUUID(), clientId = "default", guard: LearningRecordScopeGuard = isCurrentStudentRecordScope) {
+export function createLearningRecordRepository(storage: StoragePort, api: RecordGateway, newId: () => string = safeClientUuid, clientId = "default", guard: LearningRecordScopeGuard = isCurrentStudentRecordScope) {
   const flights = new Map<string, Promise<SessionLearningRecord>>();
   const key = (scope: StudentRecordScope, sessionId: string) => `physics-learning-record-v3:${scope.key}:${encodeURIComponent(sessionId)}`;
   const draftKey = (scope: StudentRecordScope, sessionId: string) => `${key(scope, sessionId)}:draft:${encodeURIComponent(clientId)}`;
@@ -264,7 +279,7 @@ export function learningRecordRepository() {
     // A duplicated tab can inherit sessionStorage, so it cannot identify a live
     // writer. Each page lifetime gets its own key; refresh keeps previous drafts
     // available through listDrafts for explicit recovery/export, without adoption.
-    repository = createLearningRecordRepository(window.localStorage, studentApi, undefined, crypto.randomUUID());
+    repository = createLearningRecordRepository(window.localStorage, studentApi, undefined, safeClientUuid());
   }
   return repository;
 }

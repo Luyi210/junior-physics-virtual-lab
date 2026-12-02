@@ -4,6 +4,7 @@ import type { ExperimentProject } from "@physics-lab/contracts";
 import { ArrowLeft, Check, Download, FlaskConical, Home, Redo2, RotateCcw, Save, Undo2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "../../../../shared/components/BrandMark";
+import { createSafeId } from "../../../../shared/utils/safeRandomId";
 import { ExperimentFullscreenButton } from "../../shared/ExperimentFullscreenButton";
 import { localProjectRepository } from "../../../../data/projectRepository";
 import { registerLabParameterController } from "../../../../data/agentLabControlBridge";
@@ -93,7 +94,7 @@ export function LensWorkbench() {
   };
 
   const addRecord = () => setRecords((rows) => [...rows, {
-    id: crypto.randomUUID(),
+    id: createSafeId(),
     u: result.objectDistance,
     v: result.imageDistance,
     m: result.magnification,

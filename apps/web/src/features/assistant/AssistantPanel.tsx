@@ -11,7 +11,7 @@ import { loadLocalLearnerMemories, removeLocalLearnerMemory } from "../../data/l
 import { loadLocalBktStates, recordLocalBktAttempt } from "../../data/bktMasteryStore";
 import { applyAgentLabParameters } from "../../data/agentLabControlBridge";
 import { getStudentRecordScope, subscribeStudentRecordScope } from "../../data/studentRecordScope";
-import { type PanelView, areaNames, eventNames } from "./labels";
+import { type PanelView, areaNames, eventNames, formatModuleName } from "./labels";
 import { type SpotlightTarget, TutorialSpotlight } from "./tutorials/TutorialSpotlight";
 import { TutorialExperience } from "./tutorials/TutorialExperience";
 import { AgentActionDeck, AgentQuickTools } from "../../shared/components/AgentActionDeck";
@@ -242,7 +242,7 @@ export function HarnessPanel() {
           ) : panelView !== "tutorial" ? (
             <div className={`harness-panel-body harness-dialogue-body panel-view-${panelView}`}>
               <section className="harness-dialogue-context">
-                <div><span>当前讨论</span><strong>{areaNames[activeArea]} · {activeModule.replaceAll("-", " ")}</strong></div>
+                <div><span>当前讨论</span><strong>{areaNames[activeArea]} · {formatModuleName(activeModule)}</strong></div>
                 {panelView === "review" && <div className="harness-dialogue-metrics"><span><Activity size={13} />{diagnosis?.operationCount ?? 0} 次当前操作</span><span><BookMarked size={13} />{diagnosis?.observationCount ?? 0} 条当前发现</span></div>}
               </section>
 

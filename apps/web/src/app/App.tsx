@@ -111,7 +111,7 @@ export default function App() {
       <PhysicsContextLayer />
       <Suspense fallback={null}><FeedbackContactWidget /></Suspense>
       {harnessEnabled && <Suspense fallback={null}><ExperimentTaskContextBar /><HarnessRuntime /></Suspense>}
-      {location.pathname.startsWith("/high-school") && <Suspense fallback={null}><LiliAssistant key={location.pathname} /></Suspense>}
+      {location.pathname.startsWith("/high-school") && <Suspense fallback={null}><LiliAssistant /></Suspense>}
     </>
   );
 }

@@ -253,7 +253,7 @@ export const useHarnessStore = create<HarnessUiState>((set, get) => ({
     let timeout: ReturnType<typeof setTimeout> | undefined;
     let removeAbortListener = () => {};
     const toolLabels: Record<string, string> = {
-      retrieve_physics_knowledge: "正在检索人教版课标知识库…",
+      retrieve_physics_knowledge: "正在检索苏科版与新课标知识库…",
       map_problem_to_experiment: "正在定位对应物理实验台…",
       verify_high_school_model: "正在调用物理引擎核对理论模型…",
       read_learner_memories: "正在读取你的历史学习记录…"

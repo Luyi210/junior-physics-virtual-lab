@@ -7,6 +7,7 @@ import { createCapacitorHistory, switchCapacitorMode, validatedHighSchoolParamet
 import type { CapacitorHistory, CapacitorMode } from "@physics-lab/contracts";
 import { publishHighSchoolContext } from "../../../data/highSchoolContext";
 import { registerLabParameterController } from "../../../data/agentLabControlBridge";
+import { createSafeId } from "../../../shared/utils/safeRandomId";
 import { getHighSchoolRecordScope, isCurrentHighSchoolRecordScope, subscribeHighSchoolRecordScope, type HighSchoolRecordScope } from "../../../data/highSchoolRecordScope";
 import { HighSchoolHeader } from "../components/HighSchoolHeader";
 import { PrecisionReadingPractice } from "../components/PrecisionReadingPractice";
@@ -63,7 +64,7 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
   const catalog = getHighSchoolExperiment(id);
   const [parameters, setParameters] = useState(() => defaultHighSchoolParameters(id));
   const [parameterResetToken, setParameterResetToken] = useState(0);
-  const [capacitorHistory, setCapacitorHistory] = useState<CapacitorHistory | undefined>(() => id === "capacitor-charge" ? createCapacitorHistory(crypto.randomUUID()) : undefined);
+  const [capacitorHistory, setCapacitorHistory] = useState<CapacitorHistory | undefined>(() => id === "capacitor-charge" ? createCapacitorHistory(createSafeId()) : undefined);
   // The observation window depends on R/C, never on a later switching segment.
   const initial = useMemo(() => simulateHighSchoolExperiment(id, parameters, 0, id === "capacitor-charge" ? createCapacitorHistory("window") : undefined), [id, parameters]);
   const [playbackSpeed, setPlaybackSpeed] = useState(() => defaultPlaybackSpeed(id, initial.durationSeconds));
@@ -118,7 +119,7 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
     return { applied: true, message };
   }), [id, definition, parameters, clock]);
 
-  function restartCapacitorRun() { if (id === "capacitor-charge") setCapacitorHistory(createCapacitorHistory(crypto.randomUUID())); }
+  function restartCapacitorRun() { if (id === "capacitor-charge") setCapacitorHistory(createCapacitorHistory(createSafeId())); }
   function resetClock() { clock.reset(); restartCapacitorRun(); setClockResetToken((token) => token + 1); }
   function toggleClock() {
     if (!clock.running && clock.time >= initial.durationSeconds) { restartCapacitorRun(); setClockResetToken((token) => token + 1); }
@@ -163,7 +164,7 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
     if (!canWrite()) { setNotice("档案身份已变化或当前只读，请确认归属后再记录。"); return; }
     if (!validInstrumentReading) { setNotice("当前接法、量程或装置状态无法取得有效读数，请先按装置提示修正。"); return; }
     if (retainedRecordCount >= 120) return;
-    const recordId = crypto.randomUUID();
+    const recordId = createSafeId();
     const next = measurementStore.append({ id: recordId, createdAt: new Date().toISOString(), timeSeconds: clock.time, parameters: { ...parameters }, metrics: simulation.metrics.map((metric) => ({ ...metric })), ...(capacitorHistory ? { capacitorHistory } : {}) });
     setMeasurementSnapshot(next);
     setNotice(next.recovery?.records.some((record) => record.id === recordId)

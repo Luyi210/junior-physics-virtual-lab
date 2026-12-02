@@ -1,6 +1,6 @@
 import type { CapacitorHistory, LiliChatReply, LiliDialogueTurn, LiliExperimentContext, LiliSimulationSample } from "@physics-lab/contracts";
 import { getHighSchoolExperiment, getHighSchoolLifeConnection } from "@physics-lab/knowledge/high-school";
-import { analyzeHighSchoolMeasurements, defaultHighSchoolParameters, HIGH_SCHOOL_EXPERIMENTS, simulateHighSchoolExperiment, validateCapacitorHistory } from "@physics-lab/physics/high-school";
+import { analyzeHighSchoolMeasurements, createCapacitorHistory, defaultHighSchoolParameters, HIGH_SCHOOL_EXPERIMENTS, simulateHighSchoolExperiment, validateCapacitorHistory } from "@physics-lab/physics/high-school";
 import type { HighSchoolExperimentId } from "@physics-lab/physics/high-school";
 import { liliManualReference, prepareLiliManualContext } from "@physics-lab/harness/lili-manual";
 import { expansionCurrentGuidance, expansionGuidance, expansionRequestedRelationship } from "@physics-lab/harness/lili-expansion";
@@ -14,6 +14,37 @@ export { liliHintLevel } from "@physics-lab/harness/lili-scaffolding";
 export { isLiliReflectionRequest } from "./liliReflection.ts";
 export type { LiliReflectionKind } from "./liliReflection.ts";
 export type { LiliHintLevel } from "@physics-lab/harness/lili-scaffolding";
+
+export function verifyHighSchoolModelSnapshot(input: {
+  experimentId?: unknown;
+  parameters?: unknown;
+  timeSeconds?: unknown;
+}) {
+  const experimentId = input.experimentId;
+  if (typeof experimentId !== "string" || !HIGH_SCHOOL_EXPERIMENTS.some((item) => item.id === experimentId)) {
+    throw new RangeError("请先选择已开放的高中实验");
+  }
+  const id = experimentId as HighSchoolExperimentId;
+  const rawParams = input.parameters && typeof input.parameters === "object" && !Array.isArray(input.parameters)
+    ? Object.fromEntries(
+        Object.entries(input.parameters as Record<string, unknown>).filter(
+          ([, value]) => typeof value === "number" && Number.isFinite(value)
+        )
+      ) as Record<string, number>
+    : {};
+  const merged = { ...defaultHighSchoolParameters(id), ...rawParams };
+  const timeSeconds = typeof input.timeSeconds === "number" && Number.isFinite(input.timeSeconds) && input.timeSeconds >= 0
+    ? input.timeSeconds
+    : 0;
+  const capacitorHistory = id === "capacitor-charge" ? createCapacitorHistory("agent-verify") : undefined;
+  return prepareLiliContext({
+    experimentId: id,
+    parameters: merged,
+    timeSeconds,
+    recordCount: 0,
+    ...(capacitorHistory ? { capacitorHistory } : {})
+  });
+}
 
 export function prepareLiliContext(value: unknown) {
   if (value === null || value === undefined) return { context: null, snapshot: null };

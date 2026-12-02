@@ -48,7 +48,7 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     experimentId: "reflection",
     title: "光的反射与平面镜成像",
     grade: "junior",
-    route: "/student/explore/light",
+    route: "/student/explore/light?mode=reflection",
     keywords: [/反射角|入射角|法线|平面镜|镜面反射|漫反射|潜望镜/iu],
     verificationPlan: [
       "打开光现象专题中的反射或平面镜模块，先标出法线位置",
@@ -60,7 +60,7 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     experimentId: "refraction",
     title: "光的折射与色散",
     grade: "junior",
-    route: "/student/explore/light",
+    route: "/student/explore/light?mode=refraction",
     keywords: [/折射角|折射|三棱镜|色散|池水变浅|筷子弯折/iu],
     verificationPlan: [
       "进入光现象专题的折射/色散模块，选定空气与水或玻璃界面",
@@ -73,7 +73,7 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     experimentId: "sound-features",
     title: "声音三要素与传播",
     grade: "junior",
-    route: "/student/explore/sound",
+    route: "/student/explore/sound?module=sound-features",
     keywords: [/音调|响度|音色|频率|振幅|超声波|次声波|真空罩|声速|回声测距/iu],
     verificationPlan: [
       "打开声音实验场，分别固定振幅改频率、固定频率改振幅观察波形变化",
@@ -86,7 +86,7 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     experimentId: "mechanics-lever",
     title: "杠杆平衡条件",
     grade: "junior",
-    route: "/student/explore/mechanics",
+    route: "/student/explore/mechanics?module=mechanics-lever",
     keywords: [/杠杆|支点|动力臂|阻力臂|省力杠杆|费力杠杆|力矩/iu],
     verificationPlan: [
       "进入力学工坊的杠杆模块，按题目设定左侧阻力与阻力臂",
@@ -98,7 +98,7 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     experimentId: "mechanics-friction",
     title: "滑动摩擦力探究",
     grade: "junior",
-    route: "/student/explore/mechanics",
+    route: "/student/explore/mechanics?module=mechanics-friction",
     keywords: [/摩擦力|静摩擦|滑动摩擦|粗糙程度|匀速直线|二力平衡/iu],
     verificationPlan: [
       "打开力学工坊的摩擦力模块，先匀速拉动木块读取稳定拉力",
@@ -110,7 +110,7 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     experimentId: "mechanics-buoyancy",
     title: "浮力与阿基米德原理",
     grade: "junior",
-    route: "/student/explore/mechanics",
+    route: "/student/explore/mechanics?module=mechanics-buoyancy",
     keywords: [/浮力|阿基米德|排开液体|漂浮|悬浮|沉底|称重法|浸没/iu],
     verificationPlan: [
       "进入力学工坊的浮力模块，先测空气中重力 G，再浸入液体测拉力 F'",
@@ -123,7 +123,7 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     experimentId: "circuit-ohm",
     title: "欧姆定律与串并联电路",
     grade: "junior",
-    route: "/student/explore/circuit",
+    route: "/student/explore/circuit?module=circuit-ohm",
     keywords: [/欧姆定律|串联|并联|电流表|电压表|滑动变阻器|短路|断路|电阻|电功率|电能|焦耳|电磁铁/iu],
     boostKeywords: [/伏安法|U=IR|I=U\/R|P=UI|额定功率/iu],
     verificationPlan: [
@@ -137,7 +137,7 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     experimentId: "thermal-boiling",
     title: "水的沸腾、熔化与蒸发",
     grade: "junior",
-    route: "/student/explore/thermal",
+    route: "/student/explore/thermal?module=thermal-boiling",
     keywords: [/沸腾|沸点|气压|熔化|凝固|蒸发|温度计|比热容|吸热/iu],
     verificationPlan: [
       "打开热学观察站，选择沸腾、熔化或蒸发子模块",
@@ -150,7 +150,7 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     experimentId: "measurement-density",
     title: "托盘天平与密度测量",
     grade: "junior",
-    route: "/student/explore/measurement",
+    route: "/student/explore/measurement?module=measurement-density",
     keywords: [/密度|天平|游码|砝码|量筒|排水法|质量与体积/iu],
     verificationPlan: [
       "打开物质测量室，先将游码归零并调平天平，再称量物体质量 m",
@@ -294,10 +294,10 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     guidingQuestion: "入射光频率低于截止频率时，把光照强度调到很大，能打出光电子吗？"
   },
   {
-    experimentId: "charged-particle",
+    experimentId: "charged-particle-field",
     title: "带电粒子在电磁场中的运动",
     grade: "high-school",
-    route: "/high-school/experiments/charged-particle",
+    route: "/high-school/experiments/charged-particle-field",
     keywords: [/洛伦兹力|带电粒子|偏转电场|磁感应强度|回旋半径|比荷/iu],
     verificationPlan: [
       "打开带电粒子运动实验，按题意调节速度、比荷 q/m 与磁感应强度 B",
@@ -306,10 +306,10 @@ const EXPERIMENT_RULES: ExperimentMatchRule[] = [
     guidingQuestion: "带电粒子垂直进入匀强磁场后速度大小变不变？圆周运动周期和速度大小有关吗？"
   },
   {
-    experimentId: "electromagnetic-induction",
+    experimentId: "induced-current",
     title: "探究影响感应电流方向的因素（楞次定律）",
     grade: "high-school",
-    route: "/high-school/experiments/electromagnetic-induction",
+    route: "/high-school/experiments/induced-current",
     keywords: [/电磁感应|楞次定律|磁通量|感应电流|法拉第|变压器/iu],
     verificationPlan: [
       "打开电磁感应实验，分别插入/拔出磁铁或改变线圈电流观察灵敏电流计偏转",
