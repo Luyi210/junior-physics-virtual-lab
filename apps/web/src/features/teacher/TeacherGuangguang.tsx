@@ -1,4 +1,5 @@
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
+import { useDraggableLauncher } from "../../shared/hooks/useDraggableLauncher";
 import { useTeacherSessionGuard } from "./useTeacherSessionGuard";
 import { Activity, BookOpenCheck, Bot, Check, ChevronDown, Lightbulb, MessageSquareText, Radio, Send, ShieldCheck, Sparkles, X } from "lucide-react";
 import { OrangeCatAvatar } from "../assistant/OrangeCatAvatar";
@@ -152,6 +153,8 @@ function answerQuestion(question: string, workspace: TeacherWorkspace, insight: 
 export function TeacherGuangguang({ workspace, pathname, onBroadcast }: TeacherGuangguangProps) {
   const guard = useTeacherSessionGuard();
   const [open, setOpen] = useState(false);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const dragProps = useDraggableLauncher("teacher-guangguang", launcherRef);
   const [expanded, setExpanded] = useState(true);
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<CopilotMessage[]>([]);
@@ -225,7 +228,7 @@ export function TeacherGuangguang({ workspace, pathname, onBroadcast }: TeacherG
 
   return (
     <>
-      <button className={`teacher-guangguang-trigger ${open ? "is-open" : ""}`} type="button" onClick={() => guard(false) && setOpen((value) => !value)} aria-label={open ? "收起光光教学副驾" : "打开光光教学副驾"}>
+      <button {...dragProps} ref={launcherRef} className={`teacher-guangguang-trigger ${open ? "is-open" : ""}`} type="button" tabIndex={open ? -1 : 0} aria-expanded={open} onClick={() => guard(false) && setOpen((value) => !value)} aria-label={open ? "收起光光教学副驾" : "打开光光教学副驾"}>
         <OrangeCatAvatar mood={open ? "listening" : "idle"} compact />
         <span><small>TEACHING COPILOT</small><b>问问光光</b></span>
         <i>{open ? <X size={17} /> : <Sparkles size={17} />}</i>

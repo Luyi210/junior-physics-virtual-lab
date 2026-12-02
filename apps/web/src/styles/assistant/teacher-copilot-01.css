@@ -5,7 +5,7 @@
   .teacher-guangguang-trigger::before, .teacher-guangguang-trigger::after { content: ""; position: absolute; pointer-events: none; }
   .teacher-guangguang-trigger::before { top: -5px; right: 13px; left: 70px; height: 1px; opacity: .6; background: linear-gradient(90deg, transparent, var(--tc-cyan), transparent); box-shadow: 0 0 9px var(--tc-cyan); }
   .teacher-guangguang-trigger::after { inset: 4px; border: 1px solid rgba(120, 221, 255, .08); }
-  .teacher-guangguang-trigger:hover { border-color: var(--tc-cyan); transform: translateY(-3px); }
+  .teacher-guangguang-trigger:hover { border-color: var(--tc-cyan); }
   .teacher-guangguang-trigger.is-open { opacity: 0; pointer-events: none; transform: translateY(8px); }
   .teacher-guangguang-trigger > .orange-cat-avatar { width: 73px; height: 73px; margin: -13px 0 -5px -4px; }
   .teacher-guangguang-trigger > span { position: relative; z-index: 2; display: grid; justify-items: start; gap: 2px; }

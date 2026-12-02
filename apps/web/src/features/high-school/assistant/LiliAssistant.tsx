@@ -36,6 +36,7 @@ import { LiliQuestionContext } from "./LiliQuestionContext";
 import { LiliReviewPanel } from "./LiliReviewPanel";
 import { AgentActionDeck, AgentQuickTools } from "../../../shared/components/AgentActionDeck";
 import { TutorHintLadder } from "../../../shared/components/TutorHintLadder";
+import { useDraggableLauncher } from "../../../shared/hooks/useDraggableLauncher";
 import { useVisualViewportPanel } from "../../../shared/hooks/useVisualViewportPanel";
 import "./LiliAssistant.css";
 import "./LiliCosmicTheme.css";
@@ -96,6 +97,7 @@ function LiliConversation({ scope }: { scope: HighSchoolRecordScope }) {
   const panelRef = useRef<HTMLElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
+  const dragProps = useDraggableLauncher("lili", launcher, !open);
   const currentReplies = [...messages].reverse().filter((message) => message.visit === visit && message.reply && (message.questionContext?.experimentId ?? null) === (context?.experimentId ?? null));
   const latest = currentReplies[0]?.reply;
   const currentHintLevel = currentReplies.find((message) => message.hintLevel)?.hintLevel ?? 0;
@@ -372,7 +374,20 @@ function LiliConversation({ scope }: { scope: HighSchoolRecordScope }) {
       )}
       <footer><span>当前档案：{scope.label}</span>{scope.mode === "guest" || (scope.mode === "account" && !scope.canWrite) ? <Link to={scope.authChannel === "teacher" ? "/teacher" : "/student"}>{scope.mode === "account" ? "重新登录" : "账号登录"}<ArrowRight size={13} aria-hidden="true" /></Link> : null}</footer>
     </section>}
-    <button className="lili-launcher" type="button" ref={launcher} onClick={() => open ? dismiss() : setOpen(true)} onMouseEnter={() => avatarRotation.setInteracting(true)} onMouseLeave={() => avatarRotation.setInteracting(false)} onFocus={() => avatarRotation.setInteracting(true, "focus")} onBlur={() => avatarRotation.setInteracting(false, "focus")} aria-expanded={open} aria-controls="lili-panel" aria-label={open ? "收起力力助手" : "和力力讨论实验"}>
+    <button
+      {...dragProps}
+      className="lili-launcher"
+      type="button"
+      ref={launcher}
+      onClick={() => open ? dismiss() : setOpen(true)}
+      onMouseEnter={() => avatarRotation.setInteracting(true)}
+      onMouseLeave={() => avatarRotation.setInteracting(false)}
+      onFocus={() => avatarRotation.setInteracting(true, "focus")}
+      onBlur={() => avatarRotation.setInteracting(false, "focus")}
+      aria-expanded={open}
+      aria-controls="lili-panel"
+      aria-label={open ? "收起力力助手" : "和力力讨论实验"}
+    >
       <CorgiAvatar speaking={busy} avatarIndex={avatarRotation.index} />
       <span><b>力力<i className="lili-live-dot" aria-hidden="true" /></b><small>{open ? "一起找证据" : experiment ? `陪练 · ${experiment.name}` : "需要一个提示吗？"}</small></span>
       {open ? <ChevronDown size={16} /> : <MessageCircle size={17} />}

@@ -116,7 +116,7 @@
   @keyframes photo-cat-celebrating { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-7px) rotate(2deg); } }
 
   .harness-dock-trigger.harness-dialogue-trigger.cat-dock-trigger { right: auto; bottom: 17px; left: 20px; width: 118px; min-width: 118px; height: 118px; min-height: 118px; display: grid; grid-template-columns: 1fr; place-items: center; padding: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-  .harness-dock-trigger.harness-dialogue-trigger.cat-dock-trigger:hover { color: inherit; background: transparent; box-shadow: none; transform: translateY(-5px) scale(1.035); }
+  .harness-dock-trigger.harness-dialogue-trigger.cat-dock-trigger:hover { color: inherit; background: transparent; box-shadow: none; transform: none; }
   .cat-dock-trigger > .orange-cat-avatar { width: 124px; height: 112px; margin: 0; filter: none; }
   .cat-dock-trigger > b { position: absolute; z-index: 6; top: 4px; right: 2px; min-width: 23px; height: 23px; color: #50321f; border: 2px solid #fff8e9; background: #ffd36e; box-shadow: 0 2px 5px rgba(56,29,15,.25); }
   .cat-panel-mark .photo-cat-aura, .harness-message .photo-cat-aura { display: none; }

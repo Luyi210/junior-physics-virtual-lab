@@ -18,6 +18,7 @@ import { AgentActionDeck, AgentQuickTools } from "../../shared/components/AgentA
 import { TutorHintLadder } from "../../shared/components/TutorHintLadder";
 import { QuestionEvidence } from "./QuestionEvidence";
 import { useVisualViewportPanel } from "../../shared/hooks/useVisualViewportPanel";
+import { useDraggableLauncher } from "../../shared/hooks/useDraggableLauncher";
 
 export function HarnessPanel() {
   const studentScope = useSyncExternalStore(subscribeStudentRecordScope, getStudentRecordScope, getStudentRecordScope);
@@ -61,6 +62,7 @@ export function HarnessPanel() {
   const streamEndRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const launcherDrag = useDraggableLauncher("guangguang", launcherRef);
   const viewportStyle = useVisualViewportPanel(panelOpen);
   const avatarLabel = useOrangeCatAvatarLabel();
 
@@ -203,7 +205,16 @@ export function HarnessPanel() {
 
   return (
     <>
-      <button ref={launcherRef} className={`harness-dock-trigger harness-dialogue-trigger cat-dock-trigger dock-${dockCoachAlert?.severity ?? "idle"}`} onClick={() => setPanelOpen(true)} aria-expanded={panelOpen} aria-controls="guangguang-panel" aria-label={`打开橘猫实验员${dockCoachAlert ? `：${dockCoachAlert.title}` : ""}`}>
+      <button
+        {...launcherDrag}
+        ref={launcherRef}
+        type="button"
+        className={`harness-dock-trigger harness-dialogue-trigger cat-dock-trigger dock-${dockCoachAlert?.severity ?? "idle"}`}
+        onClick={() => setPanelOpen(true)}
+        aria-expanded={panelOpen}
+        aria-controls="guangguang-panel"
+        aria-label={`打开橘猫实验员${dockCoachAlert ? `：${dockCoachAlert.title}` : ""}`}
+      >
         <OrangeCatAvatar mood={unread > 0 ? "listening" : "idle"} />
         <span><small>{dockCoachAlert?.severity === "warning" ? "光光发现一个卡点" : dockCoachAlert?.severity === "ready" ? "本轮可以继续挑战" : "光光正在观察实验"}</small><strong>{dockCoachAlert?.title ?? "打开智能实验教练"}</strong></span>
         {unread > 0 && <b>{unread}</b>}

@@ -37,6 +37,7 @@
   border-radius: 16px;
   padding: 5px 16px 5px 5px;
   cursor: pointer;
+  -webkit-user-select: none;
   color: inherit;
   text-align: left;
   backdrop-filter: blur(16px);

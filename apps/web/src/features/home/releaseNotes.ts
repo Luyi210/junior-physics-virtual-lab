@@ -10,6 +10,18 @@ export interface ReleaseNote {
 // even for visitors who dismissed a previous version.
 export const releaseNotes: readonly ReleaseNote[] = [
   {
+    version: "2026.12.02",
+    date: "2026-12-02",
+    title: "光光和力力的图标可以拖动了",
+    summary: "图标挡住仪器或读数时，按住拖到空处，轻点仍可提问。",
+    changes: [
+      "初中实验的光光、高中实验室的力力和教师端的光光都可以移动。位置会保存在当前浏览器中。",
+      "调整了初中摩擦力、浮力、液体密度和电学实验，以及高中光电效应等实验的模型或操作步骤。",
+      "各页面新增“反馈与联系”，手机端可以在实验页内填写意见。",
+      "教师端新增 AI 用量和审计面板。公开演示展示示例数据，连接教学后台后，学校管理员可查看本校记录。"
+    ]
+  },
+  {
     version: "2026.11.23.5",
     date: "2026-11-23",
     title: "新增平台使用指南",

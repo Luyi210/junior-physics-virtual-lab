@@ -5,10 +5,11 @@ import { createHarnessSession } from "@physics-lab/harness";
 
 const fixture = vi.hoisted(() => ({
   state: {} as Record<string, unknown>, effects: [] as Array<() => void | (() => void)>,
-  viewport: vi.fn(), setDraft: vi.fn(),
+  viewport: vi.fn(), launcherDrag: vi.fn(), setDraft: vi.fn(),
 }));
 vi.mock("./harnessStore", () => ({ useHarnessStore: (selector: (state: Record<string, unknown>) => unknown) => selector(fixture.state) }));
 vi.mock("../../shared/hooks/useVisualViewportPanel", () => ({ useVisualViewportPanel: fixture.viewport }));
+vi.mock("../../shared/hooks/useDraggableLauncher", () => ({ useDraggableLauncher: fixture.launcherDrag }));
 vi.mock("./OrangeCatAvatar", () => ({ OrangeCatAvatar: () => null, useOrangeCatAvatarLabel: () => "光光" }));
 vi.mock("../../data/teacherApi", () => ({ DEMO_ONLY: true, studentApi: { hasSession: () => false } }));
 vi.mock("../../data/studentRecordScope", () => ({
@@ -37,7 +38,8 @@ function find(tree: ReactNode, label: string) {
 }
 const cleanups: Array<() => void> = [];
 beforeEach(() => {
-  fixture.effects.length = 0; fixture.viewport.mockReset(); fixture.setDraft.mockReset();
+  fixture.effects.length = 0; fixture.viewport.mockReset(); fixture.launcherDrag.mockReset(); fixture.setDraft.mockReset();
+  fixture.launcherDrag.mockReturnValue({ onPointerDown: vi.fn() });
   fixture.viewport.mockReturnValue({ "--panel-viewport-height": "320px", "--panel-viewport-top": "40px" });
   fixture.state = { panelOpen: true, loading: false, activeArea: "sound", activeModule: "sound-features", session: createHarnessSession("sound"), asking: false, setPanelOpen: vi.fn(), askQuestion: vi.fn().mockResolvedValue(true) };
   vi.stubGlobal("window", { addEventListener: vi.fn(), removeEventListener: vi.fn(), speechSynthesis: { cancel: vi.fn() } });
@@ -48,6 +50,8 @@ describe("Guangguang phone conversation controls", () => {
   it("binds the visible viewport and focuses the panel, never the input, before restoring the launcher on close", () => {
     const tree = HarnessPanel();
     const panel = find(tree, "橘猫实验员交流与动态教程"), launcher = find(tree, "打开橘猫实验员");
+    expect(fixture.launcherDrag).toHaveBeenCalledWith("guangguang", launcher.props.ref);
+    expect(launcher.props.onPointerDown).toBe(fixture.launcherDrag.mock.results[0].value.onPointerDown);
     const panelFocus = vi.fn(), launcherFocus = vi.fn(), inputFocus = vi.fn();
     (panel.props.ref as { current: unknown }).current = { focus: panelFocus };
     (launcher.props.ref as { current: unknown }).current = { focus: launcherFocus };
