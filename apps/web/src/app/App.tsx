@@ -1,11 +1,12 @@
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { matchPath, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { PhysicsContextLayer } from "../shared/components/PhysicsContextLayer";
 import { HomePage } from "../features/home/HomePage";
 
 const HighSchoolHomePage = lazy(() => import("../features/high-school/pages/HighSchoolHomePage").then((module) => ({ default: module.HighSchoolHomePage })));
 const HighSchoolExperimentPage = lazy(() => import("../features/high-school/pages/HighSchoolExperimentPage").then((module) => ({ default: module.HighSchoolExperimentPage })));
 const HighSchoolProblemPage = lazy(() => import("../features/high-school/problems/HighSchoolProblemPage").then((module) => ({ default: module.HighSchoolProblemPage })));
+const GaokaoProblemBank = lazy(() => import("../features/high-school/problems/GaokaoProblemBank").then((module) => ({ default: module.GaokaoProblemBank })));
 const LiliAssistant = lazy(() => import("../features/high-school/assistant/LiliAssistant").then((module) => ({ default: module.LiliAssistant })));
 const UserGuidePage = lazy(() => import("../features/guide/UserGuidePage").then((module) => ({ default: module.UserGuidePage })));
 const FeedbackContactWidget = lazy(() => import("../shared/components/FeedbackContactWidget").then((module) => ({ default: module.FeedbackContactWidget })));
@@ -68,6 +69,7 @@ function LegacyLensRedirect() {
 export default function App() {
   const location = useLocation();
   const harnessEnabled = location.pathname === "/lab/lens" || location.pathname.startsWith("/student/explore/");
+  const showLili = location.pathname.startsWith("/high-school") && !matchPath("/high-school/problems/gaokao", location.pathname);
   return (
     <>
       <Routes>
@@ -75,6 +77,7 @@ export default function App() {
         <Route path="/guide" element={<Suspense fallback={<PageRouteLoading title="正在打开使用指南" />}><UserGuidePage /></Suspense>} />
         <Route path="/high-school" element={<Suspense fallback={<PageRouteLoading title="正在打开高中实验室" />}><HighSchoolHomePage /></Suspense>} />
         <Route path="/high-school/problems" element={<Suspense fallback={<PageRouteLoading title="正在绘制物理题目" />}><HighSchoolProblemPage /></Suspense>} />
+        <Route path="/high-school/problems/gaokao" element={<Suspense fallback={<PageRouteLoading title="正在打开高考题库" />}><GaokaoProblemBank /></Suspense>} />
         <Route path="/high-school/experiments/:experimentId" element={<Suspense fallback={<PageRouteLoading title="正在装配高中实验仪器" />}><HighSchoolExperimentPage /></Suspense>} />
         <Route path="/student" element={<Suspense fallback={<PageRouteLoading title="正在进入学生探索空间" />}><StudentDashboard /></Suspense>} />
         <Route path="/student/notebook" element={<Suspense fallback={<PageRouteLoading title="正在打开实验记录本" />}><StudentExperimentNotebook /></Suspense>} />
@@ -111,7 +114,7 @@ export default function App() {
       <PhysicsContextLayer />
       <Suspense fallback={null}><FeedbackContactWidget /></Suspense>
       {harnessEnabled && <Suspense fallback={null}><ExperimentTaskContextBar /><HarnessRuntime /></Suspense>}
-      {location.pathname.startsWith("/high-school") && <Suspense fallback={null}><LiliAssistant /></Suspense>}
+      {showLili && <Suspense fallback={null}><LiliAssistant /></Suspense>}
     </>
   );
 }

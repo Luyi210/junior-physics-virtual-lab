@@ -1,0 +1,134 @@
+[
+  {
+    "index": 1,
+    "paper": "全国卷",
+    "originalNo": "第12题",
+    "title": "导体线框穿越磁场"
+  },
+  {
+    "index": 2,
+    "paper": "北京卷",
+    "originalNo": "第20题",
+    "title": "中性粒子的碰撞探测"
+  },
+  {
+    "index": 3,
+    "paper": "上海卷",
+    "originalNo": "第20—21题",
+    "title": "转动传感器与感应脉冲"
+  },
+  {
+    "index": 4,
+    "paper": "江苏卷",
+    "originalNo": "第16题",
+    "title": "弹簧耦合的多球碰撞"
+  },
+  {
+    "index": 5,
+    "paper": "浙江卷",
+    "originalNo": "第19题",
+    "title": "安培力驱动的巡线机器人"
+  },
+  {
+    "index": 6,
+    "paper": "山东卷",
+    "originalNo": "第18题",
+    "title": "分区磁场中的双粒子"
+  },
+  {
+    "index": 7,
+    "paper": "海南卷",
+    "originalNo": "第18题",
+    "title": "电场中的木板、滑块与弹性绳"
+  },
+  {
+    "index": 8,
+    "paper": "广东卷",
+    "originalNo": "第15题",
+    "title": "平行板间的双绳带电摆球"
+  },
+  {
+    "index": 9,
+    "paper": "福建卷",
+    "originalNo": "第16题",
+    "title": "传送带与绳连物块"
+  },
+  {
+    "index": 10,
+    "paper": "湖北卷",
+    "originalNo": "第15题",
+    "title": "双斜面间的弹性碰撞"
+  },
+  {
+    "index": 11,
+    "paper": "湖南卷",
+    "originalNo": "第15题",
+    "title": "转杆脱离与小球分离"
+  },
+  {
+    "index": 12,
+    "paper": "河北卷",
+    "originalNo": "第15题",
+    "title": "质谱仪中的带电粒子"
+  },
+  {
+    "index": 13,
+    "paper": "河南卷",
+    "originalNo": "第15题",
+    "title": "球壳与小球的多次碰撞"
+  },
+  {
+    "index": 14,
+    "paper": "江西卷",
+    "originalNo": "第14题",
+    "title": "反冲离子动量谱仪"
+  },
+  {
+    "index": 15,
+    "paper": "重庆卷",
+    "originalNo": "第15题",
+    "title": "变力驱动的导体棒"
+  },
+  {
+    "index": 16,
+    "paper": "四川卷",
+    "originalNo": "第15题",
+    "title": "分区场与细管加速器"
+  },
+  {
+    "index": 17,
+    "paper": "云南卷",
+    "originalNo": "第15题",
+    "title": "倒 V 形管道中的弹球"
+  },
+  {
+    "index": 18,
+    "paper": "贵州卷",
+    "originalNo": "第15题",
+    "title": "气垫轨道上的冲量（教学改编）"
+  },
+  {
+    "index": 19,
+    "paper": "广西卷",
+    "originalNo": "第15题",
+    "title": "变宽磁场中的载流导体棒"
+  },
+  {
+    "index": 20,
+    "paper": "甘肃卷",
+    "originalNo": "第15题",
+    "title": "液态合金温控器"
+  },
+  {
+    "index": 21,
+    "paper": "黑吉辽蒙卷",
+    "originalNo": "第15题",
+    "title": "时间分辨能量分析仪"
+  },
+  {
+    "index": 22,
+    "paper": "陕晋青宁卷",
+    "originalNo": "第15题",
+    "title": "平行板与半圆磁场中的粒子"
+  }
+]

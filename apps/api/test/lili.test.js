@@ -21,6 +21,27 @@ function service(options = {}, overrides = {}) {
 }
 function deferred() { let resolve; const promise = new Promise((done) => { resolve = done; }); return { promise, resolve }; }
 function reference(prompt) { return JSON.parse(prompt.match(/<reference>(.*?)<\/reference>/s)[1]); }
+
+test("question-bank tutor selects its own group and persona, including guided fallback", async () => {
+  const turn = input({ gaokaoProblemIndex: 6, context: null, question: "为什么两个粒子不一起出发？" });
+  const offline = service({}, { liliEnabled: false });
+  const fallback = await offline.ask(turn);
+  assert.equal(fallback.mode, "guided");
+  assert.match(fallback.text, /相遇/);
+  let captured = "";
+  const ai = service({ runtimeFactory: async () => ({
+    run: async (prompt) => { captured = prompt; return { finalResponse: "请把两次出发标在同一条时间轴上。" }; },
+    close: async () => {}
+  }) });
+  assert.equal((await ai.ask(turn)).mode, "ai");
+  assert.match(captured, /你是卡皮巴拉/);
+  assert.equal(reference(captured).group, 6);
+  assert.match(reference(captured).hint, /迟发时间/);
+  for (const index of [0, 23, 1.5, "6", null]) {
+    assert.throws(() => validateLiliRequest({ ...turn, gaokaoProblemIndex: index }), error => error.status === 422);
+  }
+  assert.throws(() => validateLiliRequest({ ...turn, context }), error => error.status === 422);
+});
 function manualContext() {
   const parameters = { length: 1, amplitudeDegrees: 5, mass: .1 };
   return { experimentId: "pendulum", parameters, timeSeconds: 11, recordCount: 1,

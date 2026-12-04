@@ -141,6 +141,10 @@ export function resolveFeedbackPageLabel(pathname: string, search: string): stri
     return moduleKey ? `${fieldTitle} · ${JUNIOR_MODULE_LABELS[moduleKey] ?? moduleKey}` : fieldTitle;
   }
   if (pathname === "/high-school") return "高中实验室首页";
+  if (pathname === "/high-school/problems/gaokao") {
+    const question = params.get("q");
+    return question && /^(?:[1-9]|1[0-9]|2[0-2])$/.test(question) ? `高考压轴题 · 第${question}题` : "高考压轴题动态讲解";
+  }
   if (pathname === "/high-school/problems") return "高中物理题目可视化";
   const hsExpMatch = pathname.match(/^\/high-school\/experiments\/([^/]+)$/);
   if (hsExpMatch) return `高中实验 · ${hsExpMatch[1]}`;

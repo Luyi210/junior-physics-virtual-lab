@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { advanceExperimentClock, clockTickAtTime, FIXED_TIME_STEP } from "./simulationClock";
 
 export function useSimulationClock(duration: number, playbackRate = 1, stepSeconds = FIXED_TIME_STEP) {
@@ -7,6 +7,7 @@ export function useSimulationClock(duration: number, playbackRate = 1, stepSecon
   const [running, setRunning] = useState(false);
   const counter = useRef(0);
   const remainder = useRef(0);
+  const pause = useCallback(() => setRunning(false), []);
 
   useEffect(() => {
     if (!running || duration <= 0) return;
@@ -47,5 +48,5 @@ export function useSimulationClock(duration: number, playbackRate = 1, stepSecon
     counter.current = clockTickAtTime(time, duration, stepSeconds);
     setTick(counter.current);
   }
-  return { time: Math.min(duration, tick * stepSeconds), running, reset, start, toggle, step, seek };
+  return { time: Math.min(duration, tick * stepSeconds), running, reset, start, pause, toggle, step, seek };
 }

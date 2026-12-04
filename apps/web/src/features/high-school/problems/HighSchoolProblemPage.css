@@ -11,7 +11,34 @@
   .hs-problem-header > span i { width: 1px; height: 18px; margin-inline: 4px; background: #4a7b95; }
   .hs-problem-main { width: min(1400px, calc(100% - 72px)); margin: 0 auto; padding: 65px 0 100px; }
   .hs-problem-kicker { color: #8ad5e8; font: 700 11px/1.5 var(--hs-sans, sans-serif); letter-spacing: .18em; }
-  .hs-problem-hero { max-width: 850px; }
+  .hs-problem-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); align-items: center; gap: clamp(24px, 5vw, 86px); }
+  .hs-problem-hero-copy { max-width: 34em; }
+  .hs-problem-hero .hs-problem-hero-copy h1 { margin: 0 0 8px; }
+  .hs-problem-hero-copy h1 span { color: #97e6e2; }
+  .hs-problem-page .hs-problem-paste-link { display: inline-flex; gap: 7px; align-items: center; min-height: 44px; margin-top: 2px; padding: 3px 1px; border: 0; color: #afebe4; background: transparent; font-size: 15px; }
+  .hs-problem-paste-link:hover { text-decoration: underline; text-underline-offset: .26em; }
+  .gk-portal { min-width: 0; padding: clamp(15px, 2vw, 26px); display: grid; gap: 11px; border-radius: 12px; border: 1px solid #485b73; box-shadow: inset 0 1px #b1b8ff26; background: linear-gradient(118deg, #1d2b42, #142132 85%); }
+  .gk-portal-head, .gk-portal-figure-head, .gk-portal-links { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .hs-problem-page .gk-portal-head h2 { margin: 0; color: #f5f4ed; font: 680 clamp(19px, 2vw, 29px)/1.35 var(--hs-heading,sans-serif); }
+  .gk-portal-head > span { flex-shrink: 0; color: #c8cee3; font: 500 13px/1.3 var(--hs-mono,monospace); }
+  .gk-portal-figure { min-width: 0; overflow: hidden; border: 1px solid #395060; border-radius: 7px; background-color: #111f2a; background-image: radial-gradient(#344657 .7px, transparent .8px); background-size: 14px 14px; }
+  .gk-portal-figure-head { padding-left: 12px; color: #c5d5e0; font-size: 13px; }
+  .gk-portal-figure-head button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: #b6c5dc; }
+  .gk-portal-figure-head button:hover { color: #fff; }
+  .gk-portal-figure > svg { display: block; width: 100%; max-height: 145px; }
+  .gk-portal-figure svg text { fill: #b8c5d1; font-size: 13px; }
+  .gk-portal-boundary { fill: none; stroke: #75909c; stroke-dasharray: 2 4; }
+  .gk-portal-legend { display: flex; align-items: center; gap: 15px; padding: 5px 12px 9px; font-size: 12px; color: #dde4ee; }
+  .gk-portal-legend span { display: inline-flex; gap: 5px; align-items: center; }
+  .gk-portal-legend span::before { content: ""; width: 13px; height: 2px; background: #bca4ff; }
+  .gk-portal-legend span:nth-child(2)::before { background: #ffd184; }
+  .gk-portal-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 4px; color: #e0deee; font-size: 14px; text-decoration: none; }
+  .gk-portal-links a:first-child { padding: 6px 15px; border-radius: 4px; color: #162431; background: #bceae1; font-weight: 700; }
+  .gk-portal-links a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  @media (max-width: 760px) {
+    .hs-problem-hero { grid-template-columns: minmax(0,1fr); gap: 15px; }
+    .hs-problem-hero-copy p { margin: 5px 0 0; }
+  }
   .hs-problem-hero h1 { margin: 18px 0; color: #f5fbff; font-size: clamp(35px, 4vw, 60px); line-height: 1.23; letter-spacing: -.045em; }
   .hs-problem-hero h1 em, .hs-problem-reasoning h2 em { color: #84eaff; font-style: normal; }
   .hs-problem-hero p { color: #a8c0d4; font-size: 16px; line-height: 1.85; }

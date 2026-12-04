@@ -212,6 +212,12 @@
     background: var(--hs-home-surface-alt);
   }
 
+  .hs-home .hs-hero-quick-start.hs-exam-quick {
+    border-color: #937ea8;
+    color: #f3edff;
+    background: linear-gradient(112deg, #433a57, #2d2b40);
+  }
+  .hs-home .hs-hero-quick-start.hs-exam-quick:hover { border-color: #d3baff; color: white; }
   .hs-home .hs-hero-quick-start.hs-problem-link {
     border-color: rgba(96, 165, 250, 0.34);
     color: #bfdbfe;

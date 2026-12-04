@@ -1,0 +1,23 @@
+.gk-induction { min-width: 0; padding: clamp(12px, 2vw, 22px); color: #e3f1f2; color-scheme: dark; background: #132b34; border: 1px solid #38525b; border-radius: 10px; }
+.gk-induction-plots { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 12px; }
+.gk-induction-plots figure { min-width: 0; margin: 0; padding: 10px 12px 0; border: 1px solid #3a535d; border-radius: 7px; background: linear-gradient(138deg,#1a333e,#122934); }
+.gk-induction-plots figcaption { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-weight: 700; }
+.gk-induction-plots figcaption span { color: #b3cdd5; font-size: .75rem; font-weight: 400; }
+.gk-induction-grip { cursor: grab; touch-action: none; }
+.gk-induction-grip:active { cursor: grabbing; }
+.gk-induction-plots svg { display: block; margin: 6px auto; width: 100%; max-height: 255px; color: #b2e0e8; fill: #c8dde2; font: 13px system-ui,sans-serif; }
+.gk-induction-readings,.gk-induction-stages { display: flex; gap: 8px 14px; flex-wrap: wrap; }
+.gk-induction-readings { padding: 10px 0; color: #b8cfd5; font-size: .85rem; border-block: 1px solid #34505a; }
+.gk-induction-readings b { color: #fff; font-variant-numeric: tabular-nums; }
+.gk-induction-transport { display: flex; align-items: center; gap: 12px; margin-block: 12px; }
+.gk-induction-transport input { min-width: 0; flex: 1; accent-color: #7be3d0; }
+.gk-induction button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 11px; min-height: 38px; color: #dbedef; background: transparent; border: 1px solid #59747f; border-radius: 5px; font: inherit; cursor: pointer; }
+.gk-induction .gk-induction-stages button[aria-pressed=true] { color: #103230; border-color: #8de8d2; background: #8de8d2; }
+.gk-induction p { margin: 12px 0 0; line-height: 1.65; color: #d5e5eb; }
+@media (max-width: 540px) {
+  .gk-induction { display: flex; flex-direction: column; }
+  .gk-induction-transport { order: -1; margin-top: 0; }
+  .gk-induction-stages { margin-top: 10px; }
+  .gk-induction .gk-induction-plots svg { max-height: 195px; }
+  .gk-induction button { min-height: 44px; }
+}

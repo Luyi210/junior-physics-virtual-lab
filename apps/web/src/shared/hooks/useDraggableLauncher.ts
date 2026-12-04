@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type PointerEvent, type RefObject } from "react";
 
-type Launcher = "guangguang" | "lili" | "teacher-guangguang";
+type Launcher = "guangguang" | "lili" | "teacher-guangguang" | "gaokao-capybara";
 type Point = { x: number; y: number };
 type Bounds = { left: number; top: number; travelX: number; travelY: number };
 type Gesture = { id: number; start: Point; origin: Point; previous: Point | null; moved: boolean };

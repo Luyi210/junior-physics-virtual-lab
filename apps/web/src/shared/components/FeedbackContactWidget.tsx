@@ -191,7 +191,7 @@ export function FeedbackContactWidget() {
         </div>
       )}
 
-      <button
+      {location.pathname.replace(/\/$/u, "") !== "/high-school/problems/gaokao" && <button
         type="button"
         className={`feedback-contact-fab${routePlacementClass}`}
         onClick={() => {
@@ -206,7 +206,7 @@ export function FeedbackContactWidget() {
         <MessageSquarePlus size={15} />
         <span className="feedback-fab-label-full">反馈与联系</span>
         <span className="feedback-fab-label-short">反馈</span>
-      </button>
+      </button>}
 
       {open && typeof document !== "undefined" && createPortal(
         <div

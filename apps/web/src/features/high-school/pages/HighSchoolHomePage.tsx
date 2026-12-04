@@ -85,7 +85,7 @@ export function HighSchoolHomePage() {
           <span className="hs-kicker"><i aria-hidden="true" />高中物理 · 虚拟实验室</span>
           <h1 id="hs-home-title">从宏观宇宙，<br /><em>到微观世界。</em></h1>
           <p>追踪运动，改变场与光。<br />亲手调整条件，用图像与数据回应你的猜想。</p>
-          <div className="hs-cosmic-actions"><button className="hs-button hs-primary" type="button" onClick={exploreCatalog}>探索全部实验<ArrowDown size={18} /></button><Link className="hs-hero-quick-start hs-problem-link" to="/high-school/problems"><Atom size={18} />题目可视化<ArrowRight size={17} /></Link><Link className="hs-hero-quick-start" to="/high-school/experiments/uniform-acceleration">从小车运动开始<ArrowRight size={17} /></Link></div>
+          <div className="hs-cosmic-actions"><button className="hs-button hs-primary" type="button" onClick={exploreCatalog}>探索全部实验<ArrowDown size={18} /></button><Link className="hs-hero-quick-start hs-exam-quick" to="/high-school/problems/gaokao"><BookOpen size={17} aria-hidden="true" />高考压轴题库 <ArrowRight size={16} aria-hidden="true"/></Link><Link className="hs-hero-quick-start hs-problem-link" to="/high-school/problems"><Atom size={18} />题目可视化<ArrowRight size={17} /></Link><Link className="hs-hero-quick-start" to="/high-school/experiments/uniform-acceleration">从小车运动开始<ArrowRight size={17} /></Link></div>
           <div className="hs-cosmic-count"><strong>{String(readyCount).padStart(2, "0")}</strong><span>项实验已开放<small>{highSchoolVolumes.length} 册教材 · {highSchoolDomains.length} 个物理领域</small></span></div>
         </div>
         <div className="hs-cosmic-observatory"><div className="hs-observatory-frame"><CosmicObservatory /></div></div>

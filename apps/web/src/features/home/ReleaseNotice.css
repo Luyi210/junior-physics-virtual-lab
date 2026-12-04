@@ -61,6 +61,15 @@
 .home-page .home-release__dismiss:hover,
 .home-page .home-release__dismiss:focus-visible { color: #fff; background: rgba(140, 221, 255, .1); }
 .home-page .home-release__bar button:focus-visible { outline: 2px solid #bceeff; outline-offset: 2px; }
+.home-page .home-release__launch {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 5px 13px; white-space: nowrap; flex-shrink: 0;
+  color: #0c3036; background: #9de8d9; border-radius: 5px;
+  font-size: 13px; font-weight: 700; text-decoration: none;
+}
+.home-page .home-release__launch:hover { background: #c4fff2; }
+.home-page .home-release__launch:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.home-page .home-release__content .home-release__launch { margin-top: 10px; }
 .home-page .home-release.is-dismissed .home-release__bar { min-height: 48px; }
 .home-page .home-release.is-dismissed .home-release__open { margin-left: auto; }
 
@@ -84,7 +93,7 @@
 @media (max-width: 720px) {
   .home-page .home-release__bar { flex-wrap: wrap; gap: 7px 12px; padding: 11px 16px; }
   .home-page .home-release__signal { width: 100%; font-size: 10px; }
-  .home-page .home-release__bar p { display: block; flex-basis: calc(100% - 160px); }
+  .home-page .home-release__bar p { display: block; flex-basis: 100%; }
   .home-page .home-release__bar p strong { display: block; font-size: 13px; }
   .home-page .home-release__bar p span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; white-space: normal; }
   .home-page .home-release__open { min-width: 112px; }

@@ -8,6 +8,7 @@
     "./graph": "./src/physicsKnowledgeGraph.ts",
     "./textbook": "./src/textbookKnowledge.ts",
     "./high-school": "./src/highSchool/catalog.ts",
+    "./gaokao-tutor": "./src/highSchool/gaokaoTutorPrompts.ts",
     "./classroom": "./src/classroomExperiments.ts"
   },
   "scripts": {

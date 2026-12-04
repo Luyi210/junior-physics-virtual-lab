@@ -327,6 +327,8 @@ export interface LiliChatRequest {
   conversationId: string;
   question: string;
   context: LiliExperimentContext | null;
+  /** Identifies the question-bank tutor; mutually exclusive with an experiment context. */
+  gaokaoProblemIndex?: number;
   /** At most three completed turns from this experiment and current identity. */
   recentDialogue?: LiliDialogueTurn[];
 }

@@ -18,6 +18,7 @@ GitHub Pages 初高中合版：<https://luyi210.github.io/junior-physics-virtual
 
 - 初中探索：<https://luyi210.github.io/junior-physics-virtual-lab/#/student>
 - 高中实验室：<https://luyi210.github.io/junior-physics-virtual-lab/#/high-school>
+- 高考动态题库：<https://luyi210.github.io/junior-physics-virtual-lab/#/high-school/problems/gaokao>
 - 教师演示：<https://luyi210.github.io/junior-physics-virtual-lab/#/teacher>
 
 ## 技术结构
@@ -51,7 +52,7 @@ npm install
 npm run dev
 ```
 
-`.command` 是依赖本项目的启动脚本，不能单独复制后运行。旧版 Windows/macOS 安装包及局域网扫码体验文件已清理；产品升级后，如需桌面分发或扫码体验，应重新构建安装包或生成二维码。
+`.command` 启动脚本依赖本项目。面向访客的公开二维码指向上方 GitHub Pages 首页。以后沿用这个地址发布，已经印出的二维码会打开更新后的平台。
 
 教学SQLite可使用`db:backup`、`db:verify-backup`与`db:restore`创建、核验和恢复独立副本；恢复不会覆盖现库，启动器也不再自动删除旧备份。具体路径参数、数据范围和限制见[备份与恢复说明](docs/backend/SQLITE_BACKUP_RECOVERY.md)。
 

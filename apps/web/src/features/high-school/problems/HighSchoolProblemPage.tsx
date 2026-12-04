@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, BookOpen, CircleHelp, Orbit, Pause, Play, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { calculateProjectileMotion, calculateSpringForce } from "@physics-lab/physics/high-school";
+import { GaokaoBankEntrance } from "./GaokaoBankEntrance";
 import { ProjectileScene, SpringScene } from "./ProblemScenes";
 import { defaultProblemParameters, formatQuantity, parsePastedProblem, problemCases, problemDefinitions } from "./problemVisualization";
 import type { ParsedProblem, ProblemKind } from "./problemVisualization";
@@ -115,7 +116,14 @@ export function HighSchoolProblemPage() {
       <button type="button" onClick={() => setOverlay("model")}><CircleHelp size={17} />模型说明</button>
     </header>
     <main className="hs-problem-main">
-      <div className="hs-problem-hero"><span className="hs-problem-kicker">PROBLEM → MODEL → EVIDENCE / 题目可视化</span><h1>把题目条件，<em>变成看得见的物理过程。</em></h1><p>粘贴一道题，识别后自动绘制；也可以从典型题开始，调整已知量。</p></div>
+      <div className="hs-problem-hero">
+        <div className="hs-problem-hero-copy">
+          <h1>题目<span>可视化</span></h1>
+          <p>粘贴一道抛体或弹簧题，改变已知量，观察模型怎样响应。也可以选一组高考题，跟着动画和板书解题。</p>
+          <button type="button" className="hs-problem-paste-link" onClick={() => document.getElementById("hs-problem-paste")?.focus()}>粘贴一道题<ArrowRight size={17} aria-hidden="true"/></button>
+        </div>
+        <GaokaoBankEntrance/>
+      </div>
 
       <form className="hs-problem-import" onSubmit={(event) => { event.preventDefault(); importProblem(pasteText); }}><div><span className="hs-problem-kicker">PASTE A QUESTION / 粘贴题目</span><label htmlFor="hs-problem-paste">把题目文字粘贴到这里</label><p>目前可可靠生成抛体运动和弹簧静态平衡场景；需要题干包含完整数值与单位。</p></div><textarea id="hs-problem-paste" value={pasteText} maxLength={2000} rows={3} placeholder="例如：小球从高为2m的平台以8m/s的速度平抛，求落地时间和水平射程。" onChange={(event) => setPasteText(event.target.value)} onPaste={(event) => { const source = event.clipboardData.getData("text").slice(0, 2000); if (source) { event.preventDefault(); setPasteText(source); importProblem(source); } }} /><div className="hs-problem-import-footer"><small>粘贴后自动尝试识别；手动输入可点击生成。原题只在当前页面使用。</small><button type="submit">识别题目并生成场景<ArrowRight size={17} /></button></div>{parseResult && <p className={`hs-problem-import-status${parseResult.status === "unsupported" ? " is-error" : " is-success"}`} role="status">{parseResult.status === "matched" ? `已识别${parseResult.kind === "projectile" ? "抛体运动" : "弹簧静态平衡"}，已按题目数值生成下方场景。` : `${parseResult.message} 当前场景未更新。`}</p>}</form>
 

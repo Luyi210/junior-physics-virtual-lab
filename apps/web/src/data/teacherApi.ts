@@ -282,8 +282,8 @@ export const teacherApi = {
     return session;
   },
   logout() {
-    const priorToken = teacherCredentials()?.teacherToken ?? null;
-    // Revoke locally before storage access, including empty and failed logouts.
+    // Missing or expired credentials must still invalidate pending logins and clear local state.
+    const priorToken = getTeacherAuthMetadata().teacherToken;
     teacherLoginAttempt += 1; teacherGeneration += 1; teacherStorageBlocked = true;
     try {
       if (typeof window === "undefined") throw new Error("Storage unavailable");
@@ -293,7 +293,7 @@ export const teacherApi = {
       teacherStorageBlocked = false; authWriteFailed = false;
     } catch { authWriteFailed = true; }
     notifyAuthChanged();
-    if (API_BASE_URL && priorToken && typeof fetch === "function") {
+    if (API_BASE_URL && (readTeacherTokenClaims(priorToken)?.expiresAt ?? 0) > Date.now() && typeof fetch === "function") {
       void fetch(`${API_BASE_URL}/auth/logout`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${priorToken}` }

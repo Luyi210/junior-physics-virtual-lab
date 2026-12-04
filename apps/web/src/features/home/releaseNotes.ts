@@ -3,12 +3,28 @@ export interface ReleaseNote {
   date: string;
   title: string;
   summary: string;
+  destination?: { path: string; label: string };
   changes: readonly string[];
 }
 
 // Add each published release at the top. A new version shows its notice again
 // even for visitors who dismissed a previous version.
 export const releaseNotes: readonly ReleaseNote[] = [
+  {
+    version: "2026.12.04.1",
+    date: "2026-12-04",
+    title: "22 组高考物理题上线动态讲解",
+    summary: "跟着线框穿过磁场，看两束粒子相遇，再按小问回看推导。",
+    destination: { path: "/high-school/problems/gaokao", label: "打开动态题库" },
+    changes: [
+      "按题号、卷名或主题找题，在动态场景、题干与配图、答案与解析之间切换。",
+      "高考题库增加卡皮巴拉解题助手。点开它可以梳理本组题意、获取分步提示或查阅解析；拖动头像可以给题图让出空间。",
+      "全国卷线框题用 10 个镜头联动线框、拉力图与三问推导。其余 21 组增加原题读图、关键过程演示和逐问板书，可按步骤跳转、调速或切换到自由探索。",
+      "新播放器用分段时间轴标出各镜头，暂停或拖动时，装置、曲线和读数停在同一位置。手机上可以在装置与图像间切换查看全国卷线框题。",
+      "多条曲线同图时可点选图例，沿十字线读出对应坐标。线框题还会标出等时间隔的位置，帮助比较运动快慢。",
+      "21 组配有汇编中的题干和参考解析，第 18 组使用标明改编的桌面小车冲量例题。"
+    ]
+  },
   {
     version: "2026.12.02",
     date: "2026-12-02",

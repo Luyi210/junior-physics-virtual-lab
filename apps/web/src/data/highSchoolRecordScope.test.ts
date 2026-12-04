@@ -82,15 +82,21 @@ describe("high-school local record identity", () => {
     const scope = await load(); const initial = scope.getHighSchoolRecordScope();
     const changed = vi.fn(); unsubscribes.push(scope.subscribeHighSchoolRecordScope(changed));
     const api = await import("./teacherApi");
-    vi.stubGlobal("fetch", vi.fn()
+    const teacherToken = token({ sub: "teacher-a", role: "teacher" });
+    const fetch = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ data: { accessToken: token(), user: { id: "student-a" } } }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { accessToken: token({ sub: "teacher-a", role: "teacher" }), user: { id: "teacher-a" } } }), { status: 200 })));
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { accessToken: teacherToken, user: { id: "teacher-a" } } }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetch);
     await api.studentApi.login("student@example.test", "test-password");
     expect(scope.getHighSchoolRecordScope().authChannel).toBe("student");
     await api.teacherApi.login("teacher@example.test", "test-password");
     expect(scope.getHighSchoolRecordScope().authChannel).toBe("teacher");
     expect(scope.isCurrentHighSchoolRecordScope(initial)).toBe(false);
     api.teacherApi.logout();
+    expect(fetch).toHaveBeenLastCalledWith(expect.stringMatching(/\/auth\/logout$/), expect.objectContaining({
+      method: "POST", headers: expect.objectContaining({ authorization: `Bearer ${teacherToken}` })
+    }));
     expect(scope.getHighSchoolRecordScope().mode).toBe("guest");
     expect(storage.getItem(STUDENT)).not.toBeNull();
     expect(changed).toHaveBeenCalledTimes(3);

@@ -1,0 +1,73 @@
+.capy-tutor-launcher,
+.capy-study-panel {
+  --capy-paper: #fcf7ed;
+  --capy-brown: #70472c;
+  --capy-ink: #253a2d;
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 95;
+  color-scheme: light;
+  font-family: var(--hs-sans, system-ui), sans-serif;
+}
+.capy-tutor-launcher {
+  display: flex; align-items: center; gap: 6px; padding: 3px 14px 3px 4px;
+  min-height: 48px; border: 1px solid #9e8969; border-radius: 999px;
+  color: #f9f5de; background: #26382f; box-shadow: 0 4px 18px #101a1766;
+}
+.capy-tutor-launcher[hidden] { display: none; }
+.capy-tutor-launcher img { width: 58px; height: 54px; object-fit: contain; pointer-events: none; }
+.capy-tutor-launcher span { font-size: 14px; font-weight: 650; }
+.capy-study-panel {
+  display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--capy-keyboard, 0px));
+  width: min(400px, calc(100vw - 26px)); max-height: min(680px, calc(var(--capy-visible-height, 100dvh) - 32px));
+  color: var(--capy-ink); background: var(--capy-paper);
+  border: 1px solid #aab4a3; border-radius: 15px; box-shadow: 0 12px 48px #08160f55;
+}
+.capy-panel-head {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 11px; padding: 13px 14px 10px;
+  background: #e7eee0; border-bottom: 1px solid #c7d1be;
+}
+.capy-portrait { width: 62px; height: 59px; }
+.capy-portrait img { width: 100%; height: 100%; object-fit: contain; }
+.capy-study-panel .capy-panel-head h2 { margin: 0; color: #273c2a; font: 700 19px/1.4 var(--hs-editorial, serif); }
+.capy-panel-head p { margin: 4px 0 0; color: #4d634e; font-size: 12px; }
+.capy-study-panel button { cursor: pointer; }
+.capy-study-panel button:disabled { opacity: .5; cursor: default; }
+.capy-study-panel :is(button, input, summary):focus-visible { outline: 2px solid var(--capy-brown); outline-offset: 2px; }
+.capy-study-panel .capy-icon { width: 40px; height: 42px; display: grid; place-items: center; color: #456048; background: transparent; border: 0; }
+.capy-question-title { margin: 14px 16px 4px; font-weight: 700; color: #38523d; font-size: 14px; }
+.capy-dialogue { min-height: 56px; max-height: 48dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 16px 9px; }
+.capy-welcome,.capy-reply,.capy-pending { margin: 6px 0; white-space: pre-line; font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+.capy-turn + .capy-turn { margin-top: 14px; border-top: 1px solid #d9dccc; }
+.capy-turn small,.capy-mode { color: #596d56; font-size: 11px; }
+.capy-user-line { margin: 9px 0 8px auto; width: fit-content; max-width: 94%; padding: 5px 10px; color: #405441; background: #e6ecdf; border-radius: 9px 9px 2px 9px; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 14px; }
+.capy-reference { margin-top: 6px; padding: 5px 8px; border-left: 2px solid #c59c68; background: #f8efdd; }
+.capy-reference summary { display: flex; align-items: center; justify-content: space-between; gap: 4px; cursor: pointer; min-height: 35px; color: #69472c; font-size: 13px; }
+.capy-reference[open] summary svg { transform: rotate(180deg); }
+.capy-reference .examfolio-prose { font-size: 15px; line-height: 1.7; }
+.capy-actions { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; padding: 7px 12px; border-top: 1px solid #d9dccb; }
+.capy-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 42px; padding: 1px; color: #35523c; background: transparent; border: 0; border-radius: 6px; font-size: 13px; }
+.capy-actions button:hover,.capy-icon:hover { background: #e7ecdf; }
+.capy-input { display: flex; gap: 4px; margin: 0 12px; padding: 3px; background: #fffdf7; border: 1px solid #aeb9a5; border-radius: 9px; }
+.capy-input input { flex: 1; min-width: 0; width: 0; border: 0; background: transparent; padding: 0 5px; font: inherit; font-size: 16px; color: #243a2a; }
+.capy-input button { min-width: 40px; min-height: 40px; display: grid; place-items: center; color: #fff9e8; background: #416247; border: 0; border-radius: 6px; }
+.capy-mode { margin: 5px 15px 10px; line-height: 1.5; }
+.capy-status { margin: 0 16px 8px; color: #665337; font-size: 13px; }
+@media (max-width:540px) {
+  .capy-tutor-launcher { right: 10px; min-height: 44px; padding-right: 8px; gap: 2px; }
+  .capy-tutor-launcher img { width: 42px; height: 42px; }
+  .capy-tutor-launcher span { font-size: 12px; }
+  .capy-study-panel { right: max(6px, env(safe-area-inset-right)); bottom: calc(max(6px, env(safe-area-inset-bottom)) + var(--capy-keyboard, 0px)); width: calc(100% - 12px); max-height: min(72dvh, calc(var(--capy-visible-height, 100dvh) - 12px)); }
+  .capy-study-panel .capy-panel-head { padding: 7px 10px; }
+  .capy-portrait { width: 48px; height: 47px; }
+  .capy-actions { gap: 0; padding: 3px 6px; }
+  .capy-actions button, .capy-study-panel .capy-icon { min-height: 44px; }
+}
+@media (max-height:450px) {
+  .capy-study-panel { max-height: calc(var(--capy-visible-height, 100dvh) - 10px); bottom: calc(5px + var(--capy-keyboard, 0px)); }
+  .capy-panel-head { padding-block: 3px; }
+  .capy-portrait { width: 40px; height: 38px; }
+  .capy-question-title { margin-top: 5px; }
+}
