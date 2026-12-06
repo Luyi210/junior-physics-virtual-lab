@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { gaokaoSource, loadGaokaoProblem } from "./gaokaoSource";
 import { gaokaoSubquestionHint } from "./gaokaoSubquestionHints";
+import { reviewedStep } from "./paperCorrections";
+import { reviewedAnswer } from "./paperAnswers";
 import { newTutorProgress, respondToStudyQuestion } from "./gaokaoTutorReply";
 
 describe("题库解题助手", () => {
@@ -28,8 +30,19 @@ describe("题库解题助手", () => {
     const result = respondToStudyQuestion(s, "看解析", second.progress, "solution");
     expect(result.reply.source?.html).toBe(s.solutionSteps[0]);
     expect(respondToStudyQuestion(s, "继续", result.progress, "solution").reply.source?.html).toBe(s.solutionSteps[1]);
-    expect(respondToStudyQuestion(s, "原卷第21题怎么推导", newTutorProgress, "scene").reply.source?.html).toBe(s.solutionSteps[3]);
+    expect(respondToStudyQuestion(s, "原卷第21题怎么推导", newTutorProgress, "scene").reply.source?.html).toBe(reviewedStep(s, 3));
     expect(respondToStudyQuestion(s, "第8问", newTutorProgress, "scene").reply.text).toContain("共有 4 段");
+  });
+  it("助手讲解与讲解板使用同一版物理校订，并保留未校订段落的原始公式", async () => {
+    const pendulum = await loadGaokaoProblem(8);
+    const pendulumReply = respondToStudyQuestion(pendulum, "第三问怎么推导", newTutorProgress, "solution").reply;
+    expect(pendulumReply.source?.html).toBe(reviewedStep(pendulum, 2));
+    expect(pendulumReply.source?.html).toContain("碰板释放的一瞬张力为零");
+    expect(reviewedStep(pendulum, 1)).toBe(pendulum.solutionSteps[1]);
+    const resistance = await loadGaokaoProblem(15);
+    const finalAnswer = respondToStudyQuestion(resistance, "参考答案", newTutorProgress, "solution").reply;
+    expect(finalAnswer.source?.html).toBe(reviewedAnswer(resistance));
+    expect(finalAnswer.source?.html).not.toBe(resistance.answerHtml);
   });
   it("采用本组图文与公式并区分物理滑块和界面操作", async () => {
     const s = await loadGaokaoProblem(18);

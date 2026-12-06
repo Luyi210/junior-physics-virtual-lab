@@ -4,20 +4,20 @@ import { useEffect, useState } from 'react';
 // widths. The width branch also makes a compact desktop preview usable.
 export const MOBILE_SCENE_QUERY = '(pointer: coarse), (max-width: 760px)';
 
-function matchesMobileScene() {
+function matchesMobileScene(query: string) {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia(MOBILE_SCENE_QUERY).matches : false;
+    ? window.matchMedia(query).matches : false;
 }
 
-export function useMobileSceneMode() {
-  const [mobile, setMobile] = useState(matchesMobileScene);
+export function useMobileSceneMode(query = MOBILE_SCENE_QUERY) {
+  const [mobile, setMobile] = useState(() => matchesMobileScene(query));
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const media = window.matchMedia(MOBILE_SCENE_QUERY);
+    const media = window.matchMedia(query);
     const update = () => setMobile(media.matches);
     update();
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
-  }, []);
+  }, [query]);
   return mobile;
 }

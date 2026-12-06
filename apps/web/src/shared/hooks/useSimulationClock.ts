@@ -31,7 +31,7 @@ export function useSimulationClock(duration: number, playbackRate = 1, stepSecon
   }, [running, duration, playbackRate, stepSeconds]);
 
   function reset() { setRunning(false); counter.current = 0; remainder.current = 0; setTick(0); }
-  function start() { counter.current = 0; remainder.current = 0; setTick(0); setRunning(duration > 0); }
+  const start = useCallback(() => { counter.current = 0; remainder.current = 0; setTick(0); setRunning(duration > 0); }, [duration]);
   function toggle() {
     if (!running && counter.current * stepSeconds >= duration) { counter.current = 0; remainder.current = 0; setTick(0); }
     setRunning((value) => !value);

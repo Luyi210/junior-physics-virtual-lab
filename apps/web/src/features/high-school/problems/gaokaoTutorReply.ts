@@ -1,5 +1,7 @@
 import type { CapybaraState } from "./capybaraPortraits";
 import { gaokaoSubquestionHint } from "./gaokaoSubquestionHints";
+import { reviewedStep } from "./paperCorrections";
+import { reviewedAnswer } from "./paperAnswers";
 import { gaokaoSceneModel } from "./gaokaoSceneModels";
 import type { GaokaoSourceProblem } from "./gaokaoSource";
 import { getGaokaoTutorPrompts } from "@physics-lab/knowledge/gaokao-tutor";
@@ -47,13 +49,13 @@ export function respondToStudyQuestion(source: GaokaoSourceProblem, input: strin
     return { reply: { state: "hint", text: `提示 ${progress.hints + 1} / ${hints.length}　${hints[progress.hints]}` }, progress: { ...progress, hints: progress.hints + 1, mode: "hint" } };
   }
   if (/参考答案|答案|最终结果/u.test(message) && !askedForSolution && step === null) {
-    return reply("explain", "可以对照参考答案，重点核对单位、方向和适用条件。", { title: "本组参考答案", html: source.answerHtml, expanded: true });
+    return reply("explain", "可以对照参考答案，重点核对单位、方向和适用条件。", { title: "本组参考答案", html: reviewedAnswer(source), expanded: true });
   }
   if (askedForSolution || step !== null || (later && progress.mode === "solution")) {
     const next = step ?? progress.step + 1;
     if (next >= source.solutionSteps.length) return reply("celebrate", "本组参考解析已经看完。把关键方程盖住试着复述，再回到动态场景核对其中一个结论。");
     const label = source.index === 3 && next === 3 ? "上海卷原卷第 21 题" : `参考解析 ${next + 1} / ${source.solutionSteps.length}`;
-    return { reply: { state: "explain", text: label, source: { title: "查看这段推导", html: source.solutionSteps[next], expanded: true } }, progress: { ...progress, step: next, mode: "solution" } };
+    return { reply: { state: "explain", text: label, source: { title: "查看这段推导", html: reviewedStep(source, next), expanded: true } }, progress: { ...progress, step: next, mode: "solution" } };
   }
   if (/公式|关系式|列式|方程/u.test(message)) return reply("explain", model ? `当前场景采用 ${model.equation}。${model.scope}` : "先用 Φ = BS 判断磁通量是否变化。只有一边切割时，再用 E = Bℓv、I = E/R 和 F安 = BIℓ 求安培力。整个线框都在匀强磁场内时，感应电流为零。");
   if (/(?:没|不|没有|还没).{0,2}(?:会|明白|懂|理解|做完)/u.test(message)) return reply("hint", prompts.terms.some(term => message.includes(term)) ? prompts.hint : prompts.think);

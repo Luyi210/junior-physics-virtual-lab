@@ -137,6 +137,7 @@
   white-space: nowrap;
 }
 .pl-transport .pl-play:hover { background: color-mix(in srgb, var(--pl-accent) 72%, white); }
+.pl-options { display: none; }
 .pl-scrubber { flex: 1; min-width: 0; display: flex; align-items: center; gap: 13px; }
 .pl-track { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; height: 38px; }
 .pl-track-lines { position: absolute; inset-inline: 6px; top: 50%; height: 5px; transform: translateY(-50%); pointer-events: none; z-index: 1; }
@@ -213,6 +214,25 @@
   .pl-induction-board p { font-size: 15px; }
 }
 @media (max-width: 650px) { .gk-experience-modes button { min-height: 44px; } }
+@media (max-width: 640px) {
+  .pl-console { display: grid; grid-template-columns: minmax(0,1fr) 44px 44px; grid-template-areas: "chapter play opts" "title play opts"; align-items: center; gap: 2px 6px; padding: 7px 10px; }
+  .pl-console[data-options=true] { grid-template-areas: "chapter play opts" "title play opts" "nav nav rate" "seek seek seek"; row-gap: 5px; }
+  .pl-console .pl-heading, .pl-console .pl-transport { display: contents; }
+  .pl-heading .pl-chapter { font-size: 12px; }
+  .pl-chapter svg { width: 16px; height: 16px; }
+  .pl-heading h3 { font-size: 18px; line-height: 1.35; }
+  .pl-transport .pl-play { grid-area: play; min-width: 44px; min-height: 44px; padding: 0; }
+  .pl-play span { display: none; }
+  .pl-options { grid-area: opts; display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 44px; background: transparent; color: var(--pl-ink); border: 1px solid var(--pl-line); border-radius: 6px; }
+  .pl-options small { font-size: 11px; line-height: 1.1; }
+  .pl-options[aria-expanded=true] { background: var(--pl-wash); border-color: var(--pl-accent); }
+  .pl-console[data-options=false] :is(.pl-navigation,.pl-scrubber,.pl-rate) { display: none; }
+  .pl-navigation { justify-self: start; }
+  .pl-navigation button { width: 44px; }
+  .pl-scrubber { grid-area: seek; display: flex; }
+  .pl-rate { grid-area: rate; min-width: 44px; }
+  .pl-track, .pl-track input { height: 44px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .pl-heading h3, .pl-equations li.is-current { animation: pl-ink-in .24s ease-out both; }
   @keyframes pl-ink-in { from { opacity: .55; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }

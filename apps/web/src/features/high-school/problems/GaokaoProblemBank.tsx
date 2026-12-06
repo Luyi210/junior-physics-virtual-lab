@@ -6,6 +6,9 @@ import { gaokaoSource, loadGaokaoProblem } from "./gaokaoSource";
 import { gaokaoVisualTheme } from "./gaokaoVisualThemes";
 import type { GaokaoSourceProblem } from "./gaokaoSource";
 import { GaokaoStudyTutor } from "./GaokaoStudyTutor";
+import { hasPaperCorrection, reviewedStep } from "./paperCorrections";
+import { reviewedAnswer } from "./paperAnswers";
+import { useMobileSceneMode } from "../../../shared/hooks/useMobileSceneMode";
 import "../styles/HighSchoolTypography.css";
 import "./GaokaoProblemBank.css";
 
@@ -57,10 +60,16 @@ function PaperReading({ index, view }: { index: number; view: "question" | "solu
   const shown = Math.min(stepCount, steps.length);
   return <div className="examfolio-sheet examfolio-solutions">
     <h3>参考答案</h3>
-    <PaperText html={source.answerHtml} />
+    <PaperText html={reviewedAnswer(source)} />
+    {reviewedAnswer(source) !== source.answerHtml && <details><summary>对照原稿参考答案</summary><PaperText html={source.answerHtml}/></details>}
     {steps.length > 0 && <section aria-label="解题过程" className="examfolio-steps">
       <div className="examfolio-step-heading"><h3>解题过程</h3><span aria-live="polite">已展开 {shown} / {steps.length} 段</span></div>
-      {steps.slice(0, shown).map((html, i) => <div className="examfolio-step" key={i}><PaperText html={html} /></div>)}
+      {steps.slice(0, shown).map((html, i) => <div className="examfolio-step" key={i}>
+        {hasPaperCorrection(index, i) ? <>
+          <PaperText html={reviewedStep(source, i)}/>
+          <details><summary>对照本问原稿</summary><PaperText html={html}/></details>
+        </> : <PaperText html={html}/>}
+      </div>)}
       {shown < steps.length
         ? <div className="examfolio-step-controls">
             <button type="button" onClick={() => setStepCount(shown + 1)}>展开下一段 <ArrowRight size={16} /></button>
@@ -76,6 +85,8 @@ export function GaokaoProblemBank() {
   const current = gaokaoSource.find(p => p.index === Number(params.get("q"))) ?? gaokaoSource[0]!;
   const [search, setSearch] = useState("");
   const [mobileIndexOpen, setMobileIndexOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const compact = useMobileSceneMode("(max-width: 640px)");
   const [view, setView] = useState<View>("scene");
   const [modeHost, setModeHost] = useState<HTMLDivElement | null>(null);
   const subject = gaokaoVisualTheme(current.index);
@@ -102,6 +113,7 @@ export function GaokaoProblemBank() {
       setParams(next, { preventScrollReset: true });
     }
     setMobileIndexOpen(false);
+    setToolsOpen(false);
     headingRef.current?.focus({ preventScroll: true });
     // A question can be selected after reading a long solution.
     if (headingRef.current && headingRef.current.getBoundingClientRect().bottom < 0) {
@@ -136,16 +148,17 @@ export function GaokaoProblemBank() {
             </div>
           </div>
         </aside>
-        <article className="examfolio-desk">
+        <article className="examfolio-desk" data-tools={toolsOpen}>
           <header className="examfolio-question-heading">
             <div className="examfolio-heading-text"><p><span className="examfolio-subject"><SubjectIcon size={16} aria-hidden="true"/>{subject.label}</span><span>{shortPaper(current.paper)}<span aria-hidden="true"> · </span>{current.originalNo}</span></p><h1 ref={headingRef} tabIndex={-1}>{current.title}</h1></div>
-            <div className="examfolio-nav">
+            <button type="button" className="examfolio-tools-toggle" aria-expanded={toolsOpen} aria-controls="examfolio-tools examfolio-nearby" onClick={() => setToolsOpen(open => !open)}>题目选项 <ChevronDown size={14} aria-hidden="true"/></button>
+            <div className="examfolio-nav" id="examfolio-nearby">
               <button type="button" aria-label="上一题" title="上一题" disabled={current.index === 1} onClick={() => selectQuestion(current.index - 1)}><ChevronLeft size={19} /></button>
               <span aria-label={`第 ${current.index} 组，共 ${gaokaoSource.length} 组`}><b>{displayNumber(current.index)}</b> / {gaokaoSource.length}</span>
               <button type="button" aria-label="下一题" title="下一题" disabled={current.index === gaokaoSource.length} onClick={() => selectQuestion(current.index + 1)}><ChevronRight size={19} /></button>
             </div>
           </header>
-          <div className="examfolio-toolbar">
+          <div className="examfolio-toolbar" id="examfolio-tools">
           <div className="examfolio-tabs" ref={tabsRef} role="tablist" aria-label="题目内容" onKeyDown={event => {
             const pos = views.findIndex(item => item.id === view);
             const next = { ArrowLeft: (pos + views.length - 1) % views.length, ArrowRight: (pos + 1) % views.length, Home: 0, End: views.length - 1 }[event.key];
@@ -159,7 +172,7 @@ export function GaokaoProblemBank() {
           <div className="examfolio-mode-slot" ref={setModeHost} hidden={view !== "scene"}/>
           </div>
           <div id="examfolio-content" className={'examfolio-content view-' + view} role="tabpanel" aria-labelledby={'examfolio-tab-' + view} tabIndex={0}>
-            <div hidden={view !== "scene"}><Suspense fallback={<p className="examfolio-message" role="status">正在加载动态场景…</p>}><Scene key={current.index} index={current.index} active={view === "scene"} modeHost={modeHost}/></Suspense></div>
+            <div hidden={view !== "scene"}><Suspense fallback={<p className="examfolio-message" role="status">正在加载动态场景…</p>}><Scene key={current.index} index={current.index} active={view === "scene" && !(compact && mobileIndexOpen)} modeHost={modeHost}/></Suspense></div>
             {view !== "scene" && <PaperReading key={current.index} index={current.index} view={view} />}
           </div>
         </article>

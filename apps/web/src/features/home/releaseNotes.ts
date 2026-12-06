@@ -11,6 +11,18 @@ export interface ReleaseNote {
 // even for visitors who dismissed a previous version.
 export const releaseNotes: readonly ReleaseNote[] = [
   {
+    version: "2026.12.06.1",
+    date: "2026-12-06",
+    title: "高考题的推导配上了装置图",
+    summary: "跟着板书看力指向哪里、长度从哪里量、粒子沿哪段轨迹运动。",
+    destination: { path: "/high-school/problems/gaokao?q=6", label: "看双粒子的运动轨迹" },
+    changes: [
+      "第 2 至 22 组的 62 个小问配有逐步标注的装置图。切换步骤或回拖进度，装置与当前板书同步。",
+      "部分汇编解析的符号、量纲和临界条件已校订，可展开原稿对照。卡皮巴拉解题助手的「看解析」和参考答案也使用校订后的内容。",
+      "手机首屏显示装置，点播放器上的「设置」可选步骤、调速或回放。在「题目选项」中可打开原题、解析与自由探索。"
+    ]
+  },
+  {
     version: "2026.12.04.1",
     date: "2026-12-04",
     title: "22 组高考物理题上线动态讲解",

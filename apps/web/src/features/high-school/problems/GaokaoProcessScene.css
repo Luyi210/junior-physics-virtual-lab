@@ -39,6 +39,9 @@
   color-scheme: dark;
   background: var(--gk-night);
 }
+.gk-process-displays.paper-opening-model { grid-template-columns: minmax(0,1fr); border: 0; border-radius: 0; }
+.paper-opening-reading { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; padding: 3px 12px 8px; color: #c3dbdb; font-size: 13px; }
+.paper-opening-reading b { color: #ffe2a7; font-variant-numeric: tabular-nums; }
 .gk-process-displays .gk-apparatus-figure {
   background-image: radial-gradient(circle, #b1dae51a .8px, transparent .95px), radial-gradient(ellipse at 45% 65%, #213e49, #122933 85%);
   background-size: 13px 13px, 100% 100%;

@@ -11,6 +11,11 @@
   gap: 12px;
 }
 .ils-view-switch { display: none; }
+@media (max-width: 640px) {
+  .ils-stage { display: flex; flex-direction: column; }
+  .ils-view-switch { order: 1; }
+  .ils-caption { order: 2; }
+}
 .ils-stage .ils-figure {
   min-width: 0;
   margin: 0;

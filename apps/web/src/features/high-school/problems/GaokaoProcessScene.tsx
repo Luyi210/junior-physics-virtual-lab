@@ -171,8 +171,15 @@ export function GaokaoProcessScene({index, active = true, modeHost}:{index:numbe
     {modeHost ? createPortal(modeControls, modeHost) : modeControls}
     <div hidden={free}>
       <LessonActivity.Provider value={active && !free}>
-        {index === 1 ? <InductionFilm/> : model && <GaokaoPaperFilm index={index} renderModel={progress => {
+        {index === 1 ? <InductionFilm/> : model && <GaokaoPaperFilm index={index} renderModel={(progress, apparatusOnly) => {
           const x = model.xRange[0] + progress * (model.xRange[1] - model.xRange[0]);
+          if (apparatusOnly) return <div className="gk-process-displays paper-opening-model" style={sceneStyle(index)}>
+            <figure className="gk-apparatus-figure">
+              <figcaption>{figureTitles[index]}</figcaption>
+              <GaokaoApparatusDiagram index={index} x={x} model={model}/>
+              <div className="paper-opening-reading">{playbackMode(index)} · {model.xLabel} <b>{fmt(x)}</b></div>
+            </figure>
+          </div>;
           return <div className="gk-process" style={sceneStyle(index)}>
             <p className="gk-process-intro">{model.scope}</p>
             <ModelViews index={index} model={model} x={x}/>

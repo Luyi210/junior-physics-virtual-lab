@@ -4,6 +4,9 @@ import { loadGaokaoProblem, type GaokaoSourceProblem } from "./gaokaoSource";
 import { gaokaoSubquestionHint } from "./gaokaoSubquestionHints";
 import { gaokaoSceneModel } from "./gaokaoSceneModels";
 import { ProblemLessonPlayer, type LessonShot } from "./ProblemLessonPlayer";
+import { useMobileSceneMode } from "../../../shared/hooks/useMobileSceneMode";
+import { DerivationFigure, paperPlates } from "./plates/DerivationFigure";
+import { hasPaperCorrection, paperCorrection, sourceBlocks } from "./paperCorrections";
 import "./GaokaoPaperFilm.css";
 
 // The order follows the source solution sections. Shanghai combines two original questions.
@@ -33,12 +36,9 @@ const tasks: Record<number, readonly string[]> = {
 
 type PaperShot = LessonShot & (
   | { kind: "intro" | "model" }
-  | { kind: "derivation"; step: number; page: number; pages: number; blocks: string[]; weights: number[] }
+  | { kind: "derivation"; step: number; page: number; pages: number; blockOffset: number; blocks: string[]; weights: number[] }
 );
 
-// The importer permits only p and table as top-level blocks. Match a whole table
-// before considering the paragraphs in its cells, and keep MathML trees intact.
-const sourceBlocks = (html: string) => html.match(/<p\b[^>]*>[\s\S]*?<\/p>|<table\b[^>]*>[\s\S]*?<\/table>/gu) ?? [];
 const plainText = (html: string) => html.replace(/<[^>]+>/gu, "").trim();
 
 export function splitPaperQuestion(source: GaokaoSourceProblem) {
@@ -83,13 +83,15 @@ export function buildPaperShots(source: GaokaoSourceProblem): readonly PaperShot
     const number = source.index === 3
       ? step === 3 ? "原卷第 21 题" : `原卷第 20 题 · 第 ${step + 1} 问`
       : `第 ${step + 1} 问`;
+    let blockOffset = 0;
     pages.forEach((blocks, page) => {
       const weights = blocks.map(readingWeight);
       const group = pages.length === 1 ? number : `${number} · 板书 ${page + 1}/${pages.length}`;
       shots.push({
         id: `work-${step + 1}-${page + 1}`, group, title: tasks[source.index][step],
-        duration: 5 + weights.reduce((a, b) => a + b, 0), kind: "derivation", step, page, pages: pages.length, blocks, weights
+        duration: 5 + weights.reduce((a, b) => a + b, 0), kind: "derivation", step, page, pages: pages.length, blockOffset, blocks, weights
       });
+      blockOffset += blocks.length;
     });
   });
   return shots;
@@ -150,26 +152,35 @@ function Derivation({ source, shot, progress, pause }: {
   }
   return <div className="paper-film">
     <p className="paper-film-lead">{gaokaoSubquestionHint(source.index, shot.step)}</p>
+    <div className="paper-film-derivation">
+    <DerivationFigure plate={paperPlates[source.index][shot.step]} block={shot.blockOffset + count - 1}/>
     <div className="paper-film-board" aria-label="逐行推导">
       <div className="paper-film-boardhead"><strong>推导板书</strong><span>{count} / {shot.blocks.length}</span></div>
-      {shot.blocks.slice(0, count).map((block, i) => <div key={i} className="paper-film-line" data-current={i === count - 1}>
-        {markup(block)}
-      </div>)}
+      {shot.blocks.slice(0, count).map((block, i) => {
+        const corrected = paperCorrection(source.index, shot.step, shot.blockOffset + i);
+        return <div key={i} className="paper-film-line" data-current={i === count - 1}>
+          {corrected ? <><small className="paper-film-correction">讲解校订</small><div className="paper-film-prose"><p>{corrected}</p></div></> : markup(block)}
+        </div>;
+      })}
     </div>
-    <OriginalText summary="立即展开本问完整解析" html={source.solutionSteps[shot.step]} pause={pause}/>
+    </div>
+    <OriginalText summary={hasPaperCorrection(source.index, shot.step) ? "对照本问原稿（含已校订的表述）" : "立即展开本问完整解析"} html={source.solutionSteps[shot.step]} pause={pause}/>
   </div>;
 }
 
-function LoadedPaperFilm({ source, renderModel }: { source: GaokaoSourceProblem; renderModel: (progress: number) => ReactNode }) {
+type RenderModel = (progress: number, apparatusOnly?: boolean) => ReactNode;
+
+function LoadedPaperFilm({ source, renderModel }: { source: GaokaoSourceProblem; renderModel: RenderModel }) {
   const shots = useMemo(() => buildPaperShots(source), [source]);
+  const compact = useMobileSceneMode("(max-width: 640px)");
   return <ProblemLessonPlayer shots={shots} renderFrame={(shot, progress, _, pause, seekInShot) => {
-    if (shot.kind === "intro") return <Intro key={shot.id} source={source} progress={progress} pause={pause} seekInShot={seekInShot}/>;
+    if (shot.kind === "intro") return <>{compact && renderModel(progress, true)}<Intro key={shot.id} source={source} progress={progress} pause={pause} seekInShot={seekInShot}/></>;
     if (shot.kind === "derivation") return <Derivation key={shot.id} source={source} shot={shot} progress={progress} pause={pause}/>;
     return <div className="paper-film-model">{renderModel(progress)}</div>;
   }}/>;
 }
 
-export function GaokaoPaperFilm({ index, renderModel }: { index: number; renderModel: (progress: number) => ReactNode }) {
+export function GaokaoPaperFilm({ index, renderModel }: { index: number; renderModel: RenderModel }) {
   const [source, setSource] = useState<GaokaoSourceProblem | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);

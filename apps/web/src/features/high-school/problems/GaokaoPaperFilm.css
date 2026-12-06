@@ -102,6 +102,10 @@
 .paper-film-original summary { min-height: 44px; padding: 12px 0; color: var(--pl-accent); cursor: pointer; font: 650 14px/1.5 var(--hs-sans, sans-serif); }
 .paper-film-original[open] .paper-film-prose { padding: 12px 15px; border: 1px solid var(--pl-line); border-radius: 4px; background: white; }
 .paper-film-model { min-width: 0; }
+@media (max-width: 640px) {
+  .paper-opening-model + .paper-film .paper-film-intro { grid-template-columns: minmax(0,1fr); }
+  .paper-opening-model + .paper-film .paper-film-plate { display: none; }
+}
 @container lesson (max-width: 600px) {
   .paper-film-intro.with-figure { grid-template-columns: minmax(0, 1fr); gap: 15px; }
   .paper-film-plate img { max-height: 220px; }
