@@ -59,7 +59,7 @@ export function UserGuidePage() {
 
       <section id="senior" className="guide-section guide-split">
         <div className="guide-section-heading"><span>03 / SENIOR LAB</span><h2>高中实验：让证据支持结论</h2><p>实验台提供二维装置、部分三维视图、变量控制、图像与本机读数记录。</p><Link className="guide-text-link" to="/high-school">打开高中实验室 <ArrowRight size={16} /></Link></div>
-        <div><Steps items={["从实验目录选择实验，先阅读实验目标与适用条件。", "调整一个变量，使用播放、暂停、慢放或时间轴观察过程；这些控制仅改变观看方式。", "保存读数，比较不同条件，再写出带有条件和证据的结论。"]} /><div className="guide-callout"><strong>题目可视化的范围</strong><p>可粘贴题目，当前仅对符合格式的抛体运动和弹簧静态平衡题生成可计算场景。缺少必要数值、单位或超出支持题型时，页面会提示补充或更换题目。</p><Link to="/high-school/problems">试用题目可视化 <ArrowRight size={15} /></Link><p>高考题库有 22 组动态讲解。第 2 至 22 组推导时，图上会标出当前用到的力、长度或轨迹。手机打开即可看到装置，点「播放设置」选步骤、拖进度或调速。「题目选项」中可切换题干、解析或自由探索。遇到难点可点右下角的卡皮巴拉，输入“第二问怎么入手”，或点“给个提示”逐步思考。</p><Link to="/high-school/problems/gaokao">高考压轴题动态讲解 <ArrowRight size={15} /></Link></div></div>
+        <div><Steps items={["从实验目录选择实验，先阅读实验目标与适用条件。", "调整一个变量，使用播放、暂停、慢放或时间轴观察过程；这些控制仅改变观看方式。", "保存读数，比较不同条件，再写出带有条件和证据的结论。"]} /><div className="guide-callout"><strong>题目可视化的范围</strong><p>粘贴汇编题干或输入卷名和题号，可以查找已有的动态讲解。自己输入的抛体运动、弹簧静态平衡题可以按给定数值和单位生成场景，并输入参考答案核对落点或平衡位置。</p><Link to="/high-school/problems">试用题目可视化 <ArrowRight size={15} /></Link><p>高考题库有 22 组、65 个小问。打开「互动验证本问」，先选择自己的判断，再拖动进度看哪一处现象支持或否定它。点「核心知识」可查看本问的定律、适用条件和用法。第 2 至 22 组推导时，图上会标出当前用到的力、长度或轨迹。手机打开即可看到装置，点「播放设置」选步骤、拖进度或调速。「题目选项」中可切换题干、解析或自由探索。遇到难点可点右下角的卡皮巴拉，输入“第二问怎么入手”，或点“给个提示”逐步思考。</p><Link to="/high-school/problems/gaokao">高考压轴题动态讲解 <ArrowRight size={15} /></Link></div></div>
       </section>
 
       <section id="assistants" className="guide-section">

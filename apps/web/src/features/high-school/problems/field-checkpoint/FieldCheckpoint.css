@@ -1,0 +1,24 @@
+.field-checkpoint { margin: 12px 0; min-width: 0; color: #193b42; font: 500 15px/1.58 var(--hs-sans,sans-serif); }
+.field-checkpoint h4 { margin: 0 0 8px; font-size: 18px; color: inherit; }
+.field-checkpoint .field-checkpoint-stage { overflow: hidden; margin: 0; padding: 0; background: #152d36; border: 1px solid #36535c; border-radius: 8px; }
+.field-checkpoint-board { min-width: 0; position: relative; width: 100%; height: clamp(164px,28vw,280px); overflow: hidden; background: radial-gradient(#93c8c91d .8px,transparent .95px) 0 0 / 14px 14px; }
+.field-checkpoint-board svg { display: block; }
+.field-checkpoint-stage figcaption { padding: 7px 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; color: #d8e9e9; border-top: 1px solid #3d5862; font-size: 13px; font-variant-numeric: tabular-nums; }
+.field-checkpoint-stage .field-key-a { color: #85e7db; }
+.field-checkpoint-stage .field-key-b { color: #ffc383; }
+.field-checkpoint-stage > p { color: white; padding-inline: 10px; }
+.field-checkpoint-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; margin: 6px 0; }
+.field-checkpoint .field-checkpoint-controls button, .field-checkpoint select, .field-checkpoint .field-choices button { min-height: 44px; padding: 5px 10px; border: 1px solid #8ca7a5; border-radius: 6px; background: #fffef9; color: #234747; font: 600 14px/1.4 var(--hs-sans,sans-serif); cursor: pointer; }
+.field-checkpoint input[type=range] { flex: 1 1 70px; width: 100%; min-width: 58px; height: 44px; margin: 0; accent-color: #167368; }
+.field-checkpoint-controls select { max-width: 100%; }
+.field-checkpoint .field-checkpoint-description { color: #25454b; margin: 7px 0 12px; }
+.field-checkpoint fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.field-checkpoint legend { margin: 0 0 7px; padding: 0; font-weight: 650; color: #193b42; }
+.field-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.field-checkpoint .field-choices button[aria-pressed=true] { background: #234d4b; color: #fff; }
+.field-feedback p { margin: 9px 0 0; padding: 8px 12px; border-inline-start: 3px solid #38857a; background: #edf3eb; color: #224b47; }
+.field-checkpoint :is(button,select,input):focus-visible { outline: 3px solid #98511b; outline-offset: 2px; }
+@media(max-width:400px) {
+  .field-checkpoint-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+  .field-checkpoint-controls input { grid-column: 1/-1; grid-row: 2; }
+}

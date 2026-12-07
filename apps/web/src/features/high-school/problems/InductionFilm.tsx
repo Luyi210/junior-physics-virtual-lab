@@ -2,18 +2,8 @@ import { useEffect, useState } from "react";
 import { InductionLessonStage } from "./InductionLessonStage";
 import { inductionLesson, type InductionLessonScene } from "./inductionLesson";
 import { ProblemLessonPlayer } from "./ProblemLessonPlayer";
-import { loadGaokaoProblem } from "./gaokaoSource";
-
-function AnswerRecap() {
-  const [html, setHtml] = useState("");
-  useEffect(() => {
-    let active = true;
-    loadGaokaoProblem(1).then(source => { if (active) setHtml(source.answerHtml); }, () => {});
-    return () => { active = false; };
-  }, []);
-  return html && <details className="pl-recap"><summary>核对三问结果</summary>
-    <div className="examfolio-prose" dangerouslySetInnerHTML={{__html: html}}/></details>;
-}
+import { loadGaokaoProblem, type GaokaoSourceProblem } from "./gaokaoSource";
+import { LessonAnswerReference } from "./LessonAnswerReference";
 
 function InductionFrame({ shot, progress, pause }: { shot: InductionLessonScene; progress: number; pause: () => void }) {
   const [revealAll, setRevealAll] = useState(false);
@@ -38,11 +28,27 @@ function InductionFrame({ shot, progress, pause }: { shot: InductionLessonScene;
         {extraEquation && visible === 3 && <p className="pl-result">{shot.equation}</p>}
       </section>
     </div>
-    {shot.id === "impulse-exit" && visible === 3 && <AnswerRecap/>}
   </>;
 }
 
 export function InductionFilm() {
-  return <ProblemLessonPlayer shots={inductionLesson} renderFrame={(shot, progress, _, pause) =>
-    <InductionFrame key={shot.id} shot={shot} progress={progress} pause={pause}/>}/>;
+  const [source, setSource] = useState<GaokaoSourceProblem | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    loadGaokaoProblem(1).then(data => { if (active) setSource(data); }, () => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [attempt]);
+  return <ProblemLessonPlayer shots={inductionLesson} renderFrame={(shot, progress, _, pause) => {
+    const step = ["第 1 问", "第 2 问", "第 3 问"].indexOf(shot.group);
+    return <><InductionFrame key={shot.id} shot={shot} progress={progress} pause={pause}/>
+      {source && step >= 0 && <LessonAnswerReference key={step} source={source} step={step} pause={pause} focus={shot.annotation}/>}
+      {failed && step >= 0 && <button onClick={() => setAttempt(n => n + 1)}>重新加载本问答案</button>}
+      {source && shot.id === "impulse-exit" && progress >= .65 && <details className="pl-recap" onToggle={e => { if (e.currentTarget.open) pause(); }}>
+        <summary>核对三问结果</summary><div className="examfolio-prose" dangerouslySetInnerHTML={{ __html: source.answerHtml }}/>
+      </details>}
+    </>;
+  }}/>;
 }

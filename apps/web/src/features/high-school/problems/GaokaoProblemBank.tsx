@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Atom, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Droplets, FileText, Magnet, MessageSquare, MoveUpRight, Orbit, PlayCircle, Search, Zap } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { openFeedbackDialog } from "../../../shared/components/feedbackContext";
 import { gaokaoSource, loadGaokaoProblem } from "./gaokaoSource";
 import { gaokaoVisualTheme } from "./gaokaoVisualThemes";
@@ -8,6 +8,9 @@ import type { GaokaoSourceProblem } from "./gaokaoSource";
 import { GaokaoStudyTutor } from "./GaokaoStudyTutor";
 import { hasPaperCorrection, reviewedStep } from "./paperCorrections";
 import { reviewedAnswer } from "./paperAnswers";
+import { firstShotForStep, subquestionAnswers, subquestionName } from "./lessonAnswers";
+import { LessonDestination } from "./lessonActivity";
+import { FieldCheckDisclosure } from "./FieldCheckDisclosure";
 import { useMobileSceneMode } from "../../../shared/hooks/useMobileSceneMode";
 import "../styles/HighSchoolTypography.css";
 import "./GaokaoProblemBank.css";
@@ -37,11 +40,12 @@ function PaperText({ html }: { html: string }) {
   return <div className="examfolio-prose" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function PaperReading({ index, view }: { index: number; view: "question" | "solution" }) {
+function PaperReading({ index, view, onWatch }: { index: number; view: "question" | "solution"; onWatch: (step: number) => void }) {
   const [source, setSource] = useState<GaokaoSourceProblem | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [stepCount, setStepCount] = useState(1);
+  const [checkpoint, setCheckpoint] = useState<number | null>(null);
   useEffect(() => {
     let current = true;
     setFailed(false);
@@ -58,9 +62,23 @@ function PaperReading({ index, view }: { index: number; view: "question" | "solu
 
   const steps = source.solutionSteps;
   const shown = Math.min(stepCount, steps.length);
+  const answers = subquestionAnswers(source);
   return <div className="examfolio-sheet examfolio-solutions">
     <h3>参考答案</h3>
-    <PaperText html={reviewedAnswer(source)} />
+    {!answers.length && <PaperText html={reviewedAnswer(source)}/>}
+    <div className="examfolio-answer-list">
+    {steps.map((_, i) => {
+      const name = subquestionName(index, i);
+      return <section className="examfolio-answer" key={i} aria-label={name + "参考答案"}>
+        <h4>{name}</h4>
+        {answers[i] && <PaperText html={answers[i]}/>}
+        <div className="examfolio-answer-actions">
+          <button type="button" aria-label={name + "，看本问动态推导"} onClick={() => onWatch(i)}><PlayCircle size={16} aria-hidden="true"/>看本问动态推导</button>
+        </div>
+        <FieldCheckDisclosure source={source} step={i} open={checkpoint === i} onToggle={() => setCheckpoint(checkpoint === i ? null : i)}/>
+      </section>;
+    })}
+    </div>
     {reviewedAnswer(source) !== source.answerHtml && <details><summary>对照原稿参考答案</summary><PaperText html={source.answerHtml}/></details>}
     {steps.length > 0 && <section aria-label="解题过程" className="examfolio-steps">
       <div className="examfolio-step-heading"><h3>解题过程</h3><span aria-live="polite">已展开 {shown} / {steps.length} 段</span></div>
@@ -82,7 +100,14 @@ function PaperReading({ index, view }: { index: number; view: "question" | "solu
 
 export function GaokaoProblemBank() {
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
   const current = gaokaoSource.find(p => p.index === Number(params.get("q"))) ?? gaokaoSource[0]!;
+  const stepParam = params.get("step") ?? "";
+  const destination = useMemo(() => {
+    if (!/^[1-4]$/u.test(stepParam)) return null;
+    const shotId = firstShotForStep(current.index, Number(stepParam) - 1);
+    return shotId ? { shotId } : null;
+  }, [current.index, stepParam, location.key]);
   const [search, setSearch] = useState("");
   const [mobileIndexOpen, setMobileIndexOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -95,6 +120,22 @@ export function GaokaoProblemBank() {
   const listRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const filtered = gaokaoSource.filter(item => matchesSearch(item, search));
+  useEffect(() => {
+    if (destination) {
+      setView("scene");
+      setMobileIndexOpen(false);
+      setToolsOpen(false);
+    }
+  }, [destination]);
+
+  function watchStep(step: number) {
+    const next = new URLSearchParams(params);
+    next.set("q", String(current.index));
+    next.set("step", String(step + 1));
+    setParams(next, { preventScrollReset: true });
+    headingRef.current?.focus({ preventScroll: true });
+    headingRef.current?.scrollIntoView({ block: "start" });
+  }
 
   useEffect(() => {
     const list = listRef.current;
@@ -110,6 +151,7 @@ export function GaokaoProblemBank() {
     if (index !== current.index) {
       const next = new URLSearchParams(params);
       next.set("q", String(index));
+      next.delete("step");
       setParams(next, { preventScrollReset: true });
     }
     setMobileIndexOpen(false);
@@ -172,8 +214,8 @@ export function GaokaoProblemBank() {
           <div className="examfolio-mode-slot" ref={setModeHost} hidden={view !== "scene"}/>
           </div>
           <div id="examfolio-content" className={'examfolio-content view-' + view} role="tabpanel" aria-labelledby={'examfolio-tab-' + view} tabIndex={0}>
-            <div hidden={view !== "scene"}><Suspense fallback={<p className="examfolio-message" role="status">正在加载动态场景…</p>}><Scene key={current.index} index={current.index} active={view === "scene" && !(compact && mobileIndexOpen)} modeHost={modeHost}/></Suspense></div>
-            {view !== "scene" && <PaperReading key={current.index} index={current.index} view={view} />}
+            <div hidden={view !== "scene"}><LessonDestination.Provider value={destination}><Suspense fallback={<p className="examfolio-message" role="status">正在加载动态场景…</p>}><Scene key={current.index} index={current.index} active={view === "scene" && !(compact && mobileIndexOpen)} modeHost={modeHost}/></Suspense></LessonDestination.Provider></div>
+            {view !== "scene" && <PaperReading key={current.index} index={current.index} view={view} onWatch={watchStep}/>}
           </div>
         </article>
       </div>

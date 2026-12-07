@@ -1,0 +1,9 @@
+.hs-answer-check { margin: 18px 0; padding: 0 18px; border: 1px solid #385a6b; border-radius: 10px; color: #e9f4f6; background: #102532; }
+.hs-answer-check summary { padding: 13px 0; cursor: pointer; font-weight: 650; }
+.hs-answer-check p { margin: 8px 0 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.hs-answer-check form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
+.hs-answer-check label { display: grid; gap: 5px; max-width: 100%; font-size: 14px; }
+.hs-answer-check :is(input,select,button) { min-height: 44px; max-width: 100%; padding: 6px 10px; border: 1px solid #678793; border-radius: 6px; background: #152e3d; color: inherit; font-size: 16px; }
+.hs-answer-check button { color: #acede2; }
+.hs-answer-check [role=status] { padding: 12px 0 16px; border-top: 1px solid #385a6b; }
+.hs-answer-check [role=status] strong { color: #a6e6da; }

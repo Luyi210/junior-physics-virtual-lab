@@ -6,7 +6,7 @@ type SpringState = ReturnType<typeof calculateSpringForce>;
 
 export function ProjectileScene({ parameters, state }: { parameters: Record<string, number>; state: ProjectileState }) {
   const initial = calculateProjectileMotion({
-    initialSpeed: parameters.initialSpeed!, angleDegrees: parameters.angleDegrees!, initialHeight: parameters.initialHeight!
+    gravity: parameters.gravity, initialSpeed: parameters.initialSpeed!, angleDegrees: parameters.angleDegrees!, initialHeight: parameters.initialHeight!
   }, 0);
   const width = Math.max(2, initial.range * 1.12);
   const height = Math.max(2, initial.maximumHeight * 1.22);
@@ -14,7 +14,7 @@ export function ProjectileScene({ parameters, state }: { parameters: Record<stri
   const mapY = (y: number) => 336 - y / height * 265;
   const trajectory = Array.from({ length: 61 }, (_, index) => {
     const sample = calculateProjectileMotion({
-      initialSpeed: parameters.initialSpeed!, angleDegrees: parameters.angleDegrees!, initialHeight: parameters.initialHeight!
+      gravity: parameters.gravity, initialSpeed: parameters.initialSpeed!, angleDegrees: parameters.angleDegrees!, initialHeight: parameters.initialHeight!
     }, initial.flightTime * index / 60);
     return `${index ? "L" : "M"}${mapX(sample.x).toFixed(1)} ${mapY(sample.y).toFixed(1)}`;
   }).join(" ");

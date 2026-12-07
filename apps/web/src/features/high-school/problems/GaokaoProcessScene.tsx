@@ -1,10 +1,10 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, Crosshair, Pause, Play, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { NationalInductionWorkbench } from "./NationalInductionWorkbench";
 import { InductionFilm } from "./InductionFilm";
 import { GaokaoPaperFilm } from "./GaokaoPaperFilm";
-import { LessonActivity } from "./lessonActivity";
+import { LessonActivity, LessonDestination } from "./lessonActivity";
 import { GaokaoApparatusDiagram } from "./GaokaoApparatusDiagram";
 import { formatSceneValue as fmt, gaokaoSceneModel, type SceneModel } from "./gaokaoSceneModels";
 import { gaokaoVisualTheme } from "./gaokaoVisualThemes";
@@ -162,6 +162,8 @@ function Player({ index, model, active }: { index: number; model: SceneModel; ac
 export function GaokaoProcessScene({index, active = true, modeHost}:{index:number; active?:boolean; modeHost?: HTMLElement | null}) {
   const [free, setFree] = useState(false);
   const [visitedFree, setVisitedFree] = useState(false);
+  const destination = useContext(LessonDestination);
+  useEffect(() => { if (destination) setFree(false); }, [destination]);
   const model=gaokaoSceneModel(index);
   const modeControls = <div role="group" aria-label="动态场景模式" className="gk-experience-modes">
       <button type="button" aria-pressed={!free} onClick={() => setFree(false)}><BookOpen size={16}/>全程讲解</button>

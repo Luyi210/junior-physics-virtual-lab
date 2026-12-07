@@ -95,6 +95,14 @@
 .examfolio-prose table { border-collapse: collapse; max-width: 100%; margin-block: .75em; }
 .examfolio-prose :is(td, th) { padding: 5px 9px; border: 1px solid #a2b3aa; }
 .examfolio-steps { margin-top: 20px; padding-top: 20px; border-top: 1px solid #c4cdc2; }
+.examfolio-answer { padding-block: 10px 14px; border-bottom: 1px solid var(--folio-line); min-width: 0; }
+.examfolio .examfolio-answer h4, .examfolio .lesson-answer-reference h4 { margin: 5px 0 8px; color: var(--folio-accent); font-size: 15px; }
+.examfolio-answer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; margin-top: 4px; }
+.examfolio-answer-actions button, .lesson-field-disclosure > button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 9px; border: 1px solid #a7b8b0; border-radius: 5px; color: var(--folio-accent); background: transparent; }
+.examfolio-answer-actions button:hover, .lesson-field-disclosure > button:hover { background: var(--folio-tint); }
+.lesson-field-disclosure { margin-top: 9px; }
+.lesson-field-disclosure > button[aria-expanded=true] svg { transform: rotate(180deg); }
+.paper-film .lesson-answer-reference { margin: 14px 0 0; }
 .examfolio-step-heading, .examfolio-step-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .examfolio-step-heading { justify-content: space-between; margin-bottom: 12px; }
 .examfolio .examfolio-step-heading h3 { margin: 0; }

@@ -54,6 +54,12 @@
   .hs-problem-import-footer button:hover { background: #d6f8ff; }
   .hs-problem-import .hs-problem-import-status { padding: 10px 13px; border-left: 3px solid #83e9e4; background: #1c5b6060; color: #d9fff7; font-size: 13px; }
   .hs-problem-import .hs-problem-import-status.is-error { border-color: #efb98a; background: #6b40294d; color: #ffe1c7; }
+  .hs-problem-bank-match { display: grid; min-width: 0; gap: 7px; padding: 12px 15px; border-inline-start: 3px solid #83e9e4; background: #112e43; color: #e4f7fc; }
+  .hs-problem-bank-match summary { display: list-item; width: fit-content; min-height: 44px; padding-block: 10px; color: #bce8ed; cursor: pointer; }
+  .hs-problem-bank-match details > div { max-height: min(55vh, 24rem); overflow: auto; padding: 12px; border-radius: 3px; background: #fff; }
+  .hs-problem-bank-match details p { color: #22323a; line-height: 1.8; font-size: 15px; }
+  .hs-problem-bank-match details img { display: block; max-width: 100%; height: auto; }
+  .hs-problem-bank-match a { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; color: #a5f4ff; text-decoration: underline; text-underline-offset: 4px; }
   .hs-problem-example-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
   .hs-problem-example-heading p { margin: 0; color: #97b3c5; font-size: 12px; }
   .hs-problem-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 12px 0 18px; }

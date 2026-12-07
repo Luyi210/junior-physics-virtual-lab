@@ -34,10 +34,10 @@ export function evaluateProblem(kind: "projectile", parameters: Record<string, n
 export function evaluateProblem(kind: "spring", parameters: Record<string, number>, time?: number): ReturnType<typeof calculateSpringForce>;
 export function evaluateProblem(kind: ProblemKind, parameters: Record<string, number>, time = 0) {
   if (kind === "projectile") return calculateProjectileMotion({
-    initialSpeed: parameters.initialSpeed!, angleDegrees: parameters.angleDegrees!, initialHeight: parameters.initialHeight!
+    gravity: parameters.gravity, initialSpeed: parameters.initialSpeed!, angleDegrees: parameters.angleDegrees!, initialHeight: parameters.initialHeight!
   }, time);
   return calculateSpringForce({
-    stiffness: parameters.stiffness!, naturalLength: parameters.naturalLength!, loadMassGrams: parameters.loadMassGrams!
+    gravity: parameters.gravity, stiffness: parameters.stiffness!, naturalLength: parameters.naturalLength!, loadMassGrams: parameters.loadMassGrams!
   });
 }
 
@@ -65,12 +65,24 @@ function checkRanges(kind: ProblemKind, values: Record<string, number>): string 
   return null;
 }
 
+export function splitProvidedAnswer(raw: string) {
+  const heading = /(?:【\s*(?:参考|标准)?答案\s*】\s*[:：]?|(?:参考答案|标准答案|答案)\s*[:：])/u.exec(raw);
+  return heading ? { question: raw.slice(0, heading.index).trim(), answer: raw.slice(heading.index + heading[0].length).trim() }
+    : { question: raw.trim(), answer: "" };
+}
+
 export function parsePastedProblem(raw: string): ParsedProblem {
   const original = raw.trim();
   if (!original) return { status: "unsupported", message: "请先粘贴题目文字。" };
-  const text = original.normalize("NFKC").replace(/米每秒|米\/秒/gu, "m/s").replace(/牛每米|牛\/米/gu, "N/m").replace(/千克/gu, "kg").replace(/厘米/gu, "cm").replace(/克/gu, "g");
+  const text = splitProvidedAnswer(original).question.normalize("NFKC").replace(/米每秒|米\/秒/gu, "m/s").replace(/牛每米|牛\/米/gu, "N/m").replace(/千克/gu, "kg").replace(/厘米/gu, "cm").replace(/克/gu, "g");
   const springQuestion = /弹簧|劲度系数|胡克定律/u.test(text);
   const projectileQuestion = /平抛|斜抛|抛射|抛出|水平射程|飞出|落地/u.test(text);
+  const gravityGiven = /(?:重力加速度(?:\s*g)?\s*(?:为|取|是|=)?|(?:^|[^A-Za-z])g\s*(?:取|为|=))\s*([+−-]?[\d.]+)\s*([a-zA-Z/²^\d·−⁻]*)/u.exec(text);
+  const gravity = gravityGiven ? Number(gravityGiven[1]) : undefined;
+  if (gravityGiven && (![9.8, 9.81, 10].includes(gravity!) || !["", "m/s2", "m/s^2", "N/kg"].includes(gravityGiven[2]))) {
+    return { status: "unsupported", message: "这个场景支持 g 取 9.8、9.81 或 10 m/s²，请核对原题的重力加速度和单位。" };
+  }
+  const gravityParameter: Record<string, number> = gravity === undefined ? {} : { gravity };
   if (springQuestion && projectileQuestion) return { status: "unsupported", message: "题目同时涉及多个模型。请先截取一道只含抛体或弹簧条件的小题。" };
   if (projectileQuestion) {
     if (/考虑空气阻力|不忽略空气阻力|计入空气阻力|斜面落地|斜坡落地/u.test(text)) return { status: "unsupported", message: "当前抛体场景只适用于忽略空气阻力、水平地面的题目。" };
@@ -81,7 +93,7 @@ export function parsePastedProblem(raw: string): ParsedProblem {
       ?? amount(text, new RegExp(`${NUMBER}\\s*(°|度)\\s*(?:角)?\\s*(?:斜向)?抛`, "u"));
     const missing = [!speed && "初速度（m/s）", !height && "离地高度（m 或 cm）", !/平抛/u.test(text) && !angle && "抛射角（°）"].filter(Boolean);
     if (missing.length) return { status: "unsupported", message: `已识别为抛体题，还缺少：${missing.join("、")}。请补全题干后再生成。` };
-    const parameters = { initialSpeed: speed!.value, angleDegrees: /平抛/u.test(text) ? 0 : angle!.value, initialHeight: height!.unit === "cm" ? height!.value / 100 : height!.value };
+    const parameters = { ...gravityParameter, initialSpeed: speed!.value, angleDegrees: /平抛/u.test(text) ? 0 : angle!.value, initialHeight: height!.unit === "cm" ? height!.value / 100 : height!.value };
     const outOfRange = checkRanges("projectile", parameters);
     return outOfRange ? { status: "unsupported", message: outOfRange } : { status: "matched", kind: "projectile", parameters, original };
   }
@@ -92,7 +104,7 @@ export function parsePastedProblem(raw: string): ParsedProblem {
     const mass = amount(text, new RegExp(`(?:悬挂(?:物|砝码)?(?:总)?质量|总质量|砝码质量|物体质量|质量|挂上)\\s*(?:为|是|约|=|了)?\\s*${NUMBER}\\s*(g|kg)`, "u"));
     const missing = [!stiffness && "劲度系数（N/m）", !naturalLength && "原长（m 或 cm）", !mass && "悬挂总质量（g 或 kg）"].filter(Boolean);
     if (missing.length) return { status: "unsupported", message: `已识别为弹簧题，还缺少：${missing.join("、")}。请补全题干后再生成。` };
-    const parameters = { stiffness: stiffness!.value, naturalLength: naturalLength!.unit === "cm" ? naturalLength!.value / 100 : naturalLength!.value, loadMassGrams: mass!.unit === "kg" ? mass!.value * 1000 : mass!.value };
+    const parameters = { ...gravityParameter, stiffness: stiffness!.value, naturalLength: naturalLength!.unit === "cm" ? naturalLength!.value / 100 : naturalLength!.value, loadMassGrams: mass!.unit === "kg" ? mass!.value * 1000 : mass!.value };
     const outOfRange = checkRanges("spring", parameters);
     return outOfRange ? { status: "unsupported", message: outOfRange } : { status: "matched", kind: "spring", parameters, original };
   }

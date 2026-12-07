@@ -37,21 +37,22 @@ export function calculateNewtonSecondLaw(parameters: NewtonSecondLawParameters, 
 }
 
 /** SI initialSpeed m/s, initialHeight m; launch angle degrees above horizontal. */
-export interface ProjectileMotionParameters { initialSpeed: number; angleDegrees: number; initialHeight: number }
+export interface ProjectileMotionParameters { initialSpeed: number; angleDegrees: number; initialHeight: number; gravity?: number }
 
 export function calculateProjectileMotion(parameters: ProjectileMotionParameters, timeSeconds: number) {
   const initialSpeed = finiteNumber(parameters.initialSpeed, "初速度大小", 0);
   const angle = finiteNumber(parameters.angleDegrees, "抛射角", 0, 90) * Math.PI / 180;
   const initialHeight = finiteNumber(parameters.initialHeight, "初始高度", 0);
+  const gravity = positiveNumber(parameters.gravity ?? HIGH_SCHOOL_GRAVITY, "重力加速度");
   const vx = initialSpeed * Math.cos(angle);
   const initialVy = initialSpeed * Math.sin(angle);
-  const flightTime = (initialVy + Math.sqrt(initialVy ** 2 + 2 * HIGH_SCHOOL_GRAVITY * initialHeight)) / HIGH_SCHOOL_GRAVITY;
+  const flightTime = (initialVy + Math.sqrt(initialVy ** 2 + 2 * gravity * initialHeight)) / gravity;
   const time = boundedTime(timeSeconds, flightTime);
-  const vy = initialVy - HIGH_SCHOOL_GRAVITY * time;
+  const vy = initialVy - gravity * time;
   const x = vx * time;
-  const y = Math.max(0, initialHeight + initialVy * time - HIGH_SCHOOL_GRAVITY * time * time / 2);
+  const y = Math.max(0, initialHeight + initialVy * time - gravity * time * time / 2);
   const speed = Math.hypot(vx, vy);
   return { time, x, y, vx, vy, speed, flightTime, range: vx * flightTime,
-    maximumHeight: initialHeight + initialVy ** 2 / (2 * HIGH_SCHOOL_GRAVITY),
-    specificEnergy: speed * speed / 2 + HIGH_SCHOOL_GRAVITY * y };
+    maximumHeight: initialHeight + initialVy ** 2 / (2 * gravity),
+    specificEnergy: speed * speed / 2 + gravity * y };
 }

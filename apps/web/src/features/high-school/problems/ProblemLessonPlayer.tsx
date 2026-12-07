@@ -1,7 +1,7 @@
 import { useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useSimulationClock } from "../../../shared/hooks/useSimulationClock";
-import { LessonActivity } from "./lessonActivity";
+import { LessonActivity, LessonDestination, LessonPlaying } from "./lessonActivity";
 import "./ProblemLessonPlayer.css";
 
 export interface LessonShot {
@@ -29,14 +29,19 @@ export function ProblemLessonPlayer<S extends LessonShot>({ shots, renderFrame }
   const controlsId = useId();
   const clock = useSimulationClock(timeline.length, rate, 1 / frameRate);
   const active = useContext(LessonActivity);
-  const { pause, start } = clock;
+  const destination = useContext(LessonDestination);
+  const { pause, start, seek } = clock;
+  const destinationIndex = destination ? shots.findIndex(shot => shot.id === destination.shotId) : -1;
+  useEffect(() => {
+    if (destinationIndex >= 0) seek(timeline.starts[destinationIndex]);
+  }, [destination, destinationIndex, timeline, seek]);
   const firstView = useRef(true);
   useEffect(() => {
     if (!active) { pause(); return; }
     if (!firstView.current) return;
     firstView.current = false;
-    if (!document.hidden && window.matchMedia?.("(max-width: 640px) and (prefers-reduced-motion: no-preference)").matches) start();
-  }, [active, pause, start]);
+    if (destinationIndex === -1 && !document.hidden && window.matchMedia?.("(max-width: 640px) and (prefers-reduced-motion: no-preference)").matches) start();
+  }, [active, pause, start, destinationIndex]);
   const followingIndex = timeline.starts.findIndex(start => start > clock.time);
   const index = followingIndex < 0 ? shots.length - 1 : followingIndex - 1;
   const shot = shots[index];
@@ -88,6 +93,6 @@ export function ProblemLessonPlayer<S extends LessonShot>({ shots, renderFrame }
       </select>
     </div>
     </div>
-    {renderFrame(shot, progress, index, pause, seekInShot)}
+    <LessonPlaying.Provider value={clock.running}>{renderFrame(shot, progress, index, pause, seekInShot)}</LessonPlaying.Provider>
   </section>;
 }

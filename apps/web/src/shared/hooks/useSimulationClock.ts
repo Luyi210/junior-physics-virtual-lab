@@ -42,11 +42,11 @@ export function useSimulationClock(duration: number, playbackRate = 1, stepSecon
     counter.current = Math.min(Math.ceil(duration / stepSeconds), counter.current + 1);
     setTick(counter.current);
   }
-  function seek(time: number) {
+  const seek = useCallback((time: number) => {
     setRunning(false);
     remainder.current = 0;
     counter.current = clockTickAtTime(time, duration, stepSeconds);
     setTick(counter.current);
-  }
+  }, [duration, stepSeconds]);
   return { time: Math.min(duration, tick * stepSeconds), running, reset, start, pause, toggle, step, seek };
 }

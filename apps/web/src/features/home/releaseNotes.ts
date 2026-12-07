@@ -11,6 +11,19 @@ export interface ReleaseNote {
 // even for visitors who dismissed a previous version.
 export const releaseNotes: readonly ReleaseNote[] = [
   {
+    version: "2026.12.07.1",
+    date: "2026-12-07",
+    title: "高考压轴题的 65 个小问都能动手验证",
+    summary: "选一个答案，拖动动画检验自己的判断。想知道某个公式为什么适用，可以停在那一步打开知识点。",
+    destination: { path: "/high-school/problems/gaokao?q=9&step=1", label: "试一试变力做功" },
+    changes: [
+      "22 组、65 个小问都能从动态推导或答案页打开「互动验证本问」。选错时会看到对应提示。新增的 62 个小问还能点「回放参考解」，在同一幅图上对照判断。山东卷第 18 题的三问可用双粒子模拟器检验。",
+      "每问的「核心知识」弹窗说明定律、适用条件和本题用法。在动画下点「这一步用到的知识」，画面会暂停，弹窗同时显示此刻的读数和解释。关掉后可从原处继续播放。",
+      "输入汇编题号或粘贴题干可以找到讲解，按小问来回查看题库原文、校订答案和动态推导。",
+      "输入支持的抛体或弹簧静态平衡题后，可以把自己的数值答案与原题模型比较，再回看对应位置。"
+    ]
+  },
+  {
     version: "2026.12.06.1",
     date: "2026-12-06",
     title: "高考题的推导配上了装置图",

@@ -5,8 +5,10 @@ import { gaokaoSubquestionHint } from "./gaokaoSubquestionHints";
 import { gaokaoSceneModel } from "./gaokaoSceneModels";
 import { ProblemLessonPlayer, type LessonShot } from "./ProblemLessonPlayer";
 import { useMobileSceneMode } from "../../../shared/hooks/useMobileSceneMode";
-import { DerivationFigure, paperPlates } from "./plates/DerivationFigure";
-import { hasPaperCorrection, paperCorrection, sourceBlocks } from "./paperCorrections";
+import { DerivationFigure, frameAtBlock, paperPlates } from "./plates/DerivationFigure";
+import { paperCorrection, sourceBlocks } from "./paperCorrections";
+import { subquestionName } from "./lessonAnswers";
+import { LessonAnswerReference } from "./LessonAnswerReference";
 import "./GaokaoPaperFilm.css";
 
 // The order follows the source solution sections. Shanghai combines two original questions.
@@ -80,9 +82,7 @@ export function buildPaperShots(source: GaokaoSourceProblem): readonly PaperShot
       pages[pages.length - 1].push(block);
       pageWeight += weight;
     }
-    const number = source.index === 3
-      ? step === 3 ? "原卷第 21 题" : `原卷第 20 题 · 第 ${step + 1} 问`
-      : `第 ${step + 1} 问`;
+    const number = subquestionName(source.index, step);
     let blockOffset = 0;
     pages.forEach((blocks, page) => {
       const weights = blocks.map(readingWeight);
@@ -164,7 +164,8 @@ function Derivation({ source, shot, progress, pause }: {
       })}
     </div>
     </div>
-    <OriginalText summary={hasPaperCorrection(source.index, shot.step) ? "对照本问原稿（含已校订的表述）" : "立即展开本问完整解析"} html={source.solutionSteps[shot.step]} pause={pause}/>
+    <LessonAnswerReference source={source} step={shot.step} pause={pause}
+      focus={frameAtBlock(paperPlates[source.index][shot.step], shot.blockOffset + count - 1).active.description}/>
   </div>;
 }
 

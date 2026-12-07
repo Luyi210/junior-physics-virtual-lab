@@ -16,6 +16,7 @@
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@types/three": "^0.185.1",
+    "jsxgraph": "1.14.4",
     "konva": "^9.3.20",
     "lucide-react": "^0.525.0",
     "react": "^19.1.0",
