@@ -34,6 +34,7 @@ export function FieldCheckDisclosure({ source, step, open, onToggle, pause, focu
   const activity = data?.index === index ? data.activities[step] : undefined;
   const concept = index === 6 ? fieldConcepts[step] : activity?.concept;
   const name = subquestionName(index, step);
+  const identity = { problemIndex: index, step, subquestion: name };
   function openKnowledge(trigger: HTMLButtonElement, snapshot?: FrameEvidence) {
     pause?.();
     knowledgeButton.current = trigger;
@@ -50,8 +51,8 @@ export function FieldCheckDisclosure({ source, step, open, onToggle, pause, focu
       <BookOpen size={15} aria-hidden="true"/>核心知识
     </button>
     <div id={id} hidden={!open}>{open && (index === 6 ? <Suspense fallback={loading}>
-      <FieldCheckpoint step={step} covered={knowledge} onKnowledge={openKnowledge}/>
-    </Suspense> : activity ? <PracticePanel key={index + "/" + step} activity={activity} seed={index + step} covered={knowledge}
+      <FieldCheckpoint identity={identity} covered={knowledge} onKnowledge={openKnowledge}/>
+    </Suspense> : activity ? <PracticePanel key={index + "/" + step} identity={identity} activity={activity} seed={index + step} covered={knowledge}
       answer={subquestionAnswers(source)[step] ?? reviewedStep(source, step)} onKnowledge={openKnowledge}/> : loading)}</div>
     {knowledge && <ConceptDialog name={name} focus={focus} evidence={evidence} concept={concept} onClose={() => {
       setKnowledge(false);

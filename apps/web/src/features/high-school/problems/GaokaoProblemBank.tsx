@@ -11,6 +11,7 @@ import { reviewedAnswer } from "./paperAnswers";
 import { firstShotForStep, subquestionAnswers, subquestionName } from "./lessonAnswers";
 import { LessonDestination } from "./lessonActivity";
 import { FieldCheckDisclosure } from "./FieldCheckDisclosure";
+import { GaokaoPracticeScene, type ActivePracticeScene } from "./gaokaoPracticeScene";
 import { useMobileSceneMode } from "../../../shared/hooks/useMobileSceneMode";
 import "../styles/HighSchoolTypography.css";
 import "./GaokaoProblemBank.css";
@@ -119,6 +120,7 @@ export function GaokaoProblemBank() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
+  const practice = useRef<ActivePracticeScene | null>(null);
   const filtered = gaokaoSource.filter(item => matchesSearch(item, search));
   useEffect(() => {
     if (destination) {
@@ -163,7 +165,7 @@ export function GaokaoProblemBank() {
     }
   }
 
-  return <div className="hs-page hs-lab-theme examfolio" data-physics-topic={subject.id} style={{ "--folio-signal": subject.accent } as CSSProperties}>
+  return <GaokaoPracticeScene.Provider value={practice}><div className="hs-page hs-lab-theme examfolio" data-physics-topic={subject.id} style={{ "--folio-signal": subject.accent } as CSSProperties}>
     <header className="examfolio-bar"><div className="examfolio-bar-inner">
       <span className="examfolio-brand"><Orbit size={25} aria-hidden="true" />格物实验室</span>
       <span className="examfolio-collection">高考物理压轴题</span>
@@ -221,5 +223,5 @@ export function GaokaoProblemBank() {
       </div>
     </main>
     <GaokaoStudyTutor index={current.index} view={view} initiallyOpen={params.get("tutor") === "open"} />
-  </div>;
+  </div></GaokaoPracticeScene.Provider>;
 }

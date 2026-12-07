@@ -2,12 +2,14 @@ import { useParams, Navigate, useSearchParams, Link } from "react-router-dom";
 import { useApparatusDomSync } from "../assistant/useApparatusDomSync";
 import { PageIntroduction } from "../../shared/components/PageIntroduction";
 import { BrandMark } from "../../shared/components/BrandMark";
-import { Home, Focus, Sparkles, ArrowRight, Mic2, Ear } from "lucide-react";
+import { Home, Focus, Sparkles, ArrowRight, Mic2, Ear, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
 import { PhysicsInquiryRibbon } from "../../shared/components/PhysicsInquiryRibbon";
 import { ExperimentWorkspaceDock } from "./shared/ExperimentWorkspaceDock";
+import { useJuniorLabCockpit } from "./shared/useJuniorLabCockpit";
 import { PhysicsFieldMotif } from "../../shared/components/PhysicsFieldMotif";
 import { isField, fieldMeta, scienceModules, type ScienceModuleMeta, type FieldKey, inquiryFormulas } from "./catalog/scienceCatalog";
 import { ScienceModuleExperience } from "./scienceRegistry";
+import "./shared/ExperimentCockpit.css";
 
 export function StudentScienceExplore() {
   const { field } = useParams();
@@ -18,6 +20,7 @@ export function StudentScienceExplore() {
   const modules = scienceModules[field];
   const requestedModule = params.get("module");
   const activeModule = modules.find((module) => module.key === requestedModule) ?? null;
+  const { surface, railCollapsed, toggleSurface, toggleRail } = useJuniorLabCockpit(Boolean(activeModule));
   const selectModule = (key?: ScienceModuleMeta["key"]) => {
     const nextParams = new URLSearchParams(params);
     if (key) nextParams.set("module", key);
@@ -25,7 +28,7 @@ export function StudentScienceExplore() {
     setParams(nextParams);
   };
   useApparatusDomSync(activeModule?.key, ".science-module-experience > .science-lab");
-  return <div className="science-explore-page science-structure-v2" style={{ "--science-accent": meta.accent } as React.CSSProperties}>
+  return <div className={`science-explore-page science-structure-v2 science-cockpit-v3${railCollapsed ? " is-rail-collapsed" : ""}`} data-junior-surface={surface} style={{ "--science-accent": meta.accent } as React.CSSProperties}>
     {!activeModule && <PageIntroduction
       key={field}
       pageKey={`field-${field}`}
@@ -39,7 +42,7 @@ export function StudentScienceExplore() {
       persistence="local"
       triggerLabel="领域向导"
     />}
-    <header className="science-header"><Link to="/student"><BrandMark compact /></Link><div><Icon size={19} /><span><small>FIELD / 当前领域</small><strong>{meta.title}</strong></span></div><p>{activeModule ? `${activeModule.chapter} · ${activeModule.title}` : meta.subtitle}</p><Link to="/student"><Home size={16} />六领域首页</Link></header>
+    <header className="science-header"><Link to="/student"><BrandMark compact /></Link><div><Icon size={19} /><span><small>FIELD / 当前领域</small><strong>{meta.title}</strong></span></div><p>{activeModule ? `${activeModule.chapter} · ${activeModule.title}` : meta.subtitle}</p><div className="science-cockpit-header-tools"><button type="button" className="science-cockpit-pill" aria-pressed={railCollapsed} onClick={toggleRail} title={railCollapsed ? "展开六大物理领域侧栏" : "收起侧栏进入沉浸实验"}>{railCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}<span>{railCollapsed ? "领域栏" : "沉浸宽屏"}</span></button><button type="button" className="science-cockpit-pill" aria-pressed={surface === "observatory"} onClick={toggleSurface} title="切换清透卡片风 / 深空实验台">{surface === "observatory" ? <Sun size={15} /> : <Moon size={15} />}<span>{surface === "observatory" ? "清透卡片" : "深空仪器"}</span></button><Link to="/student"><Home size={16} />六领域首页</Link></div></header>
     <main className="science-layout">
       <aside className="science-nav"><span>01—06 · 物理领域</span><Link to="/student/explore/light"><Focus size={18} /><span><strong>光现象</strong><small>传播、反射、折射与透镜</small></span></Link>{(Object.keys(fieldMeta) as FieldKey[]).map((key) => { const item = fieldMeta[key]; const ItemIcon = item.icon; return <Link className={key === field ? "active" : ""} to={`/student/explore/${key}`} key={key}><ItemIcon size={18} /><span><strong>{item.title}</strong><small>{item.strands.join(" · ")}</small></span></Link>; })}</aside>
       <section className="science-stage">

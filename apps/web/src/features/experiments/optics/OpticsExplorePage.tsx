@@ -1,14 +1,17 @@
 import { useSearchParams, Link } from "react-router-dom";
 import { useLensStore, initialLensScene } from "./workbench/lensStore";
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { calculateLens } from "@physics-lab/physics";
+import { registerLabParameterController } from "../../../data/agentLabControlBridge";
 import { getOpticsInquiryProfile, PhysicsInquiryRibbon } from "../../../shared/components/PhysicsInquiryRibbon";
 import { useApparatusDomSync } from "../../assistant/useApparatusDomSync";
 import { PageIntroduction } from "../../../shared/components/PageIntroduction";
 import { BrandMark } from "../../../shared/components/BrandMark";
-import { Focus, Home, Waves, Ruler, CircuitBoard, Flame, Beaker, Atom, Sparkles } from "lucide-react";
+import { Focus, Home, Waves, Ruler, CircuitBoard, Flame, Beaker, Atom, Moon, PanelLeftClose, PanelLeftOpen, Sparkles, Sun } from "lucide-react";
 import { ExperimentWorkspaceDock } from "../shared/ExperimentWorkspaceDock";
+import { useJuniorLabCockpit } from "../shared/useJuniorLabCockpit";
 import { type ExploreMode, isMode, modules, opticsIntroCopy } from "./catalog";
+import "../shared/ExperimentCockpit.css";
 import { DispersionModule } from "./DispersionModule";
 import { StraightPropagationModule } from "./StraightPropagationModule";
 import { ReflectionModule } from "./ReflectionModule";
@@ -36,11 +39,68 @@ export function StudentLensExplore() {
   const current = modules.find((item) => item.key === mode)!;
   const inquiryProfile = getOpticsInquiryProfile(mode);
   const pageIntro = opticsIntroCopy[mode];
+  const { surface, railCollapsed, toggleSurface, toggleRail } = useJuniorLabCockpit(mode !== "overview");
+  const [benchInteracted, setBenchInteracted] = useState(false);
+  const pendingBenchPatch = useRef<Partial<typeof initialLensScene> | null>(null);
 
   useEffect(() => {
     if (mode === "magnifier") replace({ ...initialLensScene, objectX: -10, screenX: 38 });
-    if (mode === "bench") replace(initialLensScene);
+    if (mode === "bench") {
+      const patch = pendingBenchPatch.current;
+      pendingBenchPatch.current = null;
+      replace(patch ? { ...initialLensScene, ...patch } : initialLensScene);
+      setBenchInteracted(patch !== null);
+    } else {
+      setBenchInteracted(false);
+    }
   }, [mode, replace]);
+
+  useEffect(() => {
+    const applyPatch = (patch: Record<string, number>) => {
+      const nextPatch: Partial<typeof initialLensScene> = {};
+      if (Number.isFinite(patch.focalLength)) {
+        if (patch.focalLength < 8 || patch.focalLength > 30) {
+          return { applied: false, message: "光具座焦距可设为 8–30 cm。题给焦距超出实验范围。" };
+        }
+        nextPatch.focalLength = patch.focalLength;
+      }
+      if (Number.isFinite(patch.objectX)) {
+        const objectDistance = Math.abs(patch.objectX);
+        if (objectDistance < 6 || objectDistance > 75) {
+          return { applied: false, message: "光具座物距可设为 6–75 cm。题给物距超出实验范围。" };
+        }
+        nextPatch.objectX = -objectDistance;
+      }
+      if (Number.isFinite(patch.screenX)) {
+        if (patch.screenX < 4 || patch.screenX > 95) {
+          return { applied: false, message: "光屏位置可设为 4–95 cm。题给位置超出实验范围。" };
+        }
+        nextPatch.screenX = patch.screenX;
+      }
+      if (!Object.keys(nextPatch).length) {
+        return { applied: false, message: "未识别到光具座可用参数（焦距 f 或物距 u）。" };
+      }
+      if (mode === "bench") {
+        update(nextPatch);
+        setBenchInteracted(true);
+      } else {
+        pendingBenchPatch.current = nextPatch;
+        const nextParams = new URLSearchParams(params);
+        nextParams.set("mode", "bench");
+        setParams(nextParams);
+      }
+      const summary = [
+        nextPatch.focalLength !== undefined ? `焦距 f=${nextPatch.focalLength} cm` : "",
+        nextPatch.objectX !== undefined ? `物距 u=${Math.abs(nextPatch.objectX)} cm` : "",
+        nextPatch.screenX !== undefined ? `光屏位置 ${nextPatch.screenX} cm` : ""
+      ].filter(Boolean).join("，");
+      return { applied: true, message: `已同步到光具座：${summary}。试着移动光屏寻找最清晰像面！` };
+    };
+    const offLens = registerLabParameterController("lens", applyPatch);
+    const offBench = registerLabParameterController("bench", applyPatch);
+    const offMag = registerLabParameterController("magnifier", applyPatch);
+    return () => { offLens(); offBench(); offMag(); };
+  }, [mode, params, setParams, update]);
 
   useApparatusDomSync(mode === "overview" ? undefined : mode, ".explore-module-content > .open-experience");
 
@@ -62,14 +122,14 @@ export function StudentLensExplore() {
     "curved-mirror": <CurvedMirrorModule />,
     "invisible-light": <InvisibleLightModule />,
     magnifier: <MagnifierModule scene={scene} result={result} update={update} />,
-    bench: <FreeBenchModule scene={scene} result={result} update={update} replace={replace} />,
+    bench: <FreeBenchModule scene={scene} result={result} update={update} replace={replace} interacted={benchInteracted} setInteracted={setBenchInteracted} />,
     camera: <CameraModule />,
     eye: <EyeModule />,
     correction: <CorrectionModule />,
     instruments: <InstrumentsModule />
   };
   return (
-    <div className="student-explore-page science-explore-page science-structure-v2 optics-structure-v2" style={{ "--science-accent": "#53d8c0" } as React.CSSProperties}>
+    <div className={`student-explore-page science-explore-page science-structure-v2 optics-structure-v2 science-cockpit-v3${railCollapsed ? " is-rail-collapsed" : ""}`} data-junior-surface={surface} style={{ "--science-accent": "#53d8c0" } as React.CSSProperties}>
       <OpticsArrowRegistry />
       {pageIntro && <PageIntroduction
         key={mode}
@@ -85,7 +145,17 @@ export function StudentLensExplore() {
         <Link to="/student"><BrandMark compact /></Link>
         <div><Focus size={19} /><span><small>FIELD / 当前领域</small><strong>光现象</strong></span></div>
         <p>{current.note} · {current.title}</p>
-        <Link to="/student"><Home size={16} />六领域首页</Link>
+        <div className="science-cockpit-header-tools">
+          <button type="button" className="science-cockpit-pill" aria-pressed={railCollapsed} onClick={toggleRail} title={railCollapsed ? "展开六大物理领域侧栏" : "收起侧栏进入沉浸实验"}>
+            {railCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+            <span>{railCollapsed ? "领域栏" : "沉浸宽屏"}</span>
+          </button>
+          <button type="button" className="science-cockpit-pill" aria-pressed={surface === "observatory"} onClick={toggleSurface} title="切换清透卡片风 / 深空实验台">
+            {surface === "observatory" ? <Sun size={15} /> : <Moon size={15} />}
+            <span>{surface === "observatory" ? "清透卡片" : "深空仪器"}</span>
+          </button>
+          <Link to="/student"><Home size={16} />六领域首页</Link>
+        </div>
       </header>
 
       <div className="science-layout optics-structure-layout">

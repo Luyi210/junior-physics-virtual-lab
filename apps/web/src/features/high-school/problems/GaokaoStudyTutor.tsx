@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useContext, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowUp, BookOpen, ChartNoAxesCombined, ChevronDown, Lightbulb, ListOrdered, Square, X } from "lucide-react";
+import { runPhysicsTutorAgent, type TutorAgentAction } from "@physics-lab/harness/agent";
 import { getHighSchoolRecordScope, isCurrentHighSchoolRecordScope, subscribeHighSchoolRecordScope, type HighSchoolRecordScope } from "../../../data/highSchoolRecordScope";
 import { useDraggableLauncher } from "../../../shared/hooks/useDraggableLauncher";
 import { createLiliConversationId } from "../assistant/liliConversationContext";
@@ -7,7 +8,8 @@ import { canRequestLiliNetwork, requestLiliForScope } from "../assistant/liliReq
 import { capybaraPortrait, type CapybaraState } from "./capybaraPortraits";
 import { gaokaoSource, loadGaokaoProblem, type GaokaoSourceProblem } from "./gaokaoSource";
 import { getGaokaoTutorPrompts } from "@physics-lab/knowledge/gaokao-tutor";
-import { newTutorProgress, respondToStudyQuestion, studyNetworkQuestion, studyViewNames, type StudyResponse, type StudyView } from "./gaokaoTutorReply";
+import { gaokaoTutorStep, newTutorProgress, respondToStudyQuestion, studyNetworkQuestion, studyViewNames, type StudyResponse, type StudyView } from "./gaokaoTutorReply";
+import { GaokaoPracticeScene } from "./gaokaoPracticeScene";
 import "./GaokaoStudyTutor.css";
 
 const choices = [
@@ -15,7 +17,13 @@ const choices = [
   { label: "观察动画", icon: ChartNoAxesCombined }, { label: "看解析", icon: ListOrdered }
 ] as const;
 type Props = { index: number; view: StudyView };
-type Entry = { id: number; question: string; reply: StudyResponse; origin: "题库引导" | "在线 AI" | "在线服务未提供 AI 回答 · 题库引导" };
+type Entry = {
+  id: number;
+  question: string;
+  reply: StudyResponse;
+  origin: "题库引导" | "互动动画读数" | "在线 AI" | "在线服务未提供 AI 回答 · 题库引导";
+  scene?: { id: symbol; actions: TutorAgentAction[] };
+};
 
 export function GaokaoStudyTutor({ initiallyOpen = false, ...props }: Props & { initiallyOpen?: boolean }) {
   const scope = useSyncExternalStore(subscribeHighSchoolRecordScope, getHighSchoolRecordScope, getHighSchoolRecordScope);
@@ -32,6 +40,8 @@ function StudySession({ index, view, scope, open, setOpen }: Props & { scope: Hi
   const [entries, setEntries] = useState<Entry[]>([]);
   const [progress, setProgress] = useState(newTutorProgress);
   const [inFlight, setInFlight] = useState("");
+  const [sceneStatus, setSceneStatus] = useState("");
+  const practice = useContext(GaokaoPracticeScene);
   const [conversationId] = useState(createLiliConversationId);
   const pending = useRef<AbortController | null>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -85,6 +95,20 @@ function StudySession({ index, view, scope, open, setOpen }: Props & { scope: Hi
     const question = raw.trim();
     if (!source || !question || pending.current || (online && !isCurrentHighSchoolRecordScope(scope))) return;
     if (typed) setDraft("");
+    setSceneStatus("");
+    const frame = practice?.current;
+    const requestedStep = gaokaoTutorStep(question, index);
+    if (frame?.telemetry.problemIndex === index && (requestedStep === null || requestedStep === frame.telemetry.step)) {
+      const result = runPhysicsTutorAgent({ scope: "high-school", experimentId: null, question, gaokaoScene: frame.telemetry });
+      if (result.intent === "gaokao-checkpoint" && result.overrideText) {
+        const entry: Entry = {
+          id: ++sequence.current, question, reply: {state: "explain", text: result.overrideText}, origin: "互动动画读数",
+          scene: { id: frame.id, actions: result.actions.filter(action => action.kind === "scrub-scene") }
+        };
+        setEntries(previous => [...previous.slice(-15), entry]);
+        return;
+      }
+    }
     const { reply: local, progress: next } = respondToStudyQuestion(source, question, progress, view);
     let reply = local;
     let origin: Entry["origin"] = "题库引导";
@@ -115,6 +139,18 @@ function StudySession({ index, view, scope, open, setOpen }: Props & { scope: Hi
     const entry = { id: ++sequence.current, question, reply, origin };
     setEntries(previous => [...previous.slice(-15), entry]);
   }
+  function seekScene(id: symbol, action: TutorAgentAction) {
+    const active = practice?.current;
+    const target = active?.telemetry.stops?.find(stop => stop.progress === action.sceneProgress);
+    if (!active || active.id !== id || !target) {
+      setSceneStatus("这条定位对应之前的互动。打开要看的小问，再点「观察动画」。");
+      return;
+    }
+    setSceneStatus("");
+    if (pending.current) stop();
+    setOpen(false);
+    active.seek(target.progress);
+  }
   function submit(event: FormEvent) { event.preventDefault(); void ask(draft, true); }
   function stop() { const controller = pending.current; pending.current = null; controller?.abort(); setDraft(inFlight); setInFlight(""); }
   return <>
@@ -131,10 +167,12 @@ function StudySession({ index, view, scope, open, setOpen }: Props & { scope: Hi
       <div className="capy-dialogue" ref={dialogue} role="log" aria-label="本组辅导对话" aria-live="polite" aria-relevant="additions">
         {!entries.length && !inFlight && <p className="capy-welcome">{getGaokaoTutorPrompts(index).think}</p>}
         {entries.map(entry => <article key={entry.id} className="capy-turn"><p className="capy-user-line">{entry.question}</p><small>{entry.origin}</small><p className="capy-reply">{entry.reply.text}</p>
+          {entry.scene && <SceneActions scene={entry.scene} onSeek={seekScene}/>}
           {entry.reply.source && <details open={entry.reply.source.expanded || undefined} className="capy-reference"><summary>{entry.reply.source.title}<ChevronDown size={14}/></summary>
             <div className="examfolio-prose" dangerouslySetInnerHTML={{ __html: entry.reply.source.html }}/></details>}</article>)}
         {inFlight && <p className="capy-pending">{inFlight}<br/>正在向教学后台提问…</p>}
       </div>
+      {sceneStatus && <p className="capy-status" role="status">{sceneStatus}</p>}
       {!source && (loadError ? <p className="capy-status" role="alert">题目未加载。<button type="button" onClick={() => setRetry(n => n + 1)}>重新加载</button></p> : <p className="capy-status" role="status">正在读取本组题目…</p>)}
       <div className="capy-actions" aria-label="本题辅导选项">{choices.map(({label,icon:Icon})=><button type="button" key={label} disabled={!source || !!inFlight} onClick={()=>void ask(label)}><Icon size={14}/>{label}</button>)}</div>
       <form className="capy-input" onSubmit={submit}><input type="text" aria-label="向解题助手提问" placeholder="例如：第二问该怎么入手？" autoComplete="off" maxLength={700} value={draft} onChange={event=>setDraft(event.target.value)} onKeyDown={event=>{if(event.key === "Enter" && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)) event.preventDefault();}}/>
@@ -143,4 +181,11 @@ function StudySession({ index, view, scope, open, setOpen }: Props & { scope: Hi
       <p className="capy-mode">{online ? "快捷按钮查题稿。自由提问时向教学后台发送当前问题和题目摘要。" : "本地题库引导"}</p>
     </section>}
   </>;
+}
+
+function SceneActions({ scene, onSeek }: { scene: NonNullable<Entry["scene"]>; onSeek: (id: symbol, action: TutorAgentAction) => void }) {
+  if (!scene.actions.length) return null;
+  return <div className="capy-actions capy-scene-actions" role="group" aria-label="定位互动动画">
+    {scene.actions.map(action => <button type="button" key={action.id} onClick={() => onSeek(scene.id, action)}>{action.label}</button>)}
+  </div>;
 }

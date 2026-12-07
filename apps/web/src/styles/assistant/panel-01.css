@@ -303,8 +303,6 @@
     .cat-partner-panel .harness-composer textarea { min-height: 56px; font-size: 16px; }
     .cat-partner-panel .harness-composer > button { font-size: 12px; }
     .cat-partner-panel .harness-composer > small { display: none; }
-    .cat-partner-panel:has(.harness-composer textarea:focus) :is(.harness-dialogue-context,.harness-smart-coach,.harness-support-tools,.harness-quick-questions) { display: none; }
-    .cat-partner-panel:has(.harness-composer textarea:focus) > footer { display: none; }
     .cat-partner-panel .cat-tutorial-stage { grid-template-columns: 70px 1fr; }
     .cat-partner-panel .cat-tutorial-avatar .orange-cat-avatar { width: 69px; height: 69px; }
     .cat-partner-panel > footer { max-height: 48px; overflow-y: auto; }

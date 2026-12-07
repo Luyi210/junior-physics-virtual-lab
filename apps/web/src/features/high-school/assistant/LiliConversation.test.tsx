@@ -20,6 +20,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("../../../data/highSchoolRecordScope", () => ({
   getHighSchoolRecordScope: () => state.scope,
+  getJuniorMemoryOwnerForHighSchool: () => null,
   subscribeHighSchoolRecordScope: (listener: () => void) => { state.listeners.add(listener); return () => state.listeners.delete(listener); },
   isCurrentHighSchoolRecordScope: (scope: HighSchoolRecordScope) => scope === state.scope,
 }));

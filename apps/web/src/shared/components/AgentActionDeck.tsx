@@ -6,9 +6,11 @@ import {
   BrainCircuit,
   CheckCircle2,
   Compass,
+  Crosshair,
   HelpCircle,
   Lightbulb,
   PenTool,
+  PlayCircle,
   SlidersHorizontal,
   Sparkles,
   Trash2,
@@ -31,7 +33,9 @@ export function AgentActionDeck({
   onHint,
   onNavigate,
   onApplyParams,
-  onQuizChoice
+  onQuizChoice,
+  onScrubScene,
+  onSpotlight
 }: {
   result?: Pick<TutorAgentResult, "intentLabel" | "memoryHint" | "peerTurn" | "actions" | "trace"> | null;
   tone?: "warm" | "cosmic";
@@ -41,6 +45,8 @@ export function AgentActionDeck({
   onNavigate?: () => void;
   onApplyParams?: (experimentId: string, patch: Record<string, number>, route?: string) => { applied: boolean; message: string };
   onQuizChoice?: (action: TutorAgentAction) => void;
+  onScrubScene?: (progress: number) => void;
+  onSpotlight?: (selector: string) => void;
 }) {
   const [applyFeedback, setApplyFeedback] = useState<string | null>(null);
   const [selectedQuizId, setSelectedQuizId] = useState<string | null>(null);
@@ -101,6 +107,42 @@ export function AgentActionDeck({
           <span>{action.label}</span>
           <ArrowRight size={13} aria-hidden="true" />
         </Link>
+      );
+    }
+    if (action.kind === "scrub-scene" && typeof action.sceneProgress === "number" && onScrubScene) {
+      return (
+        <button
+          key={action.id}
+          type="button"
+          className="agent-action-card is-apply-params"
+          title={action.description}
+          disabled={disabled}
+          onClick={() => {
+            onScrubScene(action.sceneProgress!);
+            setApplyFeedback(`已定位动态场景进度至 ${Math.round(action.sceneProgress! * 100)}%。`);
+          }}
+        >
+          <PlayCircle size={13} aria-hidden="true" />
+          <span>{action.label}</span>
+        </button>
+      );
+    }
+    if (action.kind === "spotlight" && action.spotlightSelector && onSpotlight) {
+      return (
+        <button
+          key={action.id}
+          type="button"
+          className="agent-action-card"
+          title={action.description}
+          disabled={disabled}
+          onClick={() => {
+            onSpotlight(action.spotlightSelector!);
+            setApplyFeedback("已在实验台圈出关键操作区域。");
+          }}
+        >
+          <Crosshair size={13} aria-hidden="true" />
+          <span>{action.label}</span>
+        </button>
       );
     }
     if (action.kind === "hint" && action.hintLevel) {

@@ -17,7 +17,8 @@
     "pg": "^8.23.0",
     "@physics-lab/knowledge": "*",
     "@physics-lab/contracts": "*",
-    "@physics-lab/harness": "*"
+    "@physics-lab/harness": "*",
+    "@physics-lab/physics": "*"
   },
   "devDependencies": {
     "pg-mem": "^3.0.14"

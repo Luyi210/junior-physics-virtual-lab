@@ -11,6 +11,18 @@ export interface ReleaseNote {
 // even for visitors who dismissed a previous version.
 export const releaseNotes: readonly ReleaseNote[] = [
   {
+    version: "2026.12.07.2",
+    date: "2026-12-07",
+    title: "实验台可以同屏调参，助手跟着装置读数讲",
+    summary: "高中实验可在装置旁调节条件和记录，初中实验可以收起侧栏。高考互动中，卡皮巴拉可以解释当前画面。",
+    destination: { path: "/high-school/experiments/newton-second-law", label: "打开新版高中实验台" },
+    changes: [
+      "高中实验新增同屏调参、快速记录和日间配色。初中实验支持折叠领域栏和展开六步探究导引。",
+      "光具座会保留光光写入的焦距与物距，欧姆定律实验可以接收识别出的电压和电阻。力力会区分需要固定和改变的变量，牛顿第二定律自测也明确了系统总质量。",
+      "打开「互动验证本问」后，卡皮巴拉的「观察动画」会结合当前读数说明现象，并能跳转到本小问标出的观察位置。"
+    ]
+  },
+  {
     version: "2026.12.07.1",
     date: "2026-12-07",
     title: "高考压轴题的 65 个小问都能动手验证",

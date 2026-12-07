@@ -17,7 +17,8 @@ export type StudyResponse = {
 interface Turn { reply: StudyResponse; progress: TutorProgress }
 
 const numberWords: Record<string, number> = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
-function explicitStep(text: string, index: number) {
+export function gaokaoTutorStep(input: string, index: number) {
+  const text = input.normalize("NFKC").replace(/\s+/gu, "");
   if (index === 3 && /(?:原卷)?第?21题/u.test(text)) return 3;
   const part = /第?([一二两三四五六七八九]|\d{1,2})(?:小问|问|步|段)/u.exec(text)?.[1] ?? /[（(]([1-9])[）)]/u.exec(text)?.[1];
   return part ? (numberWords[part] ?? Number(part)) - 1 : null;
@@ -27,7 +28,7 @@ export function respondToStudyQuestion(source: GaokaoSourceProblem, input: strin
   const message = input.normalize("NFKC").replace(/\s+/gu, "");
   const prompts = getGaokaoTutorPrompts(source.index);
   const model = gaokaoSceneModel(source.index);
-  const step = explicitStep(message, source.index);
+  const step = gaokaoTutorStep(message, source.index);
   const reply = (state: CapybaraState, text: string, extra?: StudyResponse["source"]): Turn => ({ reply: { state, text, source: extra }, progress });
   const later = /下一步|下一段|继续|再来/u.test(message);
   const wantsAnswer = /(?:不用|不要|不需要).{0,2}提示/u.test(message) && /答案|结果|解析/u.test(message);

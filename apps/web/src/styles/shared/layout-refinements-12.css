@@ -25,7 +25,7 @@
     .page-intro-visual { min-height: 116px; place-content: center; }
     .page-intro-visual.optics-intro-visual { min-height: 170px; }
     .optics-intro-visual .optics-art-title { display: none; }
-    .page-intro-visual > svg.optics-intro-diagram { inset: -72px 0 auto; height: 360px; }
+    .page-intro-visual > svg.optics-intro-diagram { inset: -72px 0 auto; height: 360px; pointer-events: none; }
     .page-intro-visual::before { width: 108px; height: 108px; }
     .page-intro-visual.optics-intro-visual::before { top: -35px; width: 240px; height: 240px; }
     .page-intro-visual > i { width: 48px; height: 48px; }

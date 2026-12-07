@@ -50,6 +50,10 @@
 .capy-actions { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; padding: 7px 12px; border-top: 1px solid #d9dccb; }
 .capy-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 42px; padding: 1px; color: #35523c; background: transparent; border: 0; border-radius: 6px; font-size: 13px; }
 .capy-actions button:hover,.capy-icon:hover { background: #e7ecdf; }
+.capy-actions.capy-scene-actions { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 4px 0; }
+.capy-actions.capy-scene-actions button { min-height: 44px; padding: 4px 9px; border: 1px solid #8da694; background: #f7f9ed; color: #234c3e; text-align: start; overflow-wrap: anywhere; }
+.capy-actions.capy-scene-actions button:hover { background: #dfece0; }
+.capy-actions.capy-scene-actions button:focus-visible { outline: 2px solid #276455; outline-offset: 2px; }
 .capy-input { display: flex; gap: 4px; margin: 0 12px; padding: 3px; background: #fffdf7; border: 1px solid #aeb9a5; border-radius: 9px; }
 .capy-input input { flex: 1; min-width: 0; width: 0; border: 0; background: transparent; padding: 0 5px; font: inherit; font-size: 16px; color: #243a2a; }
 .capy-input button { min-width: 40px; min-height: 40px; display: grid; place-items: center; color: #fff9e8; background: #416247; border: 0; border-radius: 6px; }

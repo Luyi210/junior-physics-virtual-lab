@@ -188,7 +188,7 @@ const guidance: Record<string, { next: string; variables: string; graph: string;
   },
   pendulum: {
     next: "选取较小初始摆角，从同方向通过最低点开始计时，测量多个完整周期，再除以周期数。先分清一次往返和半个周期。",
-    variables: "研究摆长时保持初始摆角和重力加速度不变。摆长指悬点到摆球重心的距离，不只是绳的长度。",
+    variables: "研究摆长时保持初始摆角和重力加速度不变。研究摆角时，固定摆长和重力加速度。摆长从悬点量到摆球重心。",
     graph: "用周期 T 的平方对摆长 L 作图，可检验小角度近似下的关系。T≈2π√(L/g) 有适用条件，大摆角不能直接当作同样精确。",
     error: "检查计时是否包含完整往返，以及摆长是否量到球心。初始摆角过大、小球转动、阻力和支点运动都可能让实际结果偏离理想模型。"
   },
@@ -457,6 +457,13 @@ export function createLiliGuidance(question: string, context: LiliExperimentCont
     const state = simulateHighSchoolExperiment("newton-second-law", context.parameters, 0).state;
     if (state.acceleration === 0 && /启动|动起来/iu.test(question)) return reply("可以减小等效阻力，或增大挂码质量，直到挂码重力 mg 严格超过最大静摩擦力；本模型用等效阻力作为该阈值。然后重新播放，确认系统开始运动。为后续控制变量实验重新设定并固定相应条件，不能把这次为启动而调整阻力或挂码的读数混入原来的同条件组。", ["怎样控制变量？", "怎样比较加速度与质量倒数？"]);
     if (state.acceleration === 0) return reply("当前挂码重力没有超过最大静摩擦力，系统保持静止，加速度为0。由 mg−T=ma 可得此时绳张力 T 等于挂码重力 mg，小车受到的静摩擦力与绳张力平衡。只有能够启动并加速时，才不能直接把挂码重力当成绳张力。", ["怎样让系统启动？", "怎样控制变量？"]);
+  }
+  if (context?.experimentId === "pendulum" && !asksEvidence && /摆角.*周期|周期.*摆角/u.test(question)
+    && (!/摆长/u.test(question) || /(?:固定|保持|锁定)(?:当前)?摆长|摆长(?:保持)?不变/u.test(question))) {
+    return reply(
+      "保持摆长和重力加速度不变，只改变释放摆角。小摆角下，周期近似为 T≈2π√(L/g)，不同摆角的周期很接近。摆角较大时，模型周期随摆角增大而延长。各组从同一方向经过最低点开始计时，数相同数量的完整周期，再用总时间除以周期数比较。",
+      ["我应该记录哪些证据？", "有哪些计时误差？"]
+    );
   }
   if (/误差|不一致|错误|不对|偏大|偏小|为什么/iu.test(question)) return reply(current.error);
   if (/图|拟合|斜率|公式|结论|答案/iu.test(question)) return reply(current.graph);

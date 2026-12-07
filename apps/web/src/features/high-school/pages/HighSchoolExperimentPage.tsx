@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Download, Pause, Play, Plus, RotateCcw, SkipForward, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Download, Moon, Pause, Play, Plus, RotateCcw, SkipForward, SlidersHorizontal, Sun, Trash2 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { getHighSchoolExperiment, highSchoolVolumes } from "@physics-lab/knowledge/high-school";
 import { createCapacitorHistory, switchCapacitorMode, validatedHighSchoolParameters, defaultHighSchoolParameters, HIGH_SCHOOL_EXPERIMENTS, simulateHighSchoolExperiment, type HighSchoolExperimentDefinition } from "@physics-lab/physics";
@@ -86,6 +86,27 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
   const storageError = measurementSnapshot.failed;
   const [notice, setNotice] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
+  const [hsSurface, setHsSurface] = useState<"observatory" | "daylight">(() => {
+    try {
+      if (typeof window !== "undefined") {
+        const hashQuery = window.location.hash.split("?")[1] ?? "";
+        const q = new URLSearchParams(hashQuery).get("surface");
+        if (q === "daylight" || q === "observatory") return q;
+        if (window.localStorage.getItem("gewu:hs-workbench-surface") === "daylight") return "daylight";
+      }
+      return "observatory";
+    } catch {
+      return "observatory";
+    }
+  });
+  const [quickCockpit, setQuickCockpit] = useState(true);
+  const toggleHsSurface = () => {
+    setHsSurface((prev) => {
+      const next = prev === "observatory" ? "daylight" : "observatory";
+      try { window.localStorage.setItem("gewu:hs-workbench-surface", next); } catch { /* ignore */ }
+      return next;
+    });
+  };
   const selectedSeries = simulation.series.find((series) => seriesIdentity(series) === seriesId) ?? simulation.series[0];
   const contextTick = clock.running ? Math.floor(clock.time * 5) : clock.time;
   const contextSamples = useMemo(() => records.slice(-30).map(({ id: recordId, timeSeconds, parameters: recordParameters, capacitorHistory: savedHistory }) => ({ id: recordId, timeSeconds, parameters: recordParameters, ...(savedHistory ? { capacitorHistory: savedHistory } : {}) })), [records]);
@@ -215,7 +236,7 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  return <div className="hs-page hs-experiment-page hs-lab-theme hs-cosmic-theme hs-carbon-suite"><HighSchoolHeader experiment />
+  return <div className="hs-page hs-experiment-page hs-lab-theme hs-cosmic-theme hs-carbon-suite" data-hs-surface={hsSurface}><HighSchoolHeader experiment />
     <main className="hs-workbench">
       <div className="hs-breadcrumb"><Link to="/high-school">实验目录</Link><span>/</span><span>{highSchoolVolumes.find((volume) => volume.id === catalog?.volume)?.name}</span><span>/</span><span>{definition.field}</span></div>
       <header className="hs-experiment-heading">
@@ -228,6 +249,13 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
           <p>{catalog?.learningGoal ?? definition.description}</p>
         </div>
         <div className="hs-heading-actions">
+          <button className="hs-button hs-carbon-export hs-cockpit-toggle" type="button" aria-pressed={quickCockpit} onClick={() => setQuickCockpit((v) => !v)} title="在仿真视窗下方直接联动调节核心变量">
+            <SlidersHorizontal size={15} aria-hidden="true" /><span>{quickCockpit ? "同屏调参：开" : "同屏调参"}</span>
+          </button>
+          <button className="hs-button hs-carbon-export hs-surface-toggle" type="button" aria-pressed={hsSurface === "daylight"} onClick={toggleHsSurface} title="切换深空精密仪器风 / 清透日间实验室风">
+            {hsSurface === "daylight" ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}
+            <span>{hsSurface === "daylight" ? "深空仪器" : "清透日间"}</span>
+          </button>
           <button className="hs-button hs-carbon-export" type="button" onClick={exportCsv} disabled={!records.length}><Download size={15} />导出 CSV</button>
         </div>
       </header>
@@ -235,6 +263,67 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
       <HighSchoolClassroomPanel experimentId={id} scope={scope} />
       <WorkbenchNavigation />
       {expandedProtocols[id] && <details className="hs-prelab-guide"><summary><span><BookOpen size={16} />本次探究 · 从一个问题开始</span><small>查看步骤与预测</small><ChevronDown size={16} /></summary><InquiryGuide key={id} experimentId={id} /></details>}
+
+      {quickCockpit && definition.parameters.length > 0 && (
+        <section className="hs-quick-param-strip hs-carbon-card" aria-label="同屏联动快捷调参舱">
+          <div className="hs-quick-param-head">
+            <span><SlidersHorizontal size={14} aria-hidden="true" />同屏调参</span>
+            <div className="hs-quick-param-actions">
+              <button type="button" className="hs-quick-record-pill" onClick={recordMeasurement} disabled={!scope.canWrite || retainedRecordCount >= 120 || !validInstrumentReading}>
+                <Plus size={14} aria-hidden="true" />快速记入数据表 ({retainedRecordCount})
+              </button>
+              <button type="button" className="hs-quick-reset-pill" onClick={resetExperiment} title="恢复默认实验参数">
+                <RotateCcw size={13} aria-hidden="true" />重置
+              </button>
+            </div>
+          </div>
+          <div className="hs-quick-param-grid">
+            {definition.parameters.slice(0, 6).map((parameter) => {
+              const currentVal = parameters[parameter.key] ?? parameter.defaultValue;
+              if (parameter.choices?.length) {
+                return (
+                  <div key={parameter.key} className="hs-quick-param-item">
+                    <div className="hs-quick-param-label">
+                      <span>{parameter.label}</span>
+                      <b>{formatParameterValue(parameter, currentVal)}{parameter.unit ? ` ${parameter.unit}` : ""}</b>
+                    </div>
+                    <div className="hs-quick-choice-pills" role="group" aria-label={`快捷切换${parameter.label}`}>
+                      {parameter.choices.map((choice) => (
+                        <button
+                          key={choice.value}
+                          type="button"
+                          aria-pressed={currentVal === choice.value}
+                          onClick={() => changeParameter(parameter.key, choice.value)}
+                        >
+                          {choice.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <label key={parameter.key} className="hs-quick-param-item">
+                  <span className="hs-quick-param-label">
+                    <span>{parameter.label}</span>
+                    <b>{formatParameterValue(parameter, currentVal)}{parameter.unit ? ` ${parameter.unit}` : ""}</b>
+                  </span>
+                  <input
+                    type="range"
+                    min={parameter.min}
+                    max={parameter.max}
+                    step={parameter.step}
+                    value={currentVal}
+                    aria-label={`快捷调节${parameter.label}`}
+                    aria-valuetext={`${formatParameterValue(parameter, currentVal)} ${parameter.unit ?? ""}`.trim()}
+                    onChange={(event) => changeParameter(parameter.key, Number(event.target.value))}
+                  />
+                </label>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Scheme C Upper Split Row: Synchronized Apparatus Viewport + Real-time Data Plot */}
       <div className="hs-carbon-stage" id="hs-stage">

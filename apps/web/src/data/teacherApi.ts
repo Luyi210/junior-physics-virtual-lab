@@ -17,6 +17,7 @@ import type {
 } from "@physics-lab/contracts";
 import type { SaveLearningRecordRequest, SessionLearningRecord } from "@physics-lab/contracts";
 import type { CreateLearningFeedbackRequest, LearningFeedback } from "@physics-lab/contracts";
+import type { GaokaoSceneTelemetry, TutorAgentAction } from "@physics-lab/harness/agent";
 import type { LiliChatReply, LiliChatRequest } from "@physics-lab/contracts";
 
 const LEGACY_TOKEN_KEY = "physics-lab-v2-api-access-token";
@@ -369,11 +370,12 @@ export const teacherApi = {
 
 export interface AgentStreamRequest {
   scope: "junior" | "high-school";
-  persona?: "guangguang" | "lili" | "teacher";
+  persona?: "guangguang" | "lili" | "capybara" | "teacher";
   question: string;
   experimentId?: string | null;
   experimentName?: string | null;
   context?: Record<string, unknown>;
+  gaokaoScene?: GaokaoSceneTelemetry | null;
   hasMeasurements?: boolean;
   hasWarning?: boolean;
 }
@@ -382,6 +384,7 @@ export interface AgentStreamCallbacks {
   onDelta?: (chunk: string, accumulated: string) => void;
   onToolCall?: (tool: { id: string; name: string; arguments: Record<string, unknown> }) => void;
   onToolResult?: (tool: { id: string; name: string; durationMs: number; ok: boolean }) => void;
+  onActions?: (actions: TutorAgentAction[]) => void;
   onFailover?: (info: { from: string; to: string }) => void;
 }
 
@@ -392,6 +395,7 @@ export interface AgentStreamReply {
   persona?: string;
   toolCallCount: number;
   latencyMs: number;
+  actions?: TutorAgentAction[];
 }
 
 async function streamAgentRequest(
@@ -422,6 +426,7 @@ async function streamAgentRequest(
   const decoder = new TextDecoder("utf-8");
   let buffer = "";
   let text = "";
+  let streamedActions: TutorAgentAction[] | undefined;
   let donePayload: Partial<AgentStreamReply> = {};
 
   const dispatchBlock = (block: string) => {
@@ -438,6 +443,9 @@ async function streamAgentRequest(
       callbacks.onToolCall?.({ id: String(data.id ?? ""), name: data.name, arguments: (data.arguments as Record<string, unknown>) ?? {} });
     } else if (event === "agent.tool_result" && typeof data.name === "string") {
       callbacks.onToolResult?.({ id: String(data.id ?? ""), name: data.name, durationMs: Number(data.durationMs ?? 0), ok: Boolean(data.ok) });
+    } else if (event === "agent.actions" && Array.isArray(data.actions)) {
+      streamedActions = data.actions as TutorAgentAction[];
+      callbacks.onActions?.(streamedActions);
     } else if (event === "agent.failover") {
       callbacks.onFailover?.({ from: String(data.from ?? ""), to: String(data.to ?? "") });
     } else if (event === "agent.done") {
@@ -471,7 +479,8 @@ async function streamAgentRequest(
     model: donePayload.model ?? "local-rules",
     persona: donePayload.persona,
     toolCallCount: donePayload.toolCallCount ?? 0,
-    latencyMs: donePayload.latencyMs ?? 0
+    latencyMs: donePayload.latencyMs ?? 0,
+    ...(streamedActions ? { actions: streamedActions } : {})
   };
 }
 

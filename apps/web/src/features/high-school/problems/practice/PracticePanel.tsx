@@ -1,11 +1,13 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BookOpen, Pause, Play, RotateCcw } from "lucide-react";
 import { useSimulationClock } from "../../../../shared/hooks/useSimulationClock";
 import type { Activity, FrameEvidence } from "./activity";
+import { useGaokaoPracticeScene, type PracticeIdentity } from "../gaokaoPracticeScene";
 
 const playbackSeconds = 9;
 const sliderMaximum = 1000;
-export function PracticePanel({ activity, seed, answer, covered, onKnowledge }: {
+export function PracticePanel({ identity, activity, seed, answer, covered, onKnowledge }: {
+  identity: PracticeIdentity;
   activity: Activity; seed: number; answer: string; covered: boolean;
   onKnowledge: (trigger: HTMLButtonElement, evidence: FrameEvidence) => void;
 }) {
@@ -15,11 +17,15 @@ export function PracticePanel({ activity, seed, answer, covered, onKnowledge }: 
   // touch or keyboard is exactly the same value used by the physics model.
   const clock = useSimulationClock(sliderMaximum, sliderMaximum / playbackSeconds, 1);
   const id = useId();
+  const slider = useRef<HTMLInputElement>(null);
   const progress = clock.time / sliderMaximum;
   const stops = activity.stops.map((label, i) => ({ label, progress: i / 2 }))
     .concat(activity.extraStops ?? []).sort((a, b) => a.progress - b.progress);
   const correctIndex = activity.options.findIndex(option => option.correct);
   const { drawing, reading, why } = activity.frame(progress, comparing ? correctIndex : choice);
+  useGaokaoPracticeScene({
+    ...identity, progress, reading, explanation: why, equation: activity.concept.law, stops
+  }, p => clock.seek(p * sliderMaximum), slider);
   const verdict = choice === null ? undefined : activity.options[choice];
   const { pause } = clock;
   useEffect(() => { if (covered) pause(); }, [covered, pause]);
@@ -58,7 +64,7 @@ export function PracticePanel({ activity, seed, answer, covered, onKnowledge }: 
     </figure>
     <div className="practice-transport">
       <button type="button" aria-label={playLabel} title={playLabel} onClick={clock.toggle}><Action size={18}/></button>
-      <input type="range" min="0" max={sliderMaximum} step="1" value={clock.time} aria-label={activity.control} aria-valuetext={reading}
+      <input ref={slider} type="range" min="0" max={sliderMaximum} step="1" value={clock.time} aria-label={activity.control} aria-valuetext={reading}
         onChange={event => clock.seek(Number(event.currentTarget.value))}/>
     </div>
     <div className="practice-stops" role="group" aria-label="关键状态">

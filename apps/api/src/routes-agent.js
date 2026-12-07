@@ -69,6 +69,7 @@ export async function handleAgentRoutes({ request, response, path, url, id, head
     const experimentName = optionalString(body, "experimentName", { max: 120 });
     const persona = optionalString(body, "persona", { max: 40 });
     const context = body.context && typeof body.context === "object" && !Array.isArray(body.context) ? body.context : {};
+    const gaokaoScene = body.gaokaoScene && typeof body.gaokaoScene === "object" && !Array.isArray(body.gaokaoScene) ? body.gaokaoScene : null;
     const result = await agentService.run({
       db,
       user,
@@ -78,6 +79,7 @@ export async function handleAgentRoutes({ request, response, path, url, id, head
       experimentId,
       experimentName,
       context,
+      gaokaoScene,
       hasMeasurements: Boolean(body.hasMeasurements),
       hasWarning: Boolean(body.hasWarning)
     });
@@ -93,6 +95,7 @@ export async function handleAgentRoutes({ request, response, path, url, id, head
     const experimentName = optionalString(body, "experimentName", { max: 120 });
     const persona = optionalString(body, "persona", { max: 40 });
     const context = body.context && typeof body.context === "object" && !Array.isArray(body.context) ? body.context : {};
+    const gaokaoScene = body.gaokaoScene && typeof body.gaokaoScene === "object" && !Array.isArray(body.gaokaoScene) ? body.gaokaoScene : null;
     response.writeHead(200, {
       ...headers,
       "content-type": "text/event-stream; charset=utf-8",
@@ -115,6 +118,7 @@ export async function handleAgentRoutes({ request, response, path, url, id, head
         experimentId,
         experimentName,
         context,
+        gaokaoScene,
         hasMeasurements: Boolean(body.hasMeasurements),
         hasWarning: Boolean(body.hasWarning)
       }, emit);

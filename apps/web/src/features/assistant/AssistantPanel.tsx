@@ -175,7 +175,12 @@ export function HarnessPanel() {
 
   const send = async (text = draft, preserveDraft = false) => {
     const question = text.trim();
-    if (!question || asking || !await askQuestion(question)) return;
+    if (!question || asking) return;
+    if (!preserveDraft && window.matchMedia?.("(max-width: 640px), (max-height: 500px) and (pointer: coarse)")?.matches
+      && document.activeElement instanceof HTMLTextAreaElement && panelRef.current?.contains(document.activeElement)) {
+      panelRef.current.focus({ preventScroll: true });
+    }
+    if (!await askQuestion(question)) return;
     setAgentMemories(loadLocalLearnerMemories("junior", ownerKey));
     if (!preserveDraft) setDraft("");
   };
@@ -376,6 +381,7 @@ export function HarnessPanel() {
                             onHint={(level) => void send(`给我${["一", "二", "三"][level - 1]}级提示`, true)}
                             onNavigate={dismiss}
                             onApplyParams={(experimentId, patch) => applyAgentLabParameters(experimentId, patch)}
+                            onSpotlight={(selector) => setCoachTarget((selector === "module" || selector === "visual" ? selector : "visual"))}
                             onQuizChoice={(action) => {
                               if (ownerKey && getStudentRecordScope().key === ownerKey && action.skillId && typeof action.quizCorrect === "boolean") {
                                 setBktStates(recordLocalBktAttempt("junior", ownerKey, action.skillId, action.quizCorrect));

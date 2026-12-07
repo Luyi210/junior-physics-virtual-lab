@@ -189,3 +189,52 @@ test("verify_high_school_model tool verifies default and capacitor-charge parame
     db.close();
   }
 });
+
+test("backend capybara only links to labeled stops and cannot apply another experiment's parameters", async () => {
+  let step = 0;
+  const mockClient = async () => {
+    step += 1;
+    if (step === 1) {
+      return sseResponse([
+        {
+          choices: [{
+            delta: {
+              tool_calls: [
+                { index: 0, id: "tc_gk1", type: "function", function: { name: "inspect_gaokao_checkpoint", arguments: JSON.stringify({ problemIndex: 22, targetProgress: 0.75 }) } },
+                { index: 1, id: "tc_gk2", type: "function", function: { name: "inspect_gaokao_checkpoint", arguments: JSON.stringify({ problemIndex: 22, targetProgress: 0.72 }) } },
+                { index: 2, id: "tc_step1", type: "function", function: { name: "propose_controlled_parameter_step", arguments: JSON.stringify({ experimentId: "pendulum", parameterKey: "length", nextValue: 1.5, reason: "对比摆长增大后的周期变化" }) } }
+              ]
+            }
+          }]
+        },
+        "[DONE]"
+      ]);
+    }
+    return sseResponse([
+      { choices: [{ delta: { content: "先观察两条轨迹是否在同一角度合并。" } }] },
+      "[DONE]"
+    ]);
+  };
+
+  const config = loadConfig({ databasePath: ":memory:", seedDemoData: true, deepseekApiKey: "unit-mock", agentEnabled: true });
+  const db = await openDatabase(config);
+  const agent = createBackendAgentService(config, { fetchImpl: mockClient });
+  try {
+    assert.ok(agent.status().personas.includes("capybara"));
+    const res = await agent.run({
+      db,
+      user: demoUser,
+      scope: "high-school",
+      persona: "capybara",
+      question: "两条轨迹什么时候合并？",
+      gaokaoScene: { problemIndex: 22, step: 2, progress: 0.4, stops: [{ label: "两角合并", progress: 0.75 }, null, { label: "无效", progress: 2 }] }
+    });
+    assert.equal(res.persona, "capybara");
+    assert.equal(res.mode, "agent-llm");
+    assert.equal(res.toolCalls.length, 3);
+    assert.ok(res.actions.some((a) => a.kind === "scrub-scene" && a.sceneProgress === 0.75 && a.label.includes("两角合并")));
+    assert.ok(!res.actions.some((a) => a.sceneProgress === 0.72 || a.kind === "apply-params"));
+  } finally {
+    db.close();
+  }
+});

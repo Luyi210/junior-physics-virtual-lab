@@ -35,7 +35,7 @@ const sceneProps = () => ({ scene, result: calculateLens(scene), update: (patch:
 const modules = [
   ["reflection", ReflectionModule], ["refraction", RefractionModule], ["plane mirror", PlaneMirrorModule], ["curved mirror", CurvedMirrorModule],
   ["camera", CameraModule], ["eye", EyeModule], ["correction", CorrectionModule], ["instruments", InstrumentsModule],
-  ["free bench", () => FreeBenchModule(sceneProps())], ["magnifier", () => MagnifierModule(sceneProps())],
+  ["free bench", () => FreeBenchModule({ ...sceneProps(), interacted: false, setInteracted: () => {} })], ["magnifier", () => MagnifierModule(sceneProps())],
 ] as const;
 function mount(component: () => ReactNode) {
   const frame: Frame = { slots: [], cursor: 0 };

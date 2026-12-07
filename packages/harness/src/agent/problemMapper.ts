@@ -391,6 +391,13 @@ export function buildLabParameterPatch(
     const u = find("u") ? toCentimeters(find("u")!) : null;
     if (f !== null) patch.focalLength = Number(f.toFixed(1));
     if (u !== null) patch.objectX = Number((-u).toFixed(1));
+  } else if (experimentId === "circuit-ohm") {
+    const voltage = find("U");
+    const resistance = find("R");
+    const u = voltage ? parseNumericValue(voltage) : null;
+    const r = resistance ? parseNumericValue(resistance) : null;
+    if (u) patch.voltage = u.num;
+    if (r) patch.resistance = r.unit === "kω" ? 1000 * r.num : r.num;
   } else if (experimentId === "pendulum") {
     const l = find("L") ? toMeters(find("L")!) : null;
     const theta = find("θ") ? parseNumericValue(find("θ")!)?.num ?? null : null;
@@ -469,7 +476,10 @@ export function mapPhysicsProblemToExperiment(
   if (!best) return null;
 
   const extractedParameters = extractPhysicsParameters(trimmed);
-  const labParameterPatch = buildLabParameterPatch(best.rule.experimentId, extractedParameters);
+  // The Ohm workbench models a single resistor and ideal meters.
+  const hasOtherCircuitTopology = best.rule.experimentId === "circuit-ohm" &&
+    /(?:两个|多个|两只|两段).*电阻|电阻(?:器)?\s*R\s*[_₁₂\d]|串联|并联|支路|滑动变阻器|内阻/u.test(trimmed);
+  const labParameterPatch = hasOtherCircuitTopology ? undefined : buildLabParameterPatch(best.rule.experimentId, extractedParameters);
   const confidence = Math.min(0.98, 0.55 + best.score * 0.08 + Math.min(0.15, extractedParameters.length * 0.04));
 
   return {

@@ -2,6 +2,7 @@ import {
   getPlatformAuthMetadata, isPlatformAuthStorageKey, PLATFORM_AUTH_EVENT, STUDENT_AUTH_EVENT,
   setHighSchoolAuthSelection, type HighSchoolAuthSelection, type PlatformAuthChannel
 } from "./teacherApi";
+import { getStudentRecordScope } from "./studentRecordScope";
 
 export interface HighSchoolRecordScope {
   key: string | null;
@@ -51,6 +52,8 @@ let nextExpiry = Infinity;
 let removeEvents: (() => void) | undefined;
 let notificationQueued = false;
 const roleLabel = { student: "学生", teacher: "教师", admin: "管理员" };
+const accountRecordKey = (namespace: string, schoolId: string, role: LocalAccount["role"], id: string) =>
+  `account:${encodeURIComponent(namespace)}:${encodeURIComponent(schoolId)}:${role}:${encodeURIComponent(id)}`;
 const emit = () => { for (const listener of [...listeners]) listener(); };
 function deferNotification() {
   if (notificationQueued) return;
@@ -96,7 +99,7 @@ function refresh(notifyImmediately = false): HighSchoolRecordScope {
     else if (selected) {
       const account = accounts[selected];
       if (account) result = {
-        key: `account:${namespace}:${encodeURIComponent(account.schoolId)}:${account.role}:${encodeURIComponent(account.id)}`,
+        key: accountRecordKey(metadata.apiNamespace, account.schoolId, account.role, account.id),
         mode: "account", label: `${roleLabel[account.role]} · ${account.name}${expired(account) ? "（登录已过期，只读）" : ""}`,
         canWrite: !expired(account), authChannel: selected
       };
@@ -128,6 +131,13 @@ export function isCurrentHighSchoolRecordScope(scope: HighSchoolRecordScope, req
   const current = getHighSchoolRecordScope();
   return current.key !== null && current.key === scope.key && current.mode === scope.mode && current.revision === scope.revision
     && (!requireWrite || current.canWrite);
+}
+export function getJuniorMemoryOwnerForHighSchool(scope: HighSchoolRecordScope): string | null {
+  if (scope.authChannel !== "student" || !isCurrentHighSchoolRecordScope(scope, true)) return null;
+  const student = getStudentRecordScope();
+  if (!student.canWrite || !student.schoolId || !student.studentId) return null;
+  return scope.key === accountRecordKey(student.apiNamespace, student.schoolId, "student", student.studentId)
+    ? student.key : null;
 }
 export function subscribeHighSchoolRecordScope(listener: () => void) {
   listeners.add(listener);

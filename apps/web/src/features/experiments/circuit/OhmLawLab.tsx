@@ -1,6 +1,7 @@
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { analyzeProportionalEvidence, analyzeInvariantEvidence } from "@physics-lab/physics";
+import { registerLabParameterController } from "../../../data/agentLabControlBridge";
 import { publishApparatusSnapshot } from "../../assistant/tutorialBridge";
 import { LabFrame, EvidenceVerdict } from "../shared/ScienceLabPrimitives";
 import { LockKeyhole, Cable, CheckCircle2, Gauge, Save, ClipboardList } from "lucide-react";
@@ -8,6 +9,9 @@ import { LockKeyhole, Cable, CheckCircle2, Gauge, Save, ClipboardList } from "lu
 type OhmMode = "voltage" | "resistance";
 
 interface OhmReading { id: number; mode: OhmMode; voltage: number; resistance: number; current: number; }
+
+const voltageOptions = [2, 4, 6, 8, 10, 14];
+const resistanceOptions = [5, 10, 15, 20, 30, 40];
 
 export function OhmLawLab() {
   const recordHarness = useHarnessStore((state) => state.record);
@@ -26,13 +30,23 @@ export function OhmLawLab() {
   const overloaded = current > ammeterRange;
   const validReading = closed && fullyConnected && !overloaded;
   const formalReading = validReading && largeRangeTrialDone && ammeterRange === preferredRange;
-  const voltageReadings = readings.filter((row) => row.mode === "voltage");
-  const resistanceReadings = readings.filter((row) => row.mode === "resistance");
-  const modeReadings = readings.filter((row) => row.mode === mode);
-  const voltageEvidence = analyzeProportionalEvidence(voltageReadings.map((row) => ({ x: row.voltage, y: row.current })));
-  const resistanceEvidence = analyzeInvariantEvidence(resistanceReadings.map((row) => row.current * row.resistance));
+  const voltageSeries = (fixedResistance: number) =>
+    readings.filter((row) => row.mode === "voltage" && row.resistance === fixedResistance);
+  const resistanceSeries = (fixedVoltage: number) =>
+    readings.filter((row) => row.mode === "resistance" && row.voltage === fixedVoltage);
+  const proportionalEvidence = (rows: OhmReading[]) =>
+    analyzeProportionalEvidence(rows.map((row) => ({ x: row.voltage, y: row.current })));
+  const invariantEvidence = (rows: OhmReading[]) =>
+    analyzeInvariantEvidence(rows.map((row) => row.current * row.resistance));
+  const voltageReadings = voltageSeries(resistance);
+  const resistanceReadings = resistanceSeries(voltage);
+  const modeReadings = mode === "voltage" ? voltageReadings : resistanceReadings;
+  const voltageEvidence = proportionalEvidence(voltageReadings);
+  const resistanceEvidence = invariantEvidence(resistanceReadings);
   const relationReady = mode === "voltage" ? voltageEvidence.proportional : resistanceEvidence.stable;
-  const ohmEvidenceReady = voltageEvidence.proportional && resistanceEvidence.stable;
+  const voltageTaskReady = resistanceOptions.some((value) => proportionalEvidence(voltageSeries(value)).proportional);
+  const resistanceTaskReady = voltageOptions.some((value) => invariantEvidence(resistanceSeries(value)).stable);
+  const ohmEvidenceReady = voltageTaskReady && resistanceTaskReady;
   const selectMode = (next: OhmMode) => {
     setMode(next); setClosed(false); setAmmeterRange(3); setLargeRangeTrialDone(false);
     if (next === "voltage") { setResistance(20); setVoltage(10); } else { setVoltage(6); setResistance(10); }
@@ -50,6 +64,31 @@ export function OhmLawLab() {
     setReadings((items) => [...items, row].slice(-8));
     recordHarness("configuration.changed", { experiment: "circuit-ohm", control: "记录电表示数", value: `${voltage}V/${resistance}Ω/${current.toFixed(2)}A` });
   };
+  useEffect(() => registerLabParameterController("circuit-ohm", (patch) => {
+    if (patch.voltage !== undefined && !voltageOptions.includes(patch.voltage)) {
+      return { applied: false, message: `实验电压档位为 ${voltageOptions.join("、")} V。题给电压无对应档位，本次未写入。` };
+    }
+    if (patch.resistance !== undefined && !resistanceOptions.includes(patch.resistance)) {
+      return { applied: false, message: `实验电阻档位为 ${resistanceOptions.join("、")} Ω。题给电阻无对应档位，本次未写入。` };
+    }
+    const appliedParts: string[] = [];
+    if (patch.voltage !== undefined) {
+      setVoltage(patch.voltage);
+      appliedParts.push(`电压 U=${patch.voltage} V`);
+    }
+    if (patch.resistance !== undefined) {
+      setResistance(patch.resistance);
+      appliedParts.push(`电阻 R=${patch.resistance} Ω`);
+    }
+    if (!appliedParts.length) {
+      return { applied: false, message: "未匹配到欧姆定律实验台可用参数（电压 U 或电阻 R）。" };
+    }
+    setClosed(false);
+    setAmmeterRange(3);
+    setLargeRangeTrialDone(false);
+    return { applied: true, message: `已写入${appliedParts.join("，")}。确认接线后，用 0～3 A 量程重新试触。` };
+  }), []);
+
   useEffect(() => {
     const issues = overloaded ? ["电流超过当前电流表量程，应立即断开开关并换0～3 A大量程。"] : ohmEvidenceReady ? [] : relationReady ? [mode === "voltage" ? "I-U 任务已完成，请切换到 I-R 任务继续测量。" : "I-R 任务已完成，请切换到 I-U 任务继续测量。"] : !fullyConnected ? [`还需接入 ${3 - connected.length} 个关键元件。`] : !largeRangeTrialDone ? ["先选0～3 A大量程短暂闭合试触，观察电流是否超过0.6 A。"] : ammeterRange !== preferredRange ? [preferredRange === .6 ? "试触电流不超过0.6 A；断开开关并换0～0.6 A量程，提高读数精度。" : "预计电流超过0.6 A，不能使用小量程，请保持0～3 A量程测量。"] : !closed ? ["量程检查完成，可以闭合开关正式测量。"] : modeReadings.length < 3 ? ["改变自变量并记录至少3组有效数据。"] : [mode === "voltage" ? "检查三组I/U是否近似相等。" : "检查三组I·R是否近似相等。"];
     publishApparatusSnapshot({ module: "circuit-ohm", capturedAt: new Date().toISOString(), origin: connected.length || readings.length ? "learner" : "system", controls: [
@@ -57,14 +96,14 @@ export function OhmLawLab() {
     ], apparatus: [
       { id: "fully-connected", label: "电路接线完整", value: fullyConnected, source: "apparatus" }, { id: "switch", label: "开关闭合", value: closed, source: "apparatus" }, { id: "large-range-trial", label: "大量程试触已完成", value: largeRangeTrialDone, source: "apparatus" }, { id: "saved", label: "已记录数据", value: readings.length, unit: "组", source: "apparatus" }
     ], readings: [
-      { id: "ammeter", label: formalReading ? "小量程正式电流示数" : "试触电流示数", value: validReading ? current : null, unit: "A", source: "reading" }, { id: "voltmeter", label: "电压表示数", value: validReading ? voltage : null, unit: "V", source: "reading" }
+      { id: "ammeter", label: formalReading ? "正式电流示数" : "试触电流示数", value: validReading ? current : null, unit: "A", source: "reading" }, { id: "voltmeter", label: "电压表示数", value: validReading ? voltage : null, unit: "V", source: "reading" }
     ], derived: [
       { id: "relation", label: "控制变量", value: mode === "voltage" ? `保持R=${resistance}Ω不变` : `保持U=${voltage}V不变`, source: "model" },
       { id: "voltage-evidence", label: "I-U正比证据", value: voltageEvidence.proportional, source: "model" },
       { id: "resistance-evidence", label: "I-R反比证据", value: resistanceEvidence.stable, source: "model" }
     ], validity: { ready: ohmEvidenceReady && !overloaded, issues } });
   }, [ammeterRange, closed, connected.length, current, formalReading, fullyConnected, largeRangeTrialDone, mode, modeReadings.length, ohmEvidenceReady, overloaded, relationReady, resistance, resistanceEvidence.stable, validReading, voltage, voltageEvidence.proportional]);
-  const variableOptions = mode === "voltage" ? [2, 4, 6, 8, 10, 14] : [5, 10, 15, 20, 30, 40];
+  const variableOptions = mode === "voltage" ? voltageOptions : resistanceOptions;
   const toggleOhmCircuit = () => {
     if (closed) { setClosed(false); return; }
     setClosed(true);
@@ -76,7 +115,7 @@ export function OhmLawLab() {
     }
   };
   return <LabFrame field="circuit" experiment="circuit-ohm" eyebrow="OHM LAW WORKBENCH / 欧姆定律实训台" title="先接对电表，再让三组数据说出 I、U、R 的关系" description="选择研究任务后，平台会锁定控制量。电流表串联、电压表并联；先用0～3 A量程短暂试触，若电流不超过0.6 A则断电换0～0.6 A量程精确读数，若超过0.6 A则须用0～3 A量程避免超量程损坏。" running={closed} onToggle={toggleOhmCircuit} playLabel={largeRangeTrialDone&&ammeterRange===preferredRange?"闭合开关正式测量":"闭合开关试触"} runningLabel="断开开关" actionDisabled={!fullyConnected} disabledLabel={`还差 ${3 - connected.length} 个元件`}>
-    <div className="ohm-task-tabs"><button className={`${mode === "voltage" ? "active " : ""}${voltageEvidence.proportional ? "done" : ""}`} onClick={() => selectMode("voltage")}><b>{voltageEvidence.proportional?"✓ 已完成":"任务 01"}</b><span>研究 I 与 U<small>保持导体电阻不变 · {voltageReadings.length}/3组</small></span></button><button className={`${mode === "resistance" ? "active " : ""}${resistanceEvidence.stable ? "done" : ""}`} onClick={() => selectMode("resistance")}><b>{resistanceEvidence.stable?"✓ 已完成":"任务 02"}</b><span>研究 I 与 R<small>保持导体两端电压不变 · {resistanceReadings.length}/3组</small></span></button></div>
+    <div className="ohm-task-tabs"><button className={`${mode === "voltage" ? "active " : ""}${voltageTaskReady ? "done" : ""}`} onClick={() => selectMode("voltage")}><b>{voltageTaskReady?"✓ 已完成":"任务 01"}</b><span>研究 I 与 U<small>保持导体电阻不变 · {voltageReadings.length}/3组</small></span></button><button className={`${mode === "resistance" ? "active " : ""}${resistanceTaskReady ? "done" : ""}`} onClick={() => selectMode("resistance")}><b>{resistanceTaskReady?"✓ 已完成":"任务 02"}</b><span>研究 I 与 R<small>保持导体两端电压不变 · {resistanceReadings.length}/3组</small></span></button></div>
     <div className={`ohm-lab-sim ${fullyConnected ? "wired" : "wiring"} ${closed ? "powered" : ""} ${overloaded ? "overloaded" : ""}`}>
       <div className="ohm-control-lock"><LockKeyhole size={15} /><span><small>CONTROL VARIABLE / 控制变量</small><strong>{mode === "voltage" ? `导体电阻锁定为 ${resistance} Ω` : `导体两端电压锁定为 ${voltage} V`}</strong></span></div>
       <svg viewBox="0 0 900 430" aria-label="欧姆定律实验电路"><path className="ohm-wire main" d="M105 215 H235 M335 215 H445 M555 215 H765 M830 215 V350 H105 V215"/><path className="ohm-wire parallel" d="M445 215 V95 H555 V215"/><g className="ohm-source"><rect x="65" y="255" width="80" height="66" rx="7"/><text x="105" y="282">电源</text><text x="105" y="303">{voltage} V</text></g>{([{id:"ammeter",label:"电流表串联"},{id:"resistor",label:"定值电阻"},{id:"voltmeter",label:"电压表并联"}] as const).map((part)=>part.id==="ammeter"?<g className={`ohm-component ammeter ${connected.includes(part.id) ? "connected" : "missing"}`} role="button" tabIndex={0} aria-label={`${connected.includes(part.id)?"断开":"接入"}${part.label}`} onClick={() => toggleConnection(part.id)} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggleConnection(part.id);}}} key={part.id}><circle cx="285" cy="215" r="49"/><text x="285" y="208">A</text><text x="285" y="233">{validReading ? current.toFixed(2) : "— —"}</text></g>:part.id==="resistor"?<g className={`ohm-component resistor ${connected.includes(part.id) ? "connected" : "missing"}`} role="button" tabIndex={0} aria-label={`${connected.includes(part.id)?"断开":"接入"}${part.label}`} onClick={() => toggleConnection(part.id)} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggleConnection(part.id);}}} key={part.id}><rect x="445" y="190" width="110" height="50" rx="7"/><path d="M458 215 l10 -12 14 24 14 -24 14 24 14 -24 14 12"/><text x="500" y="267">R = {resistance} Ω</text></g>:<g className={`ohm-component voltmeter ${connected.includes(part.id) ? "connected" : "missing"}`} role="button" tabIndex={0} aria-label={`${connected.includes(part.id)?"断开":"接入"}${part.label}`} onClick={() => toggleConnection(part.id)} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggleConnection(part.id);}}} key={part.id}><circle cx="500" cy="95" r="47"/><text x="500" y="89">V</text><text x="500" y="114">{validReading ? voltage.toFixed(1) : "— —"}</text></g>)}<g className={`ohm-switch ${closed ? "closed" : ""}`}><circle cx="765" cy="215" r="7"/><circle cx="830" cy="215" r="7"/><line x1="765" y1="215" x2={closed ? 830 : 817} y2={closed ? 215 : 178}/><text x="798" y="250">{closed ? "闭合" : "断开"}</text></g>{validReading && Array.from({ length: 14 }, (_, index) => <circle className="ohm-current-dot" cx={125 + index * 45} cy="350" r="3" style={{ animationDelay: `${-index * .12}s`, animationDuration: `${Math.max(.7,2-current)}s` }} key={index}/>)}</svg>

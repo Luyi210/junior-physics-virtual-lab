@@ -42,6 +42,36 @@ afterEach(() => {
 });
 
 describe("high-school local record identity", () => {
+  it("loads junior memory only from the active student’s same-school archive", async () => {
+    storage.setItem(STUDENT, token());
+    const scope = await load();
+    const { getStudentRecordScope } = await import("./studentRecordScope");
+    const { loadLocalLearnerMemories, recordLearnerMemoryDrafts } = await import("./learnerMemoryStore");
+    const first = scope.getHighSchoolRecordScope();
+    const saved = recordLearnerMemoryDrafts("junior", getStudentRecordScope().key, [{
+      scope: "junior", kind: "misconception", topic: "浮力", summary: "区分深度和排水体积", experimentId: "mechanics-buoyancy"
+    }]);
+    expect(saved).toHaveLength(1);
+    expect(loadLocalLearnerMemories("junior", scope.getJuniorMemoryOwnerForHighSchool(first))).toEqual(saved);
+
+    storage.setItem(STUDENT, token({ schoolId: "another-school" }));
+    const other = scope.getHighSchoolRecordScope();
+    expect(scope.getJuniorMemoryOwnerForHighSchool(first)).toBeNull();
+    expect(loadLocalLearnerMemories("junior", scope.getJuniorMemoryOwnerForHighSchool(other))).toEqual([]);
+
+    storage.setItem(TEACHER, token({ role: "teacher" }));
+    expect(scope.getJuniorMemoryOwnerForHighSchool(scope.selectHighSchoolRecordScope("teacher"))).toBeNull();
+    expect(scope.getJuniorMemoryOwnerForHighSchool(scope.selectHighSchoolRecordScope("guest"))).toBeNull();
+  });
+
+  it("does not reopen junior memory with an expired student token", async () => {
+    storage.setItem(STUDENT, token({ exp: NOW / 1000 + 1 }));
+    const scope = await load();
+    expect(scope.getJuniorMemoryOwnerForHighSchool(scope.getHighSchoolRecordScope())).toMatch(/^student:/u);
+    vi.setSystemTime(NOW + 1000);
+    expect(scope.getJuniorMemoryOwnerForHighSchool(scope.getHighSchoolRecordScope())).toBeNull();
+  });
+
   it("returns a stable guest snapshot without reading or migrating old archives", async () => {
     storage.setItem("physics-high-school-measurements-v1:pendulum", "old-v1");
     storage.setItem("physics-high-school-measurements-v2:pendulum:record:initial:a", "old-v2");

@@ -23,7 +23,7 @@ import { getBktMasterySnapshots, runPhysicsTutorAgent, type BktSkillState, type 
 import { getHighSchoolExperiment } from "@physics-lab/knowledge/high-school";
 import { HIGH_SCHOOL_EXPERIMENTS } from "@physics-lab/physics/high-school/catalog";
 import { getHighSchoolContext, getHighSchoolExperimentVisit, subscribeHighSchoolContext } from "../../../data/highSchoolContext";
-import { getHighSchoolRecordScope, isCurrentHighSchoolRecordScope, subscribeHighSchoolRecordScope, type HighSchoolRecordScope } from "../../../data/highSchoolRecordScope";
+import { getHighSchoolRecordScope, getJuniorMemoryOwnerForHighSchool, isCurrentHighSchoolRecordScope, subscribeHighSchoolRecordScope, type HighSchoolRecordScope } from "../../../data/highSchoolRecordScope";
 import { loadLocalLearnerMemories, recordLearnerMemoryDrafts, removeLocalLearnerMemory } from "../../../data/learnerMemoryStore";
 import { loadLocalBktStates, recordLocalBktAttempt } from "../../../data/bktMasteryStore";
 import { applyAgentLabParameters } from "../../../data/agentLabControlBridge";
@@ -164,14 +164,28 @@ function LiliConversation({ scope }: { scope: HighSchoolRecordScope }) {
     const recentDialogue = collectLiliRecentDialogue(messages.filter(message => message.visit === questionVisit), current);
     const resolved = resolveLiliFollowUp(question, current, recentDialogue);
     const baseFallback = createLiliGuidance(question, current, recentDialogue);
+    const liveSpecs = current ? HIGH_SCHOOL_EXPERIMENTS.find((item) => item.id === current.experimentId)?.parameters.map((p) => ({
+      key: p.key,
+      label: p.label,
+      min: p.min,
+      max: p.max,
+      step: p.step,
+      unit: p.unit,
+      hasChoices: Boolean(p.choices?.length)
+    })) : undefined;
+    const crossMemories = loadLocalLearnerMemories("junior", getJuniorMemoryOwnerForHighSchool(scope));
     const agentResult = runPhysicsTutorAgent({
       scope: "high-school",
       experimentId: current?.experimentId ?? null,
       experimentName: experiment?.name ?? null,
       question: resolved.question,
       memories,
+      crossScopeMemories: crossMemories,
       bktStates,
-      hasMeasurements: Boolean(current?.manualRecordCount && current.manualRecordCount > 0)
+      hasMeasurements: Boolean((current?.manualRecordCount && current.manualRecordCount > 0) || (current?.recordCount && current.recordCount > 0)),
+      parameters: current?.parameters,
+      parameterSpecs: liveSpecs,
+      recordCount: current?.recordCount ?? 0
     });
     if (agentResult.newMemories.length) {
       setMemories(recordLearnerMemoryDrafts("high-school", scope.key, agentResult.newMemories));

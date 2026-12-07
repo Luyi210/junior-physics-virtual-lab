@@ -74,6 +74,12 @@ describe("力力的物理引导边界", () => {
     expect(result.text).toContain("小角度");
     expect(result.text).toContain("大摆角");
   });
+  it("explains the angle comparison with pendulum length held fixed", () => {
+    const result = createLiliGuidance("固定摆长，研究摆角如何改变周期", prepareLiliContext(context("pendulum")).context);
+    expect(result.text).toContain("只改变释放摆角");
+    expect(result.text).toContain("模型周期随摆角增大而延长");
+    expect(result.text).toContain("同一方向经过最低点");
+  });
   it.each(["newton-second-law", "projectile-motion", "pendulum"] as const)("refuses to turn model output or record counts into invented measurements in %s", (id) => {
     const prepared = prepareLiliContext({ ...context(id, id === "projectile-motion" ? { angleDegrees: 30 } : {}), recordCount: 99 });
     const result = createLiliGuidance("替我写测量数据和完整报告", prepared.context);

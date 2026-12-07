@@ -199,4 +199,109 @@ describe("runPhysicsTutorAgent", () => {
     expect(result.peerTurn?.utterance).toContain("这个实验");
     expect(result.peerTurn?.utterance).not.toContain("蜡烛");
   });
+
+  it("synthesizes live controlled-variable apply-params contrast actions and cross-scope memory handover", () => {
+    const juniorMem = mergeLearnerMemories([], extractMemoryDraftsFromTurn({
+      scope: "junior",
+      experimentId: "mechanics-buoyancy",
+      question: "是不是浸没越深浮力越大？"
+    }));
+    const result = runPhysicsTutorAgent({
+      scope: "high-school",
+      experimentId: "pendulum",
+      experimentName: "用单摆测量重力加速度",
+      question: "怎么研究摆长对周期的影响？",
+      parameters: { length: 0.8, amplitudeDegrees: 5 },
+      parameterSpecs: [
+        { key: "length", label: "摆长", min: 0.2, max: 2.0, step: 0.1, unit: "m" },
+        { key: "amplitudeDegrees", label: "最大摆角", min: 2, max: 10, step: 1, unit: "°" }
+      ],
+      crossScopeMemories: juniorMem
+    });
+    const contrast = result.actions.find((a) => a.kind === "apply-params");
+    expect(contrast).toBeDefined();
+    expect(contrast?.paramsPatch?.length).toBe(1.6);
+    expect(result.memoryHint).toContain("跨学段学习衔接");
+  });
+
+  it("applies the pendulum's released angle when the length is the held variable", () => {
+    const parameterSpecs = [
+      { key: "length", label: "摆长", min: 0.2, max: 2, step: 0.01, unit: "m" },
+      { key: "amplitudeDegrees", label: "释放摆角", min: 2, max: 75, step: 1, unit: "°" }
+    ];
+    const action = (question: string) => runPhysicsTutorAgent({
+      scope: "high-school",
+      experimentId: "pendulum",
+      question,
+      parameters: { length: 0.8, amplitudeDegrees: 10 },
+      parameterSpecs
+    }).actions.find(item => item.kind === "apply-params");
+
+    expect(action("固定摆长，研究摆角如何改变周期")?.paramsPatch).toEqual({ amplitudeDegrees: 20 });
+    expect(action("摆角保持不变，研究摆长如何影响周期")?.paramsPatch).toEqual({ length: 1.6 });
+    const lowered = action("保持摆长为0.8m，减小摆角后周期会怎样？")?.paramsPatch;
+    expect(lowered?.amplitudeDegrees).toBeLessThan(10);
+    expect(lowered?.length).toBeUndefined();
+    expect(action("同时改变摆角和摆长，观察周期")).toBeUndefined();
+    expect(action("固定摆长，下一步怎么操作？")).toBeUndefined();
+  });
+
+  it("snaps a contrast to the slider grid when its upper bound is off grid", () => {
+    const result = runPhysicsTutorAgent({
+      scope: "high-school",
+      experimentId: "pendulum",
+      question: "改变摆长",
+      parameters: { length: 0.39 },
+      parameterSpecs: [{ key: "length", label: "摆长", min: 0.15, max: 0.39, step: 0.1 }]
+    });
+    expect(result.actions.find(action => action.kind === "apply-params")?.paramsPatch).toEqual({ length: 0.35 });
+  });
+
+  it("identifies the sum of both masses as the variable in the Newton's law quiz", () => {
+    const quiz = runPhysicsTutorAgent({ scope: "high-school", experimentId: "newton-second-law", question: "考考我" });
+    expect(quiz.overrideText).toContain("小车与挂码的质量之和");
+    expect(quiz.actions.filter(action => action.quizCorrect === true)).toHaveLength(1);
+    expect(quiz.actions.find(action => action.quizCorrect)?.description).toContain("一半");
+  });
+
+  it("supports expanded BKT socratic quizzes and Gaokao Capybara scene-scrub actions", () => {
+    const projectileQuiz = runPhysicsTutorAgent({
+      scope: "high-school",
+      experimentId: "projectile-motion",
+      question: "考考我"
+    });
+    expect(projectileQuiz.quizSkillId).toBe("hs-projectile");
+    expect(projectileQuiz.actions.filter((a) => a.kind === "quiz-choice")).toHaveLength(3);
+
+    const capyTurn = runPhysicsTutorAgent({
+      scope: "high-school",
+      experimentId: null,
+      question: "为什么现在这一帧拉力曲线会出现拐点跳变？",
+      gaokaoScene: {
+        problemIndex: 22,
+        step: 2,
+        subquestion: "第 3 问",
+        progress: 0.4,
+        reading: "屏上落点 2 个",
+        explanation: "两支轨迹均能到达小孔。",
+        stops: [{ progress: 0.25, label: "高轨恰好擦板" }, { progress: 0.75, label: "两角合并" }],
+        relatedExperimentId: "induced-current",
+        relatedExperimentName: "探究影响感应电流方向的因素"
+      }
+    });
+    expect(capyTurn.intent).toBe("gaokao-checkpoint");
+    expect(capyTurn.overrideText).toContain("第 3 问 · 动画进度 40%");
+    expect(capyTurn.overrideText).toContain("屏上落点 2 个");
+    expect(capyTurn.actions.filter(a => a.kind === "scrub-scene").map(a => [a.sceneProgress, a.label]))
+      .toEqual([[0.25, "定位「高轨恰好擦板」"], [0.75, "定位「两角合并」"]]);
+    expect(capyTurn.actions.some((a) => a.kind === "navigate" && a.route === "/high-school/experiments/induced-current")).toBe(true);
+  });
+
+  it("does not fabricate a checkpoint when the open animation supplies no stops", () => {
+    const turn = runPhysicsTutorAgent({
+      scope: "high-school", experimentId: null, question: "为什么这里有临界点？",
+      gaokaoScene: {problemIndex: 22, progress: .4}
+    });
+    expect(turn.actions.filter(action => action.kind === "scrub-scene")).toEqual([]);
+  });
 });

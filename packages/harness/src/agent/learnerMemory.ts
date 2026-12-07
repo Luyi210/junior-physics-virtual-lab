@@ -28,7 +28,10 @@ const MISCONCEPTION_PATTERNS: Array<{ pattern: RegExp; topic: string; summary: s
   { pattern: /焦点.*成像|光屏.*虚像/iu, topic: "凸透镜虚像与光屏", summary: "曾尝试在光屏上接收虚像或焦点处成像，建议在光具座对比 u>f 与 u<f。" },
   { pattern: /光强.*打不出|增大光强.*光电效应/iu, topic: "光电效应截止频率", summary: "曾认为增大光照强度可以突破截止频率，建议在光电效应实验中固定频率调光强验证。" },
   { pattern: /沸腾.*继续升温|熔化.*温度升高/iu, topic: "相变吸热温度平台", summary: "曾混淆持续加热与相变恒温平台，适合复看沸腾或熔化温度曲线的水平段。" },
-  { pattern: /力臂.*就是杠杆长|斜拉.*力臂不变/iu, topic: "斜拉时的力臂定义", summary: "曾把斜拉时的杠杆长度直接当成力臂，需要用 90° 与 30° 对照核对垂距。" }
+  { pattern: /力臂.*就是杠杆长|斜拉.*力臂不变/iu, topic: "斜拉时的力臂定义", summary: "曾把斜拉时的杠杆长度直接当成力臂，需要用 90° 与 30° 对照核对垂距。" },
+  { pattern: /磁通量越大.*感应电流越大|有磁场.*就有感应电流/iu, topic: "磁通量与磁通量变化率", summary: "曾混淆磁通量 Φ 大小与变化率 ΔΦ/Δt，适合在电磁感应实验中观察静止强磁场与运动切割的区别。" },
+  { pattern: /洛伦兹力.*做正功|磁场.*使粒子加速/iu, topic: "洛伦兹力不做功", summary: "曾误认为稳恒磁场洛伦兹力能改变带电粒子速率，需在偏转实验核对速率与向心力方向。" },
+  { pattern: /只要碰撞.*动能守恒|碰后共速.*机械能守恒/iu, topic: "碰撞动量与机械能边界", summary: "曾把动量守恒推广为所有碰撞机械能都守恒，建议在动量守恒实验对比弹性碰与完全非弹性碰。" }
 ];
 
 const PREFERENCE_PATTERNS: Array<{ pattern: RegExp; topic: string; summary: string }> = [

@@ -1227,15 +1227,6 @@
   .lili-panel:has(textarea:focus) > header .lili-eyebrow {
     display: none;
   }
-  .lili-panel:has(textarea:focus) > .lili-quick-bar {
-    display: none;
-  }
-  .lili-panel:has(textarea:focus) > footer {
-    display: none;
-  }
-  .lili-panel:has(textarea:focus) > form {
-    margin-bottom: 8px;
-  }
 }
 /* Desktop short windows may scroll the full card. On a phone the visible
    viewport drives its height, keeping the close button and composer in place. */

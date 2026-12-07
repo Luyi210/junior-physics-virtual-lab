@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, FlaskConical, HelpCircle, Lightbulb, PencilRuler, RadioTower } from "lucide-react";
+import { ArrowRight, ChevronDown, Eye, FlaskConical, HelpCircle, Lightbulb, PencilRuler, RadioTower } from "lucide-react";
 
 export interface PhysicsInquiryProfile {
   question: string;
@@ -11,6 +11,7 @@ export interface PhysicsInquiryProfile {
 
 interface PhysicsInquiryRibbonProps extends PhysicsInquiryProfile {
   title: string;
+  defaultExpanded?: boolean;
 }
 
 const opticsProfiles: Record<string, PhysicsInquiryProfile> = {
@@ -35,7 +36,7 @@ export function getOpticsInquiryProfile(module: string) {
   return opticsProfiles[module];
 }
 
-export function PhysicsInquiryRibbon({ title, question, variable, evidence, law, application, formula }: PhysicsInquiryRibbonProps) {
+export function PhysicsInquiryRibbon({ title, question, variable, evidence, law, application, formula, defaultExpanded = false }: PhysicsInquiryRibbonProps) {
   const steps = [
     { number: "01", label: "提出问题", value: question, icon: HelpCircle },
     { number: "02", label: "改变条件", value: variable, icon: PencilRuler },
@@ -45,12 +46,32 @@ export function PhysicsInquiryRibbon({ title, question, variable, evidence, law,
     { number: "06", label: "迁移应用", value: application, icon: RadioTower }
   ];
 
-  return <section className="physics-inquiry-ribbon" aria-label={`${title}物理探究链`}>
-    <header>
-      <span>PHYSICS INQUIRY / 物理探究链</span>
-      <strong>不是先看答案，而是让证据一步步出现。</strong>
-      <code>{formula}</code>
-    </header>
-    <div>{steps.map((step, index) => { const Icon = step.icon; return <article key={step.number}><b>{step.number}</b><i><Icon size={17} /></i><span><small>{step.label}</small><strong>{step.value}</strong></span>{index < steps.length - 1 && <ArrowRight size={13} />}</article>; })}</div>
-  </section>;
+  return (
+    <section className="physics-inquiry-ribbon is-cockpit-ribbon" aria-label={`${title}物理探究链`}>
+      <details open={defaultExpanded || undefined}>
+        <summary className="inquiry-ribbon-summary">
+          <span className="inquiry-ribbon-badge">探究导引</span>
+          <strong className="inquiry-ribbon-question">{question}</strong>
+          <code>{formula}</code>
+          <span className="inquiry-ribbon-toggle">6 步探究链 <ChevronDown size={14} aria-hidden="true" /></span>
+        </summary>
+        <div className="inquiry-ribbon-steps">
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            return (
+              <article key={step.number}>
+                <b>{step.number}</b>
+                <i><Icon size={17} /></i>
+                <span>
+                  <small>{step.label}</small>
+                  <strong>{step.value}</strong>
+                </span>
+                {index < steps.length - 1 && <ArrowRight size={13} />}
+              </article>
+            );
+          })}
+        </div>
+      </details>
+    </section>
+  );
 }

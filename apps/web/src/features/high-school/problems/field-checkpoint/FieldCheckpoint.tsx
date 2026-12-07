@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { BookOpen } from "lucide-react";
 import type { FrameEvidence } from "../practice/activity";
+import { fieldConcepts } from "../practice/loadActivity";
+import { useGaokaoPracticeScene, type PracticeIdentity } from "../gaokaoPracticeScene";
 import { exercises, explanation, position, type QuestionStep } from "./fieldCheckpoints";
 import type { BoardState, drawFieldBoard } from "./drawFieldBoard";
 import "./FieldCheckpoint.css";
@@ -9,8 +11,9 @@ type FieldBoard = ReturnType<typeof drawFieldBoard>;
 
 type KnowledgeHandler = (trigger: HTMLButtonElement, snapshot: FrameEvidence) => void;
 
-function Checkpoint({step, covered, onKnowledge}:{step:QuestionStep; covered:boolean; onKnowledge: KnowledgeHandler}) {
+function Checkpoint({identity, step, covered, onKnowledge}:{identity:PracticeIdentity; step:QuestionStep; covered:boolean; onKnowledge: KnowledgeHandler}) {
   const graph=useRef<HTMLDivElement>(null);
+  const slider=useRef<HTMLInputElement>(null);
   const instance=useRef<FieldBoard | null>(null);
   const model=useRef<BoardState>({progress:0,mass:1});
   const [progress,setProgress]=useState(0);
@@ -62,6 +65,11 @@ function Checkpoint({step, covered, onKnowledge}:{step:QuestionStep; covered:boo
     ? choice.correct ? "在 x₁ = 34mv/(15qB) 处，圆点 a 与菱形 b 重合，两个速度箭头也同时竖直向上。"
       : "a 的速度箭头在 x 轴上竖直向上。比较 b 的坐标与箭头方向，两粒子还没有在这个时刻同地、同向。"
     : explanation(step,progress);
+  const reading = `a (${coords("a")})` + (step === 2 ? `，b (${coords("b")})` : "") + (step === 0 ? "，坐标单位 h" : "，坐标单位 mv/(qB)");
+  useGaokaoPracticeScene({
+    ...identity, progress, reading, explanation: observation, equation: fieldConcepts[step].law,
+    stops: exercise.stops.map(({name, progress}) => ({ label: name, progress }))
+  }, seek, slider);
   return <section className="field-checkpoint" aria-labelledby={heading}>
     <h4 id={heading}>{exercise.title}</h4>
     <figure className="field-checkpoint-stage">
@@ -78,7 +86,7 @@ function Checkpoint({step, covered, onKnowledge}:{step:QuestionStep; covered:boo
         if(progress===1){model.current.progress=0;setProgress(0);}
         setRunning(!running);
       }}>{running?"暂停验证动画":progress===1?"重播验证动画":"播放验证动画"}</button>
-      <input type="range" min="0" max="1000" step="1" value={Math.round(progress*1000)}
+      <input ref={slider} type="range" min="0" max="1000" step="1" value={Math.round(progress*1000)}
         aria-label="验证动画进度" aria-valuetext={stop?.name??Math.round(progress*100)+"%"}
         onChange={e=>seek(Number(e.currentTarget.value)/1000)}/>
       <select aria-label="定位关键位置" value={stop?.name??""} onChange={e=>{
@@ -91,10 +99,7 @@ function Checkpoint({step, covered, onKnowledge}:{step:QuestionStep; covered:boo
     </div>
     <p className="field-checkpoint-description">{observation}</p>
     <button type="button" className="practice-note-link" aria-haspopup="dialog"
-      onClick={event => onKnowledge(event.currentTarget, {
-        reading: `a (${coords("a")})` + (step === 2 ? `，b (${coords("b")})` : "") + (step === 0 ? "，坐标单位 h" : "，坐标单位 mv/(qB)"),
-        why: observation
-      })}><BookOpen size={16} aria-hidden="true"/>这一步用到的知识</button>
+      onClick={event => onKnowledge(event.currentTarget, { reading, why: observation })}><BookOpen size={16} aria-hidden="true"/>这一步用到的知识</button>
     <fieldset>
       <legend>{exercise.prompt}</legend>
       <div className="field-choices">{exercise.choices.map((item,i)=><button type="button"
@@ -106,7 +111,8 @@ function Checkpoint({step, covered, onKnowledge}:{step:QuestionStep; covered:boo
   </section>;
 }
 
-export default function FieldCheckpoint({step, covered = false, onKnowledge}:{step:number; covered?:boolean; onKnowledge: KnowledgeHandler}){
+export default function FieldCheckpoint({identity, covered = false, onKnowledge}:{identity:PracticeIdentity; covered?:boolean; onKnowledge: KnowledgeHandler}){
+  const {step} = identity;
   if(step!==0 && step!==1 && step!==2)return null;
-  return <Checkpoint key={step} step={step} covered={covered} onKnowledge={onKnowledge}/>;
+  return <Checkpoint key={step} identity={identity} step={step} covered={covered} onKnowledge={onKnowledge}/>;
 }
