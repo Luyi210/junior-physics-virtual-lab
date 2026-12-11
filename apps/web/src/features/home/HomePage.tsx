@@ -15,6 +15,7 @@ import {
   Waves
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "../../shared/components/BrandMark";
 import { openFeedbackDialog } from "../../shared/components/feedbackContext";
@@ -24,6 +25,7 @@ import { PhysicsFieldMotif } from "../../shared/components/PhysicsFieldMotif";
 import type { PhysicsField } from "../../shared/components/PhysicsFieldMotif";
 import { DashboardPhysicsCanvas } from "../student/components/DashboardPhysicsCanvas";
 import { ReleaseNotice } from "./ReleaseNotice";
+import { HomeWelcome } from "./HomeWelcome";
 
 interface LabCard {
   title: string;
@@ -44,9 +46,24 @@ const labs: LabCard[] = [
 ];
 
 export function HomePage() {
+  const [guideReady, setGuideReady] = useState(false);
+  const [restoredVisit, setRestoredVisit] = useState(0);
+
+  // A browser can restore this document from history without remounting HomePage.
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setGuideReady(false);
+      setRestoredVisit(visit => visit + 1);
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
+
   return (
     <div className="home-page">
       <PageIntroduction
+        key={restoredVisit}
         pageKey="platform-home-observatory"
         eyebrow="WELCOME / 欢迎来到物理实验室"
         title="亲手改变条件，看见物理规律发生。"
@@ -58,6 +75,7 @@ export function HomePage() {
         variant="home"
         persistence="local"
         triggerLabel="平台向导"
+        autoOpen={guideReady}
         steps={[
           { eyebrow: "01 / CHOOSE YOUR IDENTITY", title: "先选择你的使用身份。", description: "学生端用于探索实验、接收班级任务与保存观察；教师端用于管理账号、班级、课例和课堂证据。", points: ["学生可以登录，也可以选择游客自由探索", "教师使用真实账号进入教学工作台"], icon: GraduationCap },
           { eyebrow: "02 / TWO DISCOVERY ROUTES", title: "课堂任务与自由探索可以同时存在。", description: "教师发布的任务会给出探究问题和证据要求，但不会关闭学生自主选择其他实验的权利。", points: ["任务模式保存关键实验过程", "自由模式从好奇问题出发", "两种模式都不采用闯关排名"], icon: Compass },
@@ -65,7 +83,10 @@ export function HomePage() {
         ]}
       />
       <header className="home-nav">
-        <BrandMark />
+        <div className="home-nav-identity">
+          <BrandMark />
+          <HomeWelcome key={restoredVisit} onContinue={() => setGuideReady(true)} />
+        </div>
         <nav aria-label="主导航">
           <Link to="/student">初中探索</Link>
           <Link to="/high-school">高中实验室</Link>

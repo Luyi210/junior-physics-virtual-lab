@@ -26,20 +26,23 @@ interface PageIntroductionProps {
   steps?: IntroductionStep[];
   persistence?: "session" | "local";
   triggerLabel?: string;
+  autoOpen?: boolean;
 }
 
 const STORAGE_PREFIX = "physics-page-guide-v3:";
 
 export function PageIntroduction({
   pageKey, eyebrow, title, description, points, icon: Icon, accent = "#29d8bb", enterLabel = "进入页面",
-  variant = "field", steps, persistence = "session", triggerLabel = "使用引导"
+  variant = "field", steps, persistence = "session", triggerLabel = "使用引导", autoOpen = true
 }: PageIntroductionProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousStep = useRef(0);
   const storageKey = `${STORAGE_PREFIX}${pageKey}`;
   const guideSteps: IntroductionStep[] = steps?.length ? steps : [{ eyebrow, title, description, points, icon: Icon }];
-  const [open, setOpen] = useState(() => !hasSeenPageIntroduction(storageKey, persistence));
+  const [open, setOpen] = useState(() => autoOpen && !hasSeenPageIntroduction(storageKey, persistence));
   const [stepIndex, setStepIndex] = useState(0);
   const step = guideSteps[stepIndex];
   const StepIcon = step.icon ?? Icon;
@@ -53,11 +56,26 @@ export function PageIntroduction({
   const reopen = () => { setStepIndex(0); setOpen(true); };
 
   useEffect(() => {
+    if (autoOpen && !hasSeenPageIntroduction(storageKey, persistence)) setOpen(true);
+  }, [autoOpen, persistence, storageKey]);
+
+  useEffect(() => {
     if (!open) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeButtonRef.current?.focus();
-    return () => { previous?.focus(); };
+    return () => { previous?.focus({ preventScroll: true }); };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) {
+      previousStep.current = 0;
+      return;
+    }
+    if (previousStep.current === stepIndex) return;
+    previousStep.current = stepIndex;
+    if (dialogRef.current) dialogRef.current.scrollTop = 0;
+    headingRef.current?.focus({ preventScroll: true });
+  }, [open, stepIndex]);
 
   useEffect(() => {
     if (!open) return;
@@ -88,7 +106,7 @@ export function PageIntroduction({
           <button ref={closeButtonRef} className="page-intro-close" type="button" onClick={close} aria-label="稍后查看引导"><X size={18} /></button>
           <div className="page-guide-progress"><span>{String(stepIndex + 1).padStart(2, "0")} / {String(guideSteps.length).padStart(2, "0")}</span><i><b style={{ width: `${((stepIndex + 1) / guideSteps.length) * 100}%` }} /></i></div>
           <span className="page-intro-eyebrow">{step.eyebrow ?? eyebrow}</span>
-          <h2 id={titleId}>{step.title}</h2>
+          <h2 ref={headingRef} id={titleId} tabIndex={-1}>{step.title}</h2>
           <p>{step.description}</p>
           {!!step.points?.length && <ul>{step.points.slice(0, 4).map((point, index) => <li key={point}><b>{String(index + 1).padStart(2, "0")}</b><span>{point}</span></li>)}</ul>}
           <div className="page-guide-actions">

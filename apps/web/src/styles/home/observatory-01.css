@@ -393,7 +393,7 @@
   .home-intro-dialog .page-intro-content li { min-height: 76px; grid-template-columns: 31px 1fr; gap: 9px; padding: 11px 12px; color: #dcebf5; border: 1px solid rgba(140,221,255,.18); background: linear-gradient(135deg,rgba(140,221,255,.06),rgba(181,200,255,.025)); font-size: 12px; line-height: 1.55; }
   .home-intro-dialog .page-intro-content li b { width: 26px; height: 26px; display: grid; place-items: center; color: #071b2a; background: var(--intro-accent); box-shadow: 0 0 12px rgba(140,221,255,.28); }
   .home-intro-dialog .page-intro-enter { min-height: 48px; padding-inline: 22px; color: #061827; border-color: var(--intro-accent); background: var(--intro-accent); box-shadow: 5px 5px 0 rgba(181,200,255,.32),0 0 22px rgba(140,221,255,.14); }
-  .home-intro-dialog .page-intro-enter:hover { color: #061827; background: #c7efff; box-shadow: 2px 2px 0 rgba(181,200,255,.42),0 0 26px rgba(140,221,255,.24); }
+  .home-intro-dialog .page-intro-enter:hover { color: #061827; background: #c7efff; box-shadow: 2px 2px 0 rgba(181,200,255,.42),0 0 26px rgba(140,221,255,.24); transform: none; }
   .home-intro-dialog .page-intro-hint { color: #6e8ca1; }
 
   @keyframes home-spectrum-scan { to { background-position: -220% 0; } }
@@ -450,7 +450,25 @@
     .home-intro-dialog .page-intro-enter { width: 100%; min-height: 44px; }
     .home-intro-dialog .page-intro-hint { width: 100%; margin-top: 12px; text-align: center; font-size: 8px; }
   }
+  @media (max-width: 450px), (max-height: 520px) and (pointer: coarse) {
+    .page-intro-backdrop.home-intro-backdrop {
+      --home-guide-inset: max(10px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+      place-items: center;
+      padding-block: var(--home-guide-inset);
+    }
+    .home-intro-dialog {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+      max-height: calc(100dvh - var(--home-guide-inset) - var(--home-guide-inset));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .home-intro-dialog .home-intro-visual { display: none; }
+    .home-intro-dialog .page-intro-content { padding: 24px 19px 20px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .page-intro-backdrop.home-intro-backdrop, .page-intro-dialog.home-intro-dialog { animation: none; }
     .home-page .home-nav::before,.home-page .home-nav .brand-symbol,.home-physics-atmosphere::before,.home-physics-atmosphere::after,.home-physics-atmosphere .orbit,.home-physics-atmosphere .energy-node,.home-page .eyebrow::after,.home-page .hero-instrument .instrument-grid::before,.home-page .architecture-band::before { animation: none; }
     .home-intro-dialog::before,.home-intro-dialog::after,.home-intro-radar::before,.home-intro-radar .radar-sweep,.home-intro-radar .radar-node,.home-intro-visual > footer i { animation: none; }
   }

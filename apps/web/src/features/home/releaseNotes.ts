@@ -11,6 +11,17 @@ export interface ReleaseNote {
 // even for visitors who dismissed a previous version.
 export const releaseNotes: readonly ReleaseNote[] = [
   {
+    version: "2026.12.12.1",
+    date: "2026-12-12",
+    title: "首页新增作者介绍与展示海报",
+    summary: "每次进入首页都能看到作者介绍和海报。访客可以放大阅读，也可以直接进入实验室。",
+    changes: [
+      "每次打开或返回首页时，自动显示作者介绍和展示海报。关掉后也可点页首的「产品介绍与海报」重新查看。",
+      "海报支持高清放大。介绍里提供作者邮箱和站内反馈入口，欢迎交流使用体验或一起制作虚拟实验。",
+      "首次使用的访客在点「继续体验」后，可以接着看三步使用向导。手机竖屏和横屏都能操作。"
+    ]
+  },
+  {
     version: "2026.12.07.2",
     date: "2026-12-07",
     title: "实验台可以同屏调参，助手跟着装置读数讲",
