@@ -4,6 +4,7 @@ import { highSchoolExperiments } from "@physics-lab/knowledge/high-school";
 import { HIGH_SCHOOL_EXPERIMENTS } from "@physics-lab/physics/high-school";
 import { Link } from "react-router-dom";
 import { HighSchoolHomePage } from "./HighSchoolHomePage";
+import { extensions, opticsPath } from "../wave-optics/topics";
 
 type Slot = { value?: unknown; deps?: readonly unknown[] };
 type Frame = { slots: Slot[]; cursor: number };
@@ -133,8 +134,26 @@ describe("observatory catalogue interactions", () => {
     const app = mount(); app.status("planned");
     expect(app.ids()).toEqual([]);
     expect(text(app.tree)).toContain("当前目录中的实验都已开放");
-    app.click(`查看全部 ${highSchoolExperiments.length} 项实验`);
+    app.click(`查看全部 ${highSchoolExperiments.length + extensions.length} 项实验`);
     expect(app.ids()).toHaveLength(highSchoolExperiments.length);
+    expect(nodes(app.tree).filter(node => node.type === Link && String(node.props.to).startsWith(opticsPath + "/"))).toHaveLength(8);
+  });
+
+  it("finds dedicated wave stations, respects filters and counts the original double slit once", () => {
+    const app = mount();
+    app.click("光学");
+    app.query("光的偏振");
+    expect(text(app.tree)).toContain("双偏振片");
+    expect(text(app.tree)).toContain("三偏振片");
+    expect(text(app.tree)).not.toContain("没有匹配的实验");
+    app.query("光栅 衍射");
+    expect(nodes(app.tree).some(node => node.type === Link && node.props.to === opticsPath + "/grating")).toBe(true);
+    app.status("planned");
+    expect(text(app.tree)).not.toContain("光栅衍射");
+    app.status("ready");
+    app.query("双缝");
+    expect(app.ids()).toEqual(["double-slit"]);
+    expect(nodes(app.tree).some(node => node.props.to === opticsPath + "/double-slit")).toBe(false);
   });
 
   it.each([false, true])("moves the primary entry to the catalogue without a route fragment (reduced motion: %s)", reduced => {

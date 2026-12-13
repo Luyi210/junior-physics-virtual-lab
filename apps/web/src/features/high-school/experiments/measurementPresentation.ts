@@ -1,12 +1,21 @@
 import { formatMeasurement } from './workbench';
 
 type Metric = { key: string; value: number };
+export function fringeSpacingMm(metres: number) {
+  return (metres * 1000).toFixed(2);
+}
+
+// Only the display changes units. Saved records and exported CSV keep their SI schema.
+export function displayUnit(metric: { key: string; unit: string }) {
+  return metric.key === 'fringeSpacing' && metric.unit === 'm' ? 'mm' : metric.unit;
+}
 const flags = new Set(['readingValid', 'objectReadingValid', 'configurationValid', 'overRange', 'periodDefined', 'radiusDefined', 'estimateDefined', 'criticalDefined', 'totalInternalReflection', 'transmissionValid', 'emissionAllowed', 'emitting', 'collisionTimeDefined', 'collisionPredicted', 'collisionWithinWindow', 'collided']);
 export function metricState(metrics: readonly Metric[]) { return Object.fromEntries(metrics.map((metric) => [metric.key, metric.value])); }
 
 /** Undefined quantities stay visibly undefined; a finite serialization placeholder is not a measurement. */
-export function formatMetric(metric: Metric, state: Record<string, number>) {
+export function formatMetric(metric: Metric & { unit?: string }, state: Record<string, number>) {
   if (!Number.isFinite(metric.value)) return '—';
+  if (metric.key === 'fringeSpacing' && metric.unit === 'm') return fringeSpacingMm(metric.value);
   if (flags.has(metric.key)) return metric.value === 1 ? '是' : '否';
   if (metric.key === 'relayOn') return metric.value === 1 ? '开启' : '关闭';
   if (metric.key === 'period' && state.periodDefined === 0) return '无周期';

@@ -3,6 +3,7 @@ import { matchPath, Navigate, Route, Routes, useLocation } from "react-router-do
 import { PhysicsContextLayer } from "../shared/components/PhysicsContextLayer";
 import { HomePage } from "../features/home/HomePage";
 
+const WaveOpticsPage = lazy(() => import("../features/high-school/wave-optics/WaveOpticsPage"));
 const HighSchoolHomePage = lazy(() => import("../features/high-school/pages/HighSchoolHomePage").then((module) => ({ default: module.HighSchoolHomePage })));
 const HighSchoolExperimentPage = lazy(() => import("../features/high-school/pages/HighSchoolExperimentPage").then((module) => ({ default: module.HighSchoolExperimentPage })));
 const HighSchoolProblemPage = lazy(() => import("../features/high-school/problems/HighSchoolProblemPage").then((module) => ({ default: module.HighSchoolProblemPage })));
@@ -75,6 +76,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/guide" element={<Suspense fallback={<PageRouteLoading title="正在打开使用指南" />}><UserGuidePage /></Suspense>} />
+        <Route path="/high-school/wave-optics/:topic?" element={<Suspense fallback={<PageRouteLoading title="正在打开波动光学实验室" />}><WaveOpticsPage /></Suspense>} />
         <Route path="/high-school" element={<Suspense fallback={<PageRouteLoading title="正在打开高中实验室" />}><HighSchoolHomePage /></Suspense>} />
         <Route path="/high-school/problems" element={<Suspense fallback={<PageRouteLoading title="正在绘制物理题目" />}><HighSchoolProblemPage /></Suspense>} />
         <Route path="/high-school/problems/gaokao" element={<Suspense fallback={<PageRouteLoading title="正在打开高考题库" />}><GaokaoProblemBank /></Suspense>} />

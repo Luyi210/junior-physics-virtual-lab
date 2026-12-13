@@ -95,7 +95,7 @@ export function HomeWelcome({ onContinue }: { onContinue: () => void }) {
             </section>
             <dl className="gewu-welcome-assistants">
               <div><dt>初中探索 <span>光光</span></dt><dd>探索光、声、力、电、热和物质。遇到卡点，光光会提示下一步该怎么操作。</dd></div>
-              <div><dt>高中实验 <span>力力</span></dt><dd>在 24 项实验中调参数、看曲线、记读数，再和力力比较条件、分析误差。</dd></div>
+          <div><dt>高中实验 <span>力力</span></dt><dd>探索 24 项教材实验和 8 项波动光学拓展，调参数、读曲线，再和力力讨论发现。</dd></div>
               <div><dt>高考动态题 <span>卡皮巴拉</span></dt><dd>22 组题的 65 个小问可用动画验证判断，卡皮巴拉按当前小问给提示。</dd></div>
             </dl>
           </div>

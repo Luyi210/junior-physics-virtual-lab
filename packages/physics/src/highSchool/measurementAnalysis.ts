@@ -265,9 +265,10 @@ function relationships(id: HighSchoolExperimentId): Relationship[] {
     nextStep: "保持质量、释放高度和恒定阻力比不变，在下落过程保存至少 3 个不同势能减少量；若检验自主读数，请另用纸带的两个内部点和六个位置。"
   }];
   return [{
-    id: "fringe-spacing-distance", title: "近轴条纹间距—屏距：检查模型关系", xAxis: { label: "双缝到屏距离 L", unit: "m" }, yAxis: { label: "近轴条纹间距 Δx", unit: "m" }, controls: controlsExcept(["screenDistance"]),
-    point: (reading) => ({ x: parameter(reading, "screenDistance"), y: metric(reading, "fringeSpacing", "m") }),
-    estimates: (fit, reading) => [value("wavelengthNm", "由近轴关系反推的模型波长", positiveSlope(fit) * parameter(reading, "slitSeparationMm") * 1e6, "nm")],
+    id: "fringe-spacing-distance", title: "近轴条纹间距—屏距：检查模型关系", xAxis: { label: "双缝到屏距离 L", unit: "m" }, yAxis: { label: "近轴条纹间距 Δx", unit: "mm" }, controls: controlsExcept(["screenDistance"]),
+    point: (reading) => ({ x: parameter(reading, "screenDistance"), y: metric(reading, "fringeSpacing", "m") * 1000 }),
+    // Slope in mm/m times d in mm gives micrometres. Convert to nm.
+    estimates: (fit, reading) => [value("wavelengthNm", "由近轴关系反推的模型波长", positiveSlope(fit) * parameter(reading, "slitSeparationMm") * 1000, "nm")],
     conditions: ["固定波长、缝间距和观察位置，只改变屏距，使用近轴关系 Δx≈λL/d。", "保存的 fringeSpacing 本身由模型公式计算；拟合只检查模型关系，不能当作独立测量波长的证据。", "当前记录没有实际亮纹位置与多间隔计数，不能计算真实测量精度或实验误差。"],
     nextStep: "保持波长、缝间距和观察位置不变，记录至少 3 种屏距；若要做独立测量，还需记录亮纹位置及间隔数。"
   }];

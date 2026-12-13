@@ -1,0 +1,18 @@
+.hs-home .hs-wave-index {
+  display: grid; gap: 12px; margin: 16px 0 22px; padding: 18px 20px;
+  background: radial-gradient(ellipse at 100% 0%, #2f659858, transparent 56%), #0c1e32;
+  border: 1px solid #2e516a; border-radius: 16px;
+}
+.hs-home .hs-wave-index a { text-decoration: none; color: #e9f6ff; display: flex; align-items: center; gap: 10px; }
+.hs-home .hs-wave-index > a { font-size: 18px; font-weight: 650; }
+.hs-home .hs-wave-index > a::before {
+  content: ""; width: 42px; height: 20px; border-radius: 10px;
+  background: repeating-radial-gradient(circle at 50%,#071829 0 2px, #5bdac9 3px,#ffcf8a 4px, #775cd3 5px, #081829 6px);
+}
+.hs-home .hs-wave-index > div { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.hs-home .hs-wave-index > div a { color: #b7d8e9; font-size: 14px; min-height: 34px; }
+.hs-home .hs-wave-index a:hover { color: #7df1ef; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 680px) {
+  .hs-home .hs-wave-index > div { display: grid; grid-template-columns: repeat(2,1fr); gap: 0 8px; }
+  .hs-home .hs-wave-index > div a { min-height: 44px; }
+}

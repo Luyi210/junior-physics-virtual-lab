@@ -14,14 +14,18 @@ import { PageIntroduction } from "../../../shared/components/PageIntroduction";
 import "./HighSchoolPages.css";
 import "../styles/HighSchoolTheme.css";
 import "../styles/HighSchoolMobile.css";
+import { extensions, matchesOptics, opticsPath } from "../wave-optics/topics";
+import "../wave-optics/catalog.css";
 import "./HighSchoolHome.css";
 import "./HighSchoolGuide.css";
 
+const totalCount = highSchoolExperiments.length + extensions.length;
 const experimentNumbers = new Map(highSchoolExperiments.map((item, index) => [item.id, String(index + 1).padStart(2, "0")]));
-const volumeCounts = new Map(highSchoolVolumes.map(volume => [volume.id, highSchoolExperiments.filter(item => item.volume === volume.id).length]));
+const volumeCounts = new Map(highSchoolVolumes.map(volume => [volume.id, highSchoolExperiments.filter(item => item.volume === volume.id).length + (volume.id === "elective-1" ? extensions.length : 0)]));
 const normalizeSearch = (value: string) => value.normalize("NFKC").toLocaleLowerCase().trim();
 const searchIndex = new Map(highSchoolExperiments.map(item => [item.id, normalizeSearch([
   item.name, item.chapter, item.learningGoal,
+  item.id === "double-slit" ? "波动光学 光的干涉 杨氏" : "",
   highSchoolVolumes.find(volume => volume.id === item.volume)?.name,
   highSchoolDomains.find(domain => domain.id === item.domain)?.name,
   ...item.variables.independent, ...item.variables.dependent, ...item.variables.controlled,
@@ -35,8 +39,10 @@ export function HighSchoolHomePage() {
   const [query, setQuery] = useState("");
   const searchInput = useRef<HTMLInputElement>(null);
   const openIds = useMemo(() => new Set<string>(HIGH_SCHOOL_EXPERIMENTS.map((item) => item.id)), []);
-  const readyCount = highSchoolExperiments.filter(item => item.status === "ready" && openIds.has(item.id)).length;
+  const readyCount = extensions.length + highSchoolExperiments.filter(item => item.status === "ready" && openIds.has(item.id)).length;
   const searchTerms = useMemo(() => normalizeSearch(query).split(/\s+/u).filter(Boolean), [query]);
+  const opticsMatches = (volume === "all" || volume === "elective-1") && (domain === "all" || domain === "optics") && status !== "planned"
+    ? extensions.filter(item => matchesOptics(item, searchTerms)) : [];
   const experiments = useMemo(() => highSchoolExperiments.filter((item) =>
     (volume === "all" || item.volume === volume) && (domain === "all" || item.domain === domain) &&
     (status === "all" || (status === "ready" ? item.status === "ready" && openIds.has(item.id) : item.status !== "ready" || !openIds.has(item.id))) &&
@@ -85,7 +91,7 @@ export function HighSchoolHomePage() {
           <span className="hs-kicker"><i aria-hidden="true" />高中物理 · 虚拟实验室</span>
           <h1 id="hs-home-title">从宏观宇宙，<br /><em>到微观世界。</em></h1>
           <p>追踪运动，改变场与光。<br />亲手调整条件，用图像与数据回应你的猜想。</p>
-          <div className="hs-cosmic-actions"><button className="hs-button hs-primary" type="button" onClick={exploreCatalog}>探索全部实验<ArrowDown size={18} /></button><Link className="hs-hero-quick-start hs-exam-quick" to="/high-school/problems/gaokao"><BookOpen size={17} aria-hidden="true" />高考压轴题库 <ArrowRight size={16} aria-hidden="true"/></Link><Link className="hs-hero-quick-start hs-problem-link" to="/high-school/problems"><Atom size={18} />题目可视化<ArrowRight size={17} /></Link><Link className="hs-hero-quick-start" to="/high-school/experiments/uniform-acceleration">从小车运动开始<ArrowRight size={17} /></Link></div>
+          <div className="hs-cosmic-actions"><button className="hs-button hs-primary" type="button" onClick={exploreCatalog}>探索全部实验<ArrowDown size={18} /></button><Link className="hs-hero-quick-start hs-exam-quick" to="/high-school/problems/gaokao"><BookOpen size={17} aria-hidden="true" />高考压轴题库 <ArrowRight size={16} aria-hidden="true"/></Link><Link className="hs-hero-quick-start hs-problem-link" to="/high-school/problems"><Atom size={18} />题目可视化<ArrowRight size={17} /></Link><Link className="hs-hero-quick-start" to={opticsPath}>波动光学专区<ArrowRight size={17} /></Link></div>
           <div className="hs-cosmic-count"><strong>{String(readyCount).padStart(2, "0")}</strong><span>项实验已开放<small>{highSchoolVolumes.length} 册教材 · {highSchoolDomains.length} 个物理领域</small></span></div>
         </div>
         <div className="hs-cosmic-observatory"><div className="hs-observatory-frame"><CosmicObservatory /></div></div>
@@ -99,9 +105,13 @@ export function HighSchoolHomePage() {
       <section className="hs-catalog" id="hs-catalog" tabIndex={-1} aria-labelledby="hs-catalog-title">
         <header className="hs-section-heading"><div><span className="hs-kicker"><span className="hs-section-index">02</span>实验目录</span><h2 id="hs-catalog-title">选定问题。<em>开始验证。</em></h2><p>按教材、领域或变量，找到你的下一次探索。</p></div><div className="hs-catalog-search"><div className="hs-search"><Search size={19} aria-hidden="true" /><label className="hs-sr-only" htmlFor="hs-experiment-search">搜索实验</label><input ref={searchInput} id="hs-experiment-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="实验、章节或变量" aria-controls="hs-experiment-results" aria-describedby="hs-search-help" />{query && <button type="button" className="hs-search-clear" aria-label="清除搜索词" onClick={clearSearch}><X size={17} aria-hidden="true" /></button>}</div><span id="hs-search-help">多个关键词用空格分开，如「光学 折射」</span></div></header>
         <HighSchoolRecordScopePanel scope={scope} />
-        <div className="hs-catalog-layout"><aside className="hs-course-filter" aria-label="课程筛选"><span className="hs-filter-caption"><BookOpen size={15} />教材册别</span><div className="hs-volume-list"><button type="button" className={volume === "all" ? "is-active" : ""} aria-pressed={volume === "all"} onClick={() => setVolume("all")}><span>全部课程</span><small>{highSchoolExperiments.length}</small></button>{highSchoolVolumes.map((item) => <button key={item.id} type="button" className={volume === item.id ? "is-active" : ""} aria-pressed={volume === item.id} onClick={() => setVolume(item.id)}><span>{item.name}</span><small>{volumeCounts.get(item.id)}</small></button>)}</div><div className="hs-filter-note"><span className="hs-home-note-rule" /><h3>先实验，再归纳。</h3><p>{readyCount} 项实验已开放。装置、读数和图像来自同一物理模型，适用条件与模型边界在实验中说明。</p><span>虚拟探究 · 不代替实体操作</span></div></aside>
-          <div className="hs-catalog-content"><div className="hs-domain-filter" role="group" aria-label="物理领域"><button type="button" className={domain === "all" ? "is-active" : ""} aria-pressed={domain === "all"} onClick={() => setDomain("all")}>全部领域</button>{highSchoolDomains.map((item) => <button type="button" key={item.id} data-domain={item.id} className={domain === item.id ? "is-active" : ""} aria-pressed={domain === item.id} onClick={() => setDomain(item.id)}><i aria-hidden="true" />{item.name}</button>)}</div><div className="hs-result-heading"><div><p role="status" aria-live="polite" aria-atomic="true">{filtered ? "匹配" : "全部"} <b>{experiments.length}</b> 项实验</p>{filtered && <button type="button" onClick={resetFilters}>重置全部</button>}</div><label><span className="hs-sr-only">开放状态</span><select value={status} onChange={(event) => setStatus(event.target.value as typeof status)}><option value="all">全部状态</option><option value="ready">已开放</option><option value="planned">筹备中</option></select></label></div>
+        <div className="hs-catalog-layout"><aside className="hs-course-filter" aria-label="课程筛选"><span className="hs-filter-caption"><BookOpen size={15} />教材册别</span><div className="hs-volume-list"><button type="button" className={volume === "all" ? "is-active" : ""} aria-pressed={volume === "all"} onClick={() => setVolume("all")}><span>全部课程</span><small>{totalCount}</small></button>{highSchoolVolumes.map((item) => <button key={item.id} type="button" className={volume === item.id ? "is-active" : ""} aria-pressed={volume === item.id} onClick={() => setVolume(item.id)}><span>{item.name}</span><small>{volumeCounts.get(item.id)}</small></button>)}</div><div className="hs-filter-note"><span className="hs-home-note-rule" /><h3>先实验，再归纳。</h3><p>{readyCount} 项实验已开放。装置、读数和图像来自同一物理模型，适用条件与模型边界在实验中说明。</p><span>虚拟探究 · 不代替实体操作</span></div></aside>
+          <div className="hs-catalog-content"><div className="hs-domain-filter" role="group" aria-label="物理领域"><button type="button" className={domain === "all" ? "is-active" : ""} aria-pressed={domain === "all"} onClick={() => setDomain("all")}>全部领域</button>{highSchoolDomains.map((item) => <button type="button" key={item.id} data-domain={item.id} className={domain === item.id ? "is-active" : ""} aria-pressed={domain === item.id} onClick={() => setDomain(item.id)}><i aria-hidden="true" />{item.name}</button>)}</div><div className="hs-result-heading"><div><p role="status" aria-live="polite" aria-atomic="true">{filtered ? "匹配" : "全部"} <b>{experiments.length + opticsMatches.length}</b> 项实验</p>{filtered && <button type="button" onClick={resetFilters}>重置全部</button>}</div><label><span className="hs-sr-only">开放状态</span><select value={status} onChange={(event) => setStatus(event.target.value as typeof status)}><option value="all">全部状态</option><option value="ready">已开放</option><option value="planned">筹备中</option></select></label></div>
             {filtered && <div className="hs-active-filters" role="group" aria-label="当前筛选条件">{filters.map(filter => <button key={filter.key} type="button" onClick={filter.clear} aria-label={`移除筛选：${filter.label}`}><span>{filter.label}</span><X size={14} aria-hidden="true" /></button>)}</div>}
+            {opticsMatches.length > 0 && <nav className="hs-wave-index" aria-label="波动光学拓展实验" id={experiments.length ? undefined : "hs-experiment-results"}>
+              <Link to={opticsPath}>波动光学专区 <ArrowRight size={17}/></Link>
+              <div>{opticsMatches.map(item => <Link key={item.id} to={opticsPath + "/" + item.id}>{item.title}</Link>)}</div>
+            </nav>}
             {experiments.length ? <SpatialExperimentGallery>{experiments.map((item) => {
               const ready = item.status === "ready" && openIds.has(item.id);
               const domainName = highSchoolDomains.find(entry => entry.id === item.domain)?.name;
@@ -110,7 +120,7 @@ export function HighSchoolHomePage() {
                 <div className="hs-card-body"><div className="hs-card-topline"><span className="hs-card-volume">{highSchoolVolumes.find((entry) => entry.id === item.volume)?.name}</span><span className={`hs-availability${ready ? " is-ready" : ""}`}><i aria-hidden="true" />{ready ? "已开放" : "筹备中"}</span></div><h3>{item.name}</h3><p>{item.learningGoal}</p><small className="hs-card-chapter">{item.chapter}</small></div>
                 <footer>{ready ? <Link to={`/high-school/experiments/${item.id}`} aria-label={`进入${item.name}`}>进入实验<ArrowRight size={18} /></Link> : <span>实验装置筹备中</span>}<small>{domainName}</small></footer>
               </article>;
-            })}</SpatialExperimentGallery> : <div className="hs-empty" id="hs-experiment-results"><div className="hs-empty-orbit" aria-hidden="true"><Search size={28} /></div><h3>没有匹配的实验</h3><p>{status === "planned" && readyCount === highSchoolExperiments.length ? "当前目录中的实验都已开放，可以切回已开放实验继续探索。" : "试着移除一项筛选，或换一个实验名称、章节、变量。"}</p><div className="hs-empty-actions">{searchTerms.length > 0 && <button className="hs-button" type="button" onClick={clearSearch}>仅清除搜索词</button>}<button className="hs-button hs-primary" type="button" onClick={resetFilters}>查看全部 {highSchoolExperiments.length} 项实验<ArrowRight size={16} /></button></div></div>}
+            })}</SpatialExperimentGallery> : opticsMatches.length ? null : <div className="hs-empty" id="hs-experiment-results"><div className="hs-empty-orbit" aria-hidden="true"><Search size={28} /></div><h3>没有匹配的实验</h3><p>{status === "planned" && readyCount === totalCount ? "当前目录中的实验都已开放，可以切回已开放实验继续探索。" : "试着移除一项筛选，或换一个实验名称、章节、变量。"}</p><div className="hs-empty-actions">{searchTerms.length > 0 && <button className="hs-button" type="button" onClick={clearSearch}>仅清除搜索词</button>}<button className="hs-button hs-primary" type="button" onClick={resetFilters}>查看全部 {totalCount} 项实验<ArrowRight size={16} /></button></div></div>}
           </div>
         </div>
       </section>

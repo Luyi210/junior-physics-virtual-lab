@@ -14,7 +14,10 @@ import { PrecisionReadingPractice } from "../components/PrecisionReadingPractice
 import { InquiryGuide } from "../components/InquiryGuide";
 import { LifeConnectionCard } from "../components/LifeConnectionCard";
 import { expandedProtocols } from "../experiments/expandedProtocols";
-import { ExperimentPlaybackStatus, WorkbenchNavigation } from "../components/WorkbenchChrome";
+import { ExperimentPlaybackStatus, WorkbenchNavigation, scrollToWorkbenchSection } from "../components/WorkbenchChrome";
+import { CollisionFocus } from "../components/focus/CollisionFocus";
+import { InterferenceFocus } from "../components/focus/InterferenceFocus";
+import { PhotoelectricFocus } from "../components/focus/PhotoelectricFocus";
 import { CollisionLearningPanel } from "../components/flagship/CollisionLearningPanel";
 import { RefractionLearningPanel } from "../components/flagship/RefractionLearningPanel";
 import { MultimeterControlPanel } from "../components/flagship/MultimeterControlPanel";
@@ -34,7 +37,7 @@ import { HighSchoolRecordScopePanel } from "../components/HighSchoolRecordScopeP
 import { HighSchoolClassroomPanel } from "../components/HighSchoolClassroomPanel";
 import { LegacyHighSchoolRecords } from "../components/LegacyHighSchoolRecords";
 import { measurementColumns, measurementColumnKey, savedMetric, createTrajectory, formatMeasurement, formatParameterValue, measurementsToCsv, sceneDescriptions } from "../experiments/workbench";
-import { formatMetric, metricState } from "../experiments/measurementPresentation";
+import { displayUnit, formatMetric, metricState } from "../experiments/measurementPresentation";
 import { getScopedMeasurementStore } from "../experiments/measurementStorage";
 import { useExperimentClock } from "../experiments/useExperimentClock";
 import { defaultPlaybackSpeed, physicalPlaybackRate, PLAYBACK_SPEEDS } from "../experiments/playbackSpeed";
@@ -44,6 +47,7 @@ import "./HighSchoolPages.css";
 import "../styles/HighSchoolTheme.css";
 import "../styles/HighSchoolMobile.css";
 import "./HighSchoolWorkbench.css";
+import "../components/focus/FocusStage.css";
 
 // A physical y quantity can appear against more than one x quantity.
 function seriesIdentity(series: { key: string; xKey: string }) {
@@ -74,7 +78,11 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
   const [clockResetToken, setClockResetToken] = useState(0);
   const simulation = useMemo(() => simulateHighSchoolExperiment(id, parameters, clock.time, capacitorHistory), [id, parameters, clock.time, capacitorHistory]);
   const trajectory = useMemo(() => createTrajectory(id, parameters, initial.durationSeconds), [id, parameters, initial.durationSeconds]);
-  const [seriesId, setSeriesId] = useState(() => initial.series[0] ? seriesIdentity(initial.series[0]) : "");
+  const [seriesId, setSeriesId] = useState(() => {
+    const preferred = id === "photoelectric-effect" ? "current" : id === "momentum-conservation" ? "kineticEnergy" : "";
+    const series = initial.series.find(item => item.key === preferred) ?? initial.series[0];
+    return series ? seriesIdentity(series) : "";
+  });
   const [measurementStore] = useState(() => getScopedMeasurementStore(id, scope.key));
   const [measurementSnapshot, setMeasurementSnapshot] = useState(() => measurementStore.read());
   const records = measurementSnapshot.records;
@@ -99,7 +107,8 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
       return "observatory";
     }
   });
-  const [quickCockpit, setQuickCockpit] = useState(true);
+  const focused = id === "momentum-conservation" || id === "double-slit" || id === "photoelectric-effect";
+  const [quickCockpit, setQuickCockpit] = useState(!focused);
   const toggleHsSurface = () => {
     setHsSurface((prev) => {
       const next = prev === "observatory" ? "daylight" : "observatory";
@@ -236,7 +245,19 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  return <div className="hs-page hs-experiment-page hs-lab-theme hs-cosmic-theme hs-carbon-suite" data-hs-surface={hsSurface}><HighSchoolHeader experiment />
+  const focusProps = { parameters, simulation, onChange: changeParameters };
+  const manualPanel = (id === "pendulum" || id === "double-slit") && (
+    <ManualMeasurementPanel experimentId={id} parameters={parameters} timeSeconds={clock.time}
+      simulation={simulation} clockRunning={clock.running} resetToken={clockResetToken}
+      onClockToggle={toggleClock} onClockStep={clock.step} onRecordsChange={setManualRecords}
+      scopeKey={scope.key} recordWritable={scope.canWrite} canWrite={canWrite} canRead={canRead} />
+  );
+  function showRuler() {
+    const ruler = document.getElementById("hs-fringe-ruler");
+    if (ruler instanceof HTMLDetailsElement) ruler.open = true;
+    scrollToWorkbenchSection("hs-fringe-ruler");
+  }
+  return <div className="hs-page hs-experiment-page hs-lab-theme hs-cosmic-theme hs-carbon-suite" data-hs-surface={hsSurface} data-focus-lab={focused}><HighSchoolHeader experiment />
     <main className="hs-workbench">
       <div className="hs-breadcrumb"><Link to="/high-school">实验目录</Link><span>/</span><span>{highSchoolVolumes.find((volume) => volume.id === catalog?.volume)?.name}</span><span>/</span><span>{definition.field}</span></div>
       <header className="hs-experiment-heading">
@@ -259,6 +280,18 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
           <button className="hs-button hs-carbon-export" type="button" onClick={exportCsv} disabled={!records.length}><Download size={15} />导出 CSV</button>
         </div>
       </header>
+      {id === "momentum-conservation" && <CollisionFocus {...focusProps}
+        key={[parameters.mass1, parameters.mass2, parameters.velocity1, parameters.velocity2, parameters.separation].join("/")}
+        running={clock.running} onToggle={toggleClock} onReset={resetClock} onSeek={clock.seek} speed={playbackSpeed} />}
+      {id === "photoelectric-effect" && <PhotoelectricFocus {...focusProps} />}
+      {id === "double-slit" && <>
+        <InterferenceFocus {...focusProps} onMeasure={showRuler} records={manualRecords} />
+        <Link className="hs-button" to="/high-school/wave-optics/double-slit">波动光学专区 · 对照光强曲线</Link>
+        <details className="hs-prelab-guide" id="hs-fringe-ruler">
+          <summary>用毫米尺定位亮纹、测量波长<ChevronDown size={16}/></summary>
+          {manualPanel}
+        </details>
+      </>}
       <HighSchoolRecordScopePanel scope={scope} />
       <HighSchoolClassroomPanel experimentId={id} scope={scope} />
       <WorkbenchNavigation />
@@ -386,7 +419,7 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
           {notice && <p className="hs-record-notice" role="status"><Check size={15} />{notice}</p>}
           {storageError && <div className="hs-storage-error" role="alert"><p>浏览器本机记录读取或保存异常。当前页面的读数仍在，请先导出 CSV，避免刷新后丢失。</p><button className="hs-button" type="button" onClick={retrySavingMeasurements} disabled={!scope.canWrite}>重试本机保存</button></div>}
           {confirmClear && scope.canWrite && <div className="hs-clear-confirm"><span>清空当前实验的 {records.length} 条本机记录？</span><button type="button" onClick={clearMeasurements}>确认清空</button><button type="button" onClick={() => setConfirmClear(false)}>保留记录</button></div>}
-          {records.length ? <div className="hs-table-scroll" tabIndex={0} aria-label="可横向滚动的实验记录表"><table><thead><tr><th scope="col">序号</th><th scope="col">时间 / s</th>{recordMetrics.map((metric) => <th key={measurementColumnKey(metric)} scope="col">{metric.label}{metric.unit && <small>{metric.unit}</small>}</th>)}<th scope="col">实验条件</th></tr></thead><tbody>{records.map((record, index) => <tr key={record.id}><th scope="row">{String(index + 1).padStart(2, "0")}</th><td>{formatMeasurement(record.timeSeconds)}</td>{recordMetrics.map((metric) => <td key={measurementColumnKey(metric)}>{formatMetric({ key: metric.key, value: savedMetric(record, metric)?.value ?? NaN }, metricState(record.metrics))}</td>)}<td><details><summary>查看条件</summary><dl>{definition.parameters.map((parameter) => <div key={parameter.key}><dt>{parameter.label}</dt><dd>{formatParameterValue(parameter, record.parameters[parameter.key])} {parameter.unit}</dd></div>)}</dl>{record.capacitorHistory && <CapacitorHistoryDetails history={record.capacitorHistory} timeSeconds={record.timeSeconds} />}</details></td></tr>)}</tbody></table></div> : <div className="hs-records-empty"><BookOpen size={24} /><div><h3>尚无实验记录</h3><p>调节条件或播放实验后，点击上方“记录当前数据”即可生成对照表。</p></div><button type="button" disabled={!scope.canWrite || retainedRecordCount >= 120 || !validInstrumentReading} onClick={recordMeasurement}>记录第一组<ArrowRight size={15} /></button></div>}
+          {records.length ? <div className="hs-table-scroll" tabIndex={0} aria-label="可横向滚动的实验记录表"><table><thead><tr><th scope="col">序号</th><th scope="col">时间 / s</th>{recordMetrics.map((metric) => <th key={measurementColumnKey(metric)} scope="col">{metric.label}{metric.unit && <small>{displayUnit(metric)}</small>}</th>)}<th scope="col">实验条件</th></tr></thead><tbody>{records.map((record, index) => <tr key={record.id}><th scope="row">{String(index + 1).padStart(2, "0")}</th><td>{formatMeasurement(record.timeSeconds)}</td>{recordMetrics.map((metric) => <td key={measurementColumnKey(metric)}>{formatMetric({ key: metric.key, unit: metric.unit, value: savedMetric(record, metric)?.value ?? NaN }, metricState(record.metrics))}</td>)}<td><details><summary>查看条件</summary><dl>{definition.parameters.map((parameter) => <div key={parameter.key}><dt>{parameter.label}</dt><dd>{formatParameterValue(parameter, record.parameters[parameter.key])} {parameter.unit}</dd></div>)}</dl>{record.capacitorHistory && <CapacitorHistoryDetails history={record.capacitorHistory} timeSeconds={record.timeSeconds} />}</details></td></tr>)}</tbody></table></div> : <div className="hs-records-empty"><BookOpen size={24} /><div><h3>尚无实验记录</h3><p>调节条件或播放实验后，点击上方“记录当前数据”即可生成对照表。</p></div><button type="button" disabled={!scope.canWrite || retainedRecordCount >= 120 || !validInstrumentReading} onClick={recordMeasurement}>记录第一组<ArrowRight size={15} /></button></div>}
         </section>
       </div>
 
@@ -400,7 +433,7 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
       </div>
 
       {recovery && <MeasurementRecoveryPanel records={recovery.records} definition={definition} reviewToken={recovery.reviewToken} writable={scope.canWrite} onExport={exportRecoveryCsv} onRecover={recoverMeasurements} />}
-      {(id === "pendulum" || id === "double-slit") && <ManualMeasurementPanel experimentId={id} parameters={parameters} timeSeconds={clock.time} simulation={simulation} clockRunning={clock.running} resetToken={clockResetToken} onClockToggle={toggleClock} onClockStep={clock.step} onRecordsChange={setManualRecords} scopeKey={scope.key} recordWritable={scope.canWrite} canWrite={canWrite} canRead={canRead} />}
+      {id === "pendulum" && manualPanel}
       {id === "mechanical-energy" && <MechanicalEnergyMeasurementPanel parameters={parameters} timeSeconds={clock.time} simulation={simulation} clockRunning={clock.running} resetToken={clockResetToken} onClockToggle={toggleClock} onClockStep={clock.step} onRecordsChange={setManualRecords} scopeKey={scope.key} recordWritable={scope.canWrite} canWrite={canWrite} canRead={canRead} />}
       <MeasurementAnalysisPanel experimentId={id} records={records} />
       <LegacyHighSchoolRecords definition={definition} />

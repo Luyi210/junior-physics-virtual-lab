@@ -209,6 +209,8 @@ describe("physical meaning and controlled comparisons", () => {
     const records = [0.5, 1, 2].map((screenDistance) => sample("double-slit", { wavelengthNm: 550, slitSeparationMm: 0.25, screenDistance }));
     const group = analyzeHighSchoolMeasurements("double-slit", records).groups[0]!;
     expect(group.status).toBe("ready");
+    expect(group.yAxis.unit).toBe("mm");
+    expect(group.points.find(point => point.x === 1)?.y).toBeCloseTo(2.2, 10);
     expect(estimate(group, "wavelengthNm")).toBeCloseTo(550, 10);
     expect(group.conditions.join(" ")).toContain("不能当作独立测量波长的证据");
     const mixed = analyzeHighSchoolMeasurements("double-slit", [...records, sample("double-slit", { wavelengthNm: 600 }), sample("double-slit", { slitSeparationMm: 0.3 }), sample("double-slit", { screenPositionMm: 1 })]);

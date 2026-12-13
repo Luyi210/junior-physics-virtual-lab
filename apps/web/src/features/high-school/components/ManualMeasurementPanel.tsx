@@ -1,6 +1,6 @@
 import { memo, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import { Check, ChevronDown, Download, Pause, Play, Plus, RotateCcw, Ruler, SkipForward, Square, Timer, Trash2 } from "lucide-react";
-import { assessDoubleSlitScreen, calculateDoubleSlitPositionMeasurement, calculatePendulumTimingMeasurement, HIGH_SCHOOL_EXPERIMENTS, MANUAL_SCREEN_RESOLUTION_MM, MANUAL_TIME_RESOLUTION_SECONDS, quantizeManualScreenPositionMm, quantizeManualTimeSeconds, simulateHighSchoolExperiment, type HighSchoolSimulation, type ManualMeasurementResult } from "@physics-lab/physics/high-school";
+import { wavelengthToVisibleHex, assessDoubleSlitScreen, calculateDoubleSlitPositionMeasurement, calculatePendulumTimingMeasurement, HIGH_SCHOOL_EXPERIMENTS, MANUAL_SCREEN_RESOLUTION_MM, MANUAL_TIME_RESOLUTION_SECONDS, quantizeManualScreenPositionMm, quantizeManualTimeSeconds, simulateHighSchoolExperiment, type HighSchoolSimulation, type ManualMeasurementResult } from "@physics-lab/physics/high-school";
 import { formatMeasurement } from "../experiments/workbench";
 import { useManualMeasurements, type ManualMeasurementRecord } from "../experiments/useManualMeasurements";
 import { beginVirtualTiming, isManualReadingRecorded, manualObservationConditionKey, manualReadingSignature, observeVirtualTiming, type VirtualTimingRun } from "./manualInstrumentState";
@@ -177,7 +177,7 @@ function DoubleSlitManualInstrument({ parameters, timeSeconds, simulation, onSav
   function restartReading() { observation.restart(); setPositions({ left: "", right: "" }); setIntervalCount(""); setActiveMarker("left"); setNotice("已开始下一次读尺。请重新定位和计数；即使读数相同，这次观察也可独立记录，历史档案保留。"); }
   return <div className="hs-manual-instrument"><div className="hs-manual-observation">
     <div className="hs-manual-screen-toolbar"><div role="group" aria-label="选择要定位的亮纹标记"><button type="button" aria-pressed={activeMarker === "left"} onClick={() => setActiveMarker("left")}>定位 A · 左亮纹</button><button type="button" aria-pressed={activeMarker === "right"} onClick={() => setActiveMarker("right")}>定位 B · 右亮纹</button></div><span>点击或拖动屏幕，移动所选标记</span></div>
-    <ManualDoubleSlitScreen points={intensity?.points ?? []} left={left} right={right} activeMarker={activeMarker} onPosition={setPosition} />
+    <ManualDoubleSlitScreen color={wavelengthToVisibleHex(parameters.wavelengthNm)} points={intensity?.points ?? []} left={left} right={right} activeMarker={activeMarker} onPosition={setPosition} />
     {!screenCapability.canMeasureFringeSpacing && <p className="hs-manual-instrument-notice" role="status">当前可见屏区不足两条亮纹，暂不能完成这项读尺。请减小屏距 L 或增大缝间距 d，再重新定位。</p>}
     <p className="hs-manual-resolution">位置显示间隔 {MANUAL_SCREEN_RESOLUTION_MM} mm。也可用下方滑块方向键逐格移动；屏幕不会自动吸附到理论亮纹。</p>
     <button type="button" className="hs-button hs-manual-restart" onClick={restartReading}><RotateCcw size={14} aria-hidden="true" />开始下一次读尺</button>
@@ -189,10 +189,10 @@ function DoubleSlitManualInstrument({ parameters, timeSeconds, simulation, onSav
   </div></div>;
 }
 
-const ManualDoubleSlitScreen = memo(function ManualDoubleSlitScreen({ points, left, right, activeMarker, onPosition }: { points: HighSchoolSimulation["series"][number]["points"]; left: number | null; right: number | null; activeMarker: "left" | "right"; onPosition: (marker: "left" | "right", position: number) => void }) {
+const ManualDoubleSlitScreen = memo(function ManualDoubleSlitScreen({ color, points, left, right, activeMarker, onPosition }: { color: string; points: HighSchoolSimulation["series"][number]["points"]; left: number | null; right: number | null; activeMarker: "left" | "right"; onPosition: (marker: "left" | "right", position: number) => void }) {
   const screenId = useId();
   const drag = useRef<{ pointerId: number; marker: "left" | "right" } | null>(null);
-  const gradient = useMemo(() => <linearGradient id={screenId} x1="0" x2="1" y1="0" y2="0">{points.map((point, index) => <stop key={index} offset={`${(point.x + 20) / 40 * 100}%`} stopColor="#eacb89" stopOpacity={.03 + Math.max(0, Math.min(1, point.y)) * .97} />)}</linearGradient>, [points, screenId]);
+  const gradient = useMemo(() => <linearGradient id={screenId} x1="0" x2="1" y1="0" y2="0">{points.map((point, index) => <stop key={index} offset={`${(point.x + 20) / 40 * 100}%`} stopColor={color} stopOpacity={.03 + Math.max(0, Math.min(1, point.y)) * .97} />)}</linearGradient>, [color, points, screenId]);
   function locate(event: PointerEvent<SVGSVGElement>, marker: "left" | "right") {
     const transform = event.currentTarget.getScreenCTM();
     if (!transform) return;

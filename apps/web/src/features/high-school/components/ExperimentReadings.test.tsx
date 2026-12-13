@@ -18,6 +18,16 @@ function presented(simulation: HighSchoolSimulation) {
 }
 
 describe('current readings preserve the complete model metric set', () => {
+  it('shows the halved fringe spacing in millimetres while retaining SI values for stored records', () => {
+    const wide = model('double-slit', { slitSeparationMm: .25 });
+    const narrow = model('double-slit', { slitSeparationMm: .50 });
+    expect(presented(wide).value('fringeSpacing')).toBe('3.30mm');
+    expect(presented(narrow).value('fringeSpacing')).toBe('1.65mm');
+    expect(narrow.metrics.find(item => item.key === 'fringeSpacing')).toMatchObject({
+      value: expect.closeTo(.00165, 9), unit: 'm'
+    });
+  });
+
   it.each(HIGH_SCHOOL_EXPERIMENTS.map(item => item.id))('%s exposes every value or explicit validity marker, including the disclosure rows', id => {
     const simulation = model(id), view = presented(simulation);
     expect(view.rows).toHaveLength(simulation.metrics.length);
