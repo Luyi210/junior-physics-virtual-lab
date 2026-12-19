@@ -1,7 +1,7 @@
 import { wavelengthToVisibleHex } from "@physics-lab/physics/high-school/electricityOptics";
 import { polarized, reflective, transmission, type OpticalSettings, type WaveKind } from "@physics-lab/physics/high-school/waveOptics";
 import { detector, lens, mount, rail, rim, source } from "./hardware";
-import { brass, disc, glass, graphite, ramp, steel, type Point, View } from "./projection";
+import { brass, disc, glass, graphite, ramp, steel, type Point, View } from "../../instruments/projection";
 
 export function beamColor(id:WaveKind, p:OpticalSettings) {
   return polarized(id) ? "#9deaff" : p.rgb ? "#fff9e4" : wavelengthToVisibleHex(p.wavelengthNm);

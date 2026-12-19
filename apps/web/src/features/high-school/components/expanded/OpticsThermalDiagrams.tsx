@@ -2,7 +2,7 @@ import { RefractionDiagram } from '../flagship/RefractionDiagram';
 import { Action, Arrow, DiagramFrame, Readout } from './DiagramPrimitives';
 import type { ExpandedSceneProps } from './expandedSceneTypes';
 import { formatMeasurement } from '../../experiments/workbench';
-import { wavelengthToVisibleHex } from '@physics-lab/physics/high-school';
+import { incidentLight } from '../../experiments/photoelectricLight';
 
 export function OpticsThermalDiagram({ experimentId: id, parameters: p, simulation, onChange }: ExpandedSceneProps) {
   const s = simulation.state;
@@ -28,7 +28,7 @@ export function OpticsThermalDiagram({ experimentId: id, parameters: p, simulati
       <Action x={220} y={314} label="压入 5 mL" onClick={onChange && (() => onChange({ volumeMl: Math.max(10, p.volumeMl - 5) }))} /><Action x={440} y={314} label="拉出 5 mL" onClick={onChange && (() => onChange({ volumeMl: Math.min(100, p.volumeMl + 5) }))} />
     </DiagramFrame>;
   }
-  const beamColor = wavelengthToVisibleHex(299792.458 / Math.max(1, p.frequencyTHz));
+  const beamColor = incidentLight(p.frequencyTHz).color;
   return <DiagramFrame title="光电管与可调收集电压" description="电子点为发射/收集状态示意；遏止电压遵循爱因斯坦方程，正向电压加速使电流平滑趋近饱和">
     <rect x="205" y="91" width="315" height="167" rx="73" fill="#e2e9db" stroke="#789170" strokeWidth="2" /><path d="M260 126v96M462 136v76" stroke="#5d7957" strokeWidth="9" />
     <rect x="64" y="66" width="65" height="43" rx="7" fill="#4b6d4e" /><text x="97" y="133" textAnchor="middle">单色光源</text>

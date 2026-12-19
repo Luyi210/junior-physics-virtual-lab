@@ -59,6 +59,13 @@ export function createTrajectory(id: HighSchoolExperimentId, parameters: Record<
 export function positionExtent(simulation: HighSchoolSimulation) {
   const position = simulation.series.find((series) => /position|displacement/.test(series.key));
   const values = [0, simulation.state.position ?? 0, ...(position?.points.map((point) => point.y) ?? [])];
+  // The instant of reversal can lie between two plotted samples. Include
+  // that extremum from the outset so the track stays still at the turn.
+  const v0 = simulation.series.find(series => series.key === "velocity")?.points[0]?.y;
+  if (v0 && simulation.state.acceleration) {
+    const stop = -v0 / simulation.state.acceleration;
+    if (stop > 0 && stop < simulation.durationSeconds) values.push(v0 * stop / 2);
+  }
   const low = Math.min(...values);
   return { low, high: Math.max(low + 1, ...values) };
 }

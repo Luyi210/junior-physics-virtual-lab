@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { createCapacitorHistory, defaultHighSchoolParameters, HIGH_SCHOOL_EXPERIMENTS, simulateHighSchoolExperiment } from '@physics-lab/physics/high-school';
+import { pinReading } from "../instruments/comparison";
+import { InstrumentReadings } from "../instruments/InstrumentReadings";
+import { InstrumentBench } from "../instruments/InstrumentBench";
 import { ExperimentViewport } from './ExperimentViewport';
 import { ExperimentDiagram2D, type ExperimentSceneProps } from './ExperimentDiagram2D';
 import { PendulumDiagram } from './flagship/PendulumDiagram';
@@ -95,6 +98,54 @@ describe('view-only controls and operable fallback', () => {
     expect(diagram.props.onCapacitorModeChange).toBe(props.onCapacitorModeChange);
     expect(props.onParametersChange).not.toHaveBeenCalled();
     expect(props.onCapacitorModeChange).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('shows one pinned reading across views and leaves the model untouched (mobile: %s)', mobile => {
+    screen(mobile);
+    vi.stubGlobal('document', { createElement: () => ({ getContext: (kind: string) =>
+      kind === '2d' ? { roundRect: vi.fn() } : { getExtension: () => null } }) });
+    const props = { ...scene(), experimentId: 'pendulum' as const, bench: { running:false, toggle:vi.fn(), seek:vi.fn() } };
+    const app = mount(ExperimentViewport, props), pinned = pinReading(props);
+    const bench = () => nodes(app.tree).find(node => node.type === InstrumentBench)!;
+    const views = () => bench().props.views as ReactNode;
+    const readings = () => nodes(app.tree).find(node => node.type === InstrumentReadings)!;
+    fire(bench(), 'setReference', pinned);
+    app.render();
+    fire(button(views(), '自由三维'));
+    app.render();
+    expect(readings().props.reference).toBe(pinned);
+    expect(activeThree(app.tree).props.showLabels).toBe(false);
+    expect(activeThree(app.tree).props.simulation).toBe(props.simulation);
+    fire(button(app.tree, '标注'));
+    app.render();
+    expect(activeThree(app.tree).props.showLabels).toBe(true);
+    fire(button(app.tree, '二维示意'));
+    app.render();
+    expect(readings().props.reference).toBe(pinned);
+    expect(fallbackDiagram(app.tree).props.simulation).toBe(props.simulation);
+    fire(button(app.tree, '立体实验台'));
+    app.render();
+    expect(bench().props.reference).toBe(pinned);
+    expect(props.bench.seek).not.toHaveBeenCalled();
+    expect(props.onParametersChange).not.toHaveBeenCalled();
+  });
+
+  it('can use a projected bench without WebGL and preserves readings if the surface fails', () => {
+    screen(true);
+    vi.stubGlobal('document', { createElement: () => ({ getContext: (kind: string) =>
+      kind === '2d' ? { roundRect: vi.fn() } : null }) });
+    const props = { ...scene(), bench: { running:false, toggle:vi.fn(), seek:vi.fn() } };
+    const app = mount(ExperimentViewport, props);
+    const bench = nodes(app.tree).find(node => node.type === InstrumentBench)!;
+    expect(bench).toBeDefined();
+    expect((bench.props.lab as ExperimentSceneProps).simulation).toBe(props.simulation);
+    expect(activeThree(app.tree)).toBeUndefined();
+    fire(bench, 'onFailure');
+    app.render();
+    expect(fallbackDiagram(app.tree).props.simulation).toBe(props.simulation);
+    expect(content(app.tree)).toContain('立体实验台暂时无法显示');
+    expect(props.bench.seek).not.toHaveBeenCalled();
+    expect(props.onParametersChange).not.toHaveBeenCalled();
   });
 
   it('keeps default mobile pendulum operations usable before requesting any 3D view', () => {

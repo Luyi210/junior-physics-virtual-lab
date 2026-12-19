@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from "react";
-import { wavelengthToVisibleHex } from "@physics-lab/physics/high-school";
+import { incidentLight } from "../../experiments/photoelectricLight";
 import { formatMeasurement } from "../../experiments/workbench";
 import { Dial, FocusStage, Illustration, type FocusProps } from "./FocusStage";
 
@@ -7,9 +7,7 @@ function Phototube({ simulation, parameters: p }: FocusProps) {
   const glass = useId();
   const metal = useId();
   const s = simulation.state;
-  const wavelength = 299792.458 / p.frequencyTHz;
-  const band = wavelength < 380 ? "紫外" : wavelength > 750 ? "红外" : "可见";
-  const color = band === "可见" ? wavelengthToVisibleHex(wavelength) : band === "红外" ? "#ff7959" : "#b497ff";
+  const {band,color} = incidentLight(p.frequencyTHz);
   const lit = p.opticalPowerMilliwatts > 0;
   const collecting = s.current > 0;
   const status = !lit ? "光源关闭" : !s.emitting ? "无电子逸出" : collecting ? "有电子到达收集极" : "电子折返，电流为零";

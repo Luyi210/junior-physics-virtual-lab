@@ -2,7 +2,7 @@ import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent, type Point
 import { Axis3D, ChevronRight, Rotate3D, Scan, ScanLine } from "lucide-react";
 import { polarized, reflective, type OpticalSettings, type WaveKind } from "@physics-lab/physics/high-school/waveOptics";
 import { paintField } from "./lightField";
-import { View } from "./bench/projection";
+import { View } from "../instruments/projection";
 import { beamColor, renderBench } from "./bench/optics";
 import "./OpticalBench.css";
 

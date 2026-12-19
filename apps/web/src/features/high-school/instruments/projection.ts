@@ -1,8 +1,9 @@
-// Orthographic camera looking down and along the optical rail. X is the
-// optical axis, Y points up, Z runs across the table. Projecting the few
+// Orthographic camera looking down and along the bench. X follows the rail,
+// Y points up, Z runs across the table. Projecting the few
 // machined surfaces directly keeps depth and rotation on phones without WebGL.
 export type Point = [number, number, number];
 export type XY = [number, number];
+export type Frame = { width:number; height:number; depth:number; round?:boolean };
 type Finish = string | CanvasGradient;
 export const tau = Math.PI * 2;
 export const steel = ["#17283c","#7996ae","#edfcff","#9ab6cf","#36516b","#182638","#314e62","#88a6bd"];
@@ -19,11 +20,21 @@ export class View {
   readonly ctx: CanvasRenderingContext2D;
   readonly scale: number;
   readonly project: (p:Point)=>XY;
-  constructor(ctx:CanvasRenderingContext2D, angle:number, tilt:number) {
+  constructor(ctx:CanvasRenderingContext2D, angle:number, tilt:number, frame?:Frame) {
     this.ctx = ctx;
     const a = angle * tau/360, e = tilt * tau/360;
     const c = Math.cos(a), s = Math.sin(a), h = Math.sin(e), v = Math.cos(e);
     const {width, height} = ctx.canvas;
+    if (frame) {
+      // Keep the entire working volume in view at either end of a gesture.
+      // The frame is fixed for a run. A moving mass must never move the ruler.
+      // The silhouette of a circular platform is invariant under yaw.
+      const span = frame.round ? frame.width : frame.width*c+frame.depth*s;
+      const reach = frame.round ? frame.depth : frame.width*s+frame.depth*c;
+      const k = this.scale = Math.min(width/(span+22), height/(frame.height*v+reach*h+18));
+      this.project = ([x,y,z]) => [width/2 + (x*c+z*s)*k, height/2 + (-y*v+(z*c-x*s)*h)*k];
+      return;
+    }
     const bottom = 163*v + (497*s+65*c)*h;
     const top = Math.max(173*v, 111*v + (402*s+133*c)*h);
     const k = this.scale = Math.min(width/(Math.max(508*c+69*s,417*c+138*s)*2+44), height/(top+bottom+34));
@@ -76,6 +87,7 @@ export class View {
     const v:Point = [0,0,1];
     const [x0,y0]=this.project(a), [x1,y1]=this.project(b);
     const dx=x1-x0, dy=y1-y0, len=Math.hypot(dx,dy);
+    if (!len) return;
     const nx=-dy/len*r*this.scale, ny=dx/len*r*this.scale;
     const finish = ramp(c.createLinearGradient(x0+nx,y0+ny,x0-nx,y0-ny),colors);
     this.plane(a,u,v,ctx=>disc(ctx,r,colors[3]!));

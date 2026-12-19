@@ -49,6 +49,7 @@ import "../styles/HighSchoolTheme.css";
 import "../styles/HighSchoolMobile.css";
 import "./HighSchoolWorkbench.css";
 import "../components/focus/FocusStage.css";
+import "./StudioWorkbench.css";
 
 // A physical y quantity can appear against more than one x quantity.
 function seriesIdentity(series: { key: string; xKey: string }) {
@@ -60,8 +61,7 @@ export function HighSchoolExperimentPage() {
   const { search } = useLocation();
   const incoming = experimentId === "double-slit" ? readSlitQuery(search) : undefined;
   useLayoutEffect(() => {
-    if (experimentId !== "double-slit") return;
-    if (readSlitQuery(search)) {
+    if (experimentId === "double-slit" && readSlitQuery(search)) {
       const ruler = document.getElementById("hs-fringe-ruler");
       if (ruler instanceof HTMLDetailsElement) ruler.open = true;
     }
@@ -119,7 +119,8 @@ export function HighSchoolWorkbench({ definition, scope, slitInput }: { definiti
     }
   });
   const focused = id === "momentum-conservation" || id === "double-slit" || id === "photoelectric-effect";
-  const [quickCockpit, setQuickCockpit] = useState(!focused);
+  const studio = id !== "double-slit";
+  const [quickCockpit, setQuickCockpit] = useState(studio);
   const toggleHsSurface = () => {
     setHsSurface((prev) => {
       const next = prev === "observatory" ? "daylight" : "observatory";
@@ -192,7 +193,14 @@ export function HighSchoolWorkbench({ definition, scope, slitInput }: { definiti
     setParameters(next);
     return next;
   }
-  function changeParameter(key: string, value: number) { changeParameters({ [key]: value }); }
+  function changeParameter(key: string, value: number) {
+    // A newly selected caliper or micrometer must make its own contact.
+    if (id === "precision-length" && key === "instrument" && value !== parameters.instrument) {
+      changeParameters({ instrument: value, contactMode: 0 });
+      return;
+    }
+    changeParameters({ [key]: value });
+  }
   function resetExperiment() {
     resetClock();
     setParameters(defaultHighSchoolParameters(id));
@@ -268,7 +276,83 @@ export function HighSchoolWorkbench({ definition, scope, slitInput }: { definiti
     if (ruler instanceof HTMLDetailsElement) ruler.open = true;
     scrollToWorkbenchSection("hs-fringe-ruler");
   }
-  return <div className="hs-page hs-experiment-page hs-lab-theme hs-cosmic-theme hs-carbon-suite" data-hs-surface={hsSurface} data-focus-lab={focused}><HighSchoolHeader experiment />
+  const workspaceTools = <>
+      <HighSchoolRecordScopePanel scope={scope} />
+      <HighSchoolClassroomPanel experimentId={id} scope={scope} />
+      <WorkbenchNavigation />
+      {expandedProtocols[id] && <details className="hs-prelab-guide"><summary><span><BookOpen size={16} />本次探究 · 从一个问题开始</span><small>查看步骤与预测</small><ChevronDown size={16} /></summary><InquiryGuide key={id} experimentId={id} /></details>}
+  </>;
+  const quickControls = quickCockpit && definition.parameters.length > 0 && (
+    <section className="hs-quick-param-strip hs-carbon-card" aria-label="同屏联动快捷调参舱">
+      <div className="hs-quick-param-head">
+        <span><SlidersHorizontal size={14} aria-hidden="true" />同屏调参</span>
+        <div className="hs-quick-param-actions">
+          <button type="button" className="hs-quick-record-pill" onClick={recordMeasurement} disabled={!scope.canWrite || retainedRecordCount >= 120 || !validInstrumentReading}>
+            <Plus size={14} aria-hidden="true" />记入数据表 ({retainedRecordCount})
+          </button>
+          <button type="button" className="hs-quick-reset-pill" onClick={resetExperiment} title="恢复默认实验参数">
+            <RotateCcw size={13} aria-hidden="true" />重置
+          </button>
+        </div>
+      </div>
+      {studio && <small className="hs-quick-scope">{scope.label} · {scope.canWrite ? "本机保存" : "暂不可记录"}</small>}
+      <div className="hs-quick-param-grid">
+        {definition.parameters.slice(0, 6).map((parameter) => {
+          const currentVal = parameters[parameter.key] ?? parameter.defaultValue;
+          if (parameter.choices?.length) {
+            return (
+              <div key={parameter.key} className="hs-quick-param-item">
+                <div className="hs-quick-param-label">
+                  <span>{parameter.label}</span>
+                  <b>{formatParameterValue(parameter, currentVal)}{parameter.unit ? ` ${parameter.unit}` : ""}</b>
+                </div>
+                <div className="hs-quick-choice-pills" role="group" aria-label={`快捷切换${parameter.label}`}>
+                  {parameter.choices.map((choice) => (
+                    <button
+                      key={choice.value}
+                      type="button"
+                      aria-pressed={currentVal === choice.value}
+                      onClick={() => changeParameter(parameter.key, choice.value)}
+                    >
+                      {choice.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          }
+          return (
+            <label key={parameter.key} className="hs-quick-param-item">
+              <span className="hs-quick-param-label">
+                <span>{parameter.label}</span>
+                <b>{formatParameterValue(parameter, currentVal)}{parameter.unit ? ` ${parameter.unit}` : ""}</b>
+              </span>
+              <input
+                type="range"
+                min={parameter.min}
+                max={parameter.max}
+                step={parameter.step}
+                value={currentVal}
+                aria-label={`快捷调节${parameter.label}`}
+                aria-valuetext={`${formatParameterValue(parameter, currentVal)} ${parameter.unit ?? ""}`.trim()}
+                onChange={(event) => changeParameter(parameter.key, Number(event.target.value))}
+              />
+            </label>
+          );
+        })}
+      </div>
+    </section>
+  );
+  const chart = (
+    <section className="hs-chart-panel hs-carbon-card" id="hs-graphs" aria-labelledby="hs-chart-title">
+      <header className="hs-panel-heading"><span>数据分析图表</span><h2 id="hs-chart-title">图像与关系</h2></header>
+      <div className="hs-chart-tabs" role="group" aria-label="选择数据图像">{simulation.series.map((series) => <button key={seriesIdentity(series)} type="button" aria-pressed={Boolean(selectedSeries && seriesIdentity(series) === seriesIdentity(selectedSeries))} onClick={() => setSeriesId(seriesIdentity(series))}>{series.label}</button>)}</div>
+      {selectedSeries && <ExperimentPlot key={`${seriesIdentity(selectedSeries)}:${JSON.stringify(parameters)}:${JSON.stringify(capacitorHistory)}`} series={selectedSeries} historyOnly={id === "capacitor-charge"} currentPoint={!validInstrumentReading || (id === "photoelectric-effect" && selectedSeries.key === "stoppingVoltage" && !simulation.state.emissionAllowed) || (id === "force-composition" && !simulation.state.angleBetweenDefined) ? undefined : { x: simulation.state[selectedSeries.xKey], y: simulation.state[selectedSeries.key] }} probeAtX={selectedSeries.xKey === "time" && id !== "capacitor-charge" ? (time) => { const state = simulateHighSchoolExperiment(id, parameters, time).state; return state.readingValid === 0 ? null : { x: state.time, y: state[selectedSeries.key] }; } : undefined} />}
+      {id === "force-composition" && !selectedSeries && <p className="hs-control-note">任一分力为零时，两力夹角未定义，暂不绘制 R²—cosθ 关系。先设两个非零分力，再比较不同夹角。</p>}
+      <p className="hs-apparatus-caption">{sceneDescriptions[id]}{initial.durationSeconds > 0 ? " 动画按固定时间步推进，左右视窗与曲线实时同步。" : " 本实验为稳态模型，调整参数后左右视窗与曲线同步更新。"}</p>
+    </section>
+  );
+  return <div className={"hs-page hs-experiment-page hs-lab-theme hs-cosmic-theme hs-carbon-suite"+(studio ? " hs-studio" : "")} data-hs-surface={hsSurface} data-focus-lab={focused}><HighSchoolHeader experiment />
     <main className="hs-workbench">
       <div className="hs-breadcrumb"><Link to="/high-school">实验目录</Link><span>/</span><span>{highSchoolVolumes.find((volume) => volume.id === catalog?.volume)?.name}</span><span>/</span><span>{definition.field}</span></div>
       <header className="hs-experiment-heading">
@@ -281,8 +365,8 @@ export function HighSchoolWorkbench({ definition, scope, slitInput }: { definiti
           <p>{catalog?.learningGoal ?? definition.description}</p>
         </div>
         <div className="hs-heading-actions">
-          <button className="hs-button hs-carbon-export hs-cockpit-toggle" type="button" aria-pressed={quickCockpit} onClick={() => setQuickCockpit((v) => !v)} title="在仿真视窗下方直接联动调节核心变量">
-            <SlidersHorizontal size={15} aria-hidden="true" /><span>{quickCockpit ? "同屏调参：开" : "同屏调参"}</span>
+          <button className="hs-button hs-carbon-export hs-cockpit-toggle" type="button" aria-pressed={quickCockpit} onClick={() => setQuickCockpit((v) => !v)} title="显示或收起快捷参数，实验进度保持不变">
+            <SlidersHorizontal size={15} aria-hidden="true" /><span>{quickCockpit ? (studio ? "收起调参" : "同屏调参：开") : "同屏调参"}</span>
           </button>
           <button className="hs-button hs-carbon-export hs-surface-toggle" type="button" aria-pressed={hsSurface === "daylight"} onClick={toggleHsSurface} title="切换深空精密仪器风 / 清透日间实验室风">
             {hsSurface === "daylight" ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}
@@ -291,10 +375,6 @@ export function HighSchoolWorkbench({ definition, scope, slitInput }: { definiti
           <button className="hs-button hs-carbon-export" type="button" onClick={exportCsv} disabled={!records.length}><Download size={15} />导出 CSV</button>
         </div>
       </header>
-      {id === "momentum-conservation" && <CollisionFocus {...focusProps}
-        key={[parameters.mass1, parameters.mass2, parameters.velocity1, parameters.velocity2, parameters.separation].join("/")}
-        running={clock.running} onToggle={toggleClock} onReset={resetClock} onSeek={clock.seek} speed={playbackSpeed} />}
-      {id === "photoelectric-effect" && <PhotoelectricFocus {...focusProps} />}
       {id === "double-slit" && <>
         <InterferenceFocus {...focusProps} onMeasure={showRuler} records={manualRecords} />
         <Link className="hs-button" to={"/high-school/wave-optics/double-slit" + slitQuery(parameters)}>波动光学专区 · 对照光强曲线</Link>
@@ -303,80 +383,16 @@ export function HighSchoolWorkbench({ definition, scope, slitInput }: { definiti
           {manualPanel}
         </details>
       </>}
-      <HighSchoolRecordScopePanel scope={scope} />
-      <HighSchoolClassroomPanel experimentId={id} scope={scope} />
-      <WorkbenchNavigation />
-      {expandedProtocols[id] && <details className="hs-prelab-guide"><summary><span><BookOpen size={16} />本次探究 · 从一个问题开始</span><small>查看步骤与预测</small><ChevronDown size={16} /></summary><InquiryGuide key={id} experimentId={id} /></details>}
-
-      {quickCockpit && definition.parameters.length > 0 && (
-        <section className="hs-quick-param-strip hs-carbon-card" aria-label="同屏联动快捷调参舱">
-          <div className="hs-quick-param-head">
-            <span><SlidersHorizontal size={14} aria-hidden="true" />同屏调参</span>
-            <div className="hs-quick-param-actions">
-              <button type="button" className="hs-quick-record-pill" onClick={recordMeasurement} disabled={!scope.canWrite || retainedRecordCount >= 120 || !validInstrumentReading}>
-                <Plus size={14} aria-hidden="true" />快速记入数据表 ({retainedRecordCount})
-              </button>
-              <button type="button" className="hs-quick-reset-pill" onClick={resetExperiment} title="恢复默认实验参数">
-                <RotateCcw size={13} aria-hidden="true" />重置
-              </button>
-            </div>
-          </div>
-          <div className="hs-quick-param-grid">
-            {definition.parameters.slice(0, 6).map((parameter) => {
-              const currentVal = parameters[parameter.key] ?? parameter.defaultValue;
-              if (parameter.choices?.length) {
-                return (
-                  <div key={parameter.key} className="hs-quick-param-item">
-                    <div className="hs-quick-param-label">
-                      <span>{parameter.label}</span>
-                      <b>{formatParameterValue(parameter, currentVal)}{parameter.unit ? ` ${parameter.unit}` : ""}</b>
-                    </div>
-                    <div className="hs-quick-choice-pills" role="group" aria-label={`快捷切换${parameter.label}`}>
-                      {parameter.choices.map((choice) => (
-                        <button
-                          key={choice.value}
-                          type="button"
-                          aria-pressed={currentVal === choice.value}
-                          onClick={() => changeParameter(parameter.key, choice.value)}
-                        >
-                          {choice.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
-              return (
-                <label key={parameter.key} className="hs-quick-param-item">
-                  <span className="hs-quick-param-label">
-                    <span>{parameter.label}</span>
-                    <b>{formatParameterValue(parameter, currentVal)}{parameter.unit ? ` ${parameter.unit}` : ""}</b>
-                  </span>
-                  <input
-                    type="range"
-                    min={parameter.min}
-                    max={parameter.max}
-                    step={parameter.step}
-                    value={currentVal}
-                    aria-label={`快捷调节${parameter.label}`}
-                    aria-valuetext={`${formatParameterValue(parameter, currentVal)} ${parameter.unit ?? ""}`.trim()}
-                    onChange={(event) => changeParameter(parameter.key, Number(event.target.value))}
-                  />
-                </label>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {!studio && <>{workspaceTools}{quickControls}</>}
 
       {/* Scheme C Upper Split Row: Synchronized Apparatus Viewport + Real-time Data Plot */}
-      <div className="hs-carbon-stage" id="hs-stage">
+      <div className="hs-carbon-stage" id="hs-stage" data-timed={initial.durationSeconds>0}>
         <section className="hs-lab-main hs-apparatus-console hs-carbon-card" aria-label="装置与计时">
           <header className="hs-carbon-card-head">
             <span className="hs-carbon-tag">物理仿真视窗</span>
             <span className="hs-carbon-meta">{initial.durationSeconds > 0 ? `t = ${clock.time.toFixed(id === "transformer-ratio" ? 4 : 2)} / ${initial.durationSeconds.toFixed(id === "transformer-ratio" ? 4 : 2)} s` : "稳态即时模型"}</span>
           </header>
-          <ExperimentViewport experimentId={id} parameters={parameters} simulation={simulation} trajectory={trajectory} onParametersChange={changeParameters} capacitorMode={simulation.capacitor?.mode} onCapacitorModeChange={changeCapacitorMode} capacitorSwitchDisabled={clock.time >= initial.durationSeconds} />
+          <ExperimentViewport bench={studio ? {seek:seekClock,running:clock.running,toggle:toggleClock} : undefined} experimentId={id} parameters={parameters} simulation={simulation} trajectory={trajectory} onParametersChange={changeParameters} capacitorMode={simulation.capacitor?.mode} onCapacitorModeChange={changeCapacitorMode} capacitorSwitchDisabled={clock.time >= initial.durationSeconds} />
           <div className="hs-playbar"><div className="hs-clock"><small>{initial.durationSeconds > 0 ? "实验时间" : "稳态实验"}</small><strong>{initial.durationSeconds > 0 ? <>{clock.time.toFixed(id === "transformer-ratio" ? 4 : 2)}<span> / {initial.durationSeconds.toFixed(id === "transformer-ratio" ? 4 : 2)} s</span></> : "即时读数"}</strong></div><div className="hs-play-controls"><button className="hs-play-toggle" type="button" disabled={initial.durationSeconds <= 0} onClick={toggleClock} aria-label={clock.running ? "暂停实验" : "播放实验"}>{clock.running ? <Pause size={17} /> : <Play size={17} />}{clock.running ? "暂停" : "播放"}</button><button type="button" disabled={initial.durationSeconds <= 0 || clock.time >= initial.durationSeconds} onClick={clock.step} title={id === "transformer-ratio" ? "前进1/60个交流周期（按实际频率换算秒）" : "前进一个固定时间步（1/60 秒）"}><SkipForward size={16} />单步</button><button type="button" disabled={initial.durationSeconds <= 0} onClick={resetClock}><RotateCcw size={15} />重新计时</button></div>
             {initial.durationSeconds > 0 && id !== "capacitor-charge" && <div className="hs-time-scrubber"><div><label htmlFor="hs-experiment-time">定位物理时刻</label><span>{clock.time.toFixed(id === "transformer-ratio" ? 4 : 2)} / {initial.durationSeconds.toFixed(id === "transformer-ratio" ? 4 : 2)} s</span></div><input id="hs-experiment-time" type="range" min="0" max={initial.durationSeconds} step="any" value={clock.time} onChange={(event) => seekClock(Number(event.target.value))} aria-label="实验时间轴" aria-valuetext={`${clock.time.toFixed(id === "transformer-ratio" ? 4 : 2)} 秒`} style={{ "--hs-time-progress": `${clock.time / initial.durationSeconds * 100}%` } as CSSProperties} /><p>拖动可暂停并回看任意时刻；画面、图像和读数按同一物理时间更新。{id === "pendulum" || id === "mechanical-energy" ? " 时间跳转会结束正在进行的手动测量。" : ""}</p></div>}
             {initial.durationSeconds > 0 && <div className="hs-speed-controls" role="group" aria-label="观察速度"><span>观察速度</span><div>{PLAYBACK_SPEEDS.map((speed) => <button key={speed} type="button" aria-pressed={playbackSpeed === speed} onClick={() => setPlaybackSpeed(speed)}>{speed}×</button>)}</div><p>速度设置只改变演示节奏，实验时间、图像和保存读数仍按物理秒计算。{id === "transformer-ratio" && " 变压器的 1× 演示为每秒一个交流周期。"}</p></div>}
@@ -384,14 +400,16 @@ export function HighSchoolWorkbench({ definition, scope, slitInput }: { definiti
           <ExperimentPlaybackStatus time={clock.time} duration={initial.durationSeconds} running={clock.running} />
         </section>
 
-        <section className="hs-chart-panel hs-carbon-card" id="hs-graphs" aria-labelledby="hs-chart-title">
-          <header className="hs-panel-heading"><span>数据分析图表</span><h2 id="hs-chart-title">图像与关系</h2></header>
-          <div className="hs-chart-tabs" role="group" aria-label="选择数据图像">{simulation.series.map((series) => <button key={seriesIdentity(series)} type="button" aria-pressed={Boolean(selectedSeries && seriesIdentity(series) === seriesIdentity(selectedSeries))} onClick={() => setSeriesId(seriesIdentity(series))}>{series.label}</button>)}</div>
-          {selectedSeries && <ExperimentPlot key={`${seriesIdentity(selectedSeries)}:${JSON.stringify(parameters)}:${JSON.stringify(capacitorHistory)}`} series={selectedSeries} historyOnly={id === "capacitor-charge"} currentPoint={!validInstrumentReading || (id === "photoelectric-effect" && selectedSeries.key === "stoppingVoltage" && !simulation.state.emissionAllowed) || (id === "force-composition" && !simulation.state.angleBetweenDefined) ? undefined : { x: simulation.state[selectedSeries.xKey], y: simulation.state[selectedSeries.key] }} probeAtX={selectedSeries.xKey === "time" && id !== "capacitor-charge" ? (time) => { const state = simulateHighSchoolExperiment(id, parameters, time).state; return state.readingValid === 0 ? null : { x: state.time, y: state[selectedSeries.key] }; } : undefined} />}
-          {id === "force-composition" && !selectedSeries && <p className="hs-control-note">任一分力为零时，两力夹角未定义，暂不绘制 R²—cosθ 关系。先设两个非零分力，再比较不同夹角。</p>}
-          <p className="hs-apparatus-caption">{sceneDescriptions[id]}{initial.durationSeconds > 0 ? " 动画按固定时间步推进，左右视窗与曲线实时同步。" : " 本实验为稳态模型，调整参数后左右视窗与曲线同步更新。"}</p>
-        </section>
+        {studio ? <div className="hs-studio-side">{quickControls}{chart}</div> : chart}
       </div>
+
+      {studio && <>
+        {workspaceTools}
+        {id === "momentum-conservation" && <CollisionFocus {...focusProps}
+          key={[parameters.mass1, parameters.mass2, parameters.velocity1, parameters.velocity2, parameters.separation].join("/")}
+          running={clock.running} onToggle={toggleClock} onReset={resetClock} onSeek={clock.seek} speed={playbackSpeed} />}
+        {id === "photoelectric-effect" && <PhotoelectricFocus {...focusProps} />}
+      </>}
 
       {/* Scheme C Lower 3-Column Dock: Controls | Live Telemetry | Experimental Evidence */}
       <div className="hs-carbon-dock">

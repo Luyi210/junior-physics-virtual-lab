@@ -14,7 +14,22 @@ function props(incidentIndex: number, transmittedIndex: number, incidentAngleDeg
   return { experimentId: 'refractive-index' as const, parameters, simulation: simulateHighSchoolExperiment('refractive-index', parameters) };
 }
 function reflectedArrowCount(input: ReturnType<typeof props>) {
-  return walk(RefractionApparatus3D(input)).filter(node => node.type === Arrow3D && node.props.color === '#849565').length;
+  // A reflected ray leaves the interface on the incident side. Check its
+  // geometry, which also distinguishes it from the incoming ray at 0°.
+  const arrows = walk(RefractionApparatus3D(input)).filter(node => node.type === Arrow3D);
+  const emitted = arrows.filter(node => (node.props.start as number[])[2] === 0);
+  const reflected = emitted.filter(node => (node.props.end as number[])[2] < 0);
+  expect(arrows.length - emitted.length).toBe(1);
+  expect(emitted.length - reflected.length).toBe(input.simulation.state.transmissionValid);
+  const [x, y, z] = arrows.find(node => (node.props.start as number[])[2] < 0)!.props.start as number[];
+  for (const ray of reflected) {
+    const end = ray.props.end as number[];
+    expect(end[0]).toBeCloseTo(-x, 10);
+    expect(end[1]).toBeCloseTo(y, 10);
+    expect(end[2]).toBeCloseTo(z, 10);
+    expect(ray.props.color).not.toBe(arrows[0].props.color);
+  }
+  return reflected.length;
 }
 
 describe('refraction apparatus at an index-matched interface', () => {

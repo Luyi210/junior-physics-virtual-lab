@@ -1,4 +1,4 @@
-import { brass, disc, glass, graphite, ramp, steel, tau, View } from "./projection";
+import { brass, disc, glass, graphite, ramp, steel, tau, View } from "../../instruments/projection";
 
 export function rail(v:View) {
   const c=v.ctx;

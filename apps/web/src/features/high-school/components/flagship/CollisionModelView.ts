@@ -1,3 +1,4 @@
+import { calculateMomentumConservation } from "@physics-lab/physics/high-school/expandedModels";
 import type { HighSchoolSimulation } from '@physics-lab/physics/high-school';
 import { collisionExtent } from '../expanded/expandedGeometry';
 
@@ -7,6 +8,12 @@ export function collisionComparison(parameters: Record<string, number>, state: R
   const phase = state.collided === 1 ? 'after' : state.collisionPredicted === 0 ? 'separating' : state.collisionWithinWindow === 0 ? 'outside' : 'before';
   return { phase, initialMomentum, initialEnergy, momentumDifference: state.totalMomentum - initialMomentum,
     initialVelocity1: parameters.velocity1, initialVelocity2: parameters.velocity2 };
+}
+
+/** Use the same scale on either side of impact, even for unequal masses. */
+export function collisionVelocityScale(p:Record<string,number>, duration:number) {
+  const end=calculateMomentumConservation(p,duration);
+  return 1/Math.max(1,Math.abs(p.velocity1),Math.abs(p.velocity2),Math.abs(end.velocity1),Math.abs(end.velocity2));
 }
 
 export function collisionScene(parameters: Record<string, number>, simulation: HighSchoolSimulation) {
