@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { mixer } from "../bench/models/spectrum";
 import { useState } from "react";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { Atom, Focus, Info } from "lucide-react";
@@ -9,9 +12,47 @@ export function ColorMixModule() {
   const [blue, setBlue] = useState(0);
   const interacted = red + green + blue > 0;
   const mixedColor = `rgb(${Math.round(red * 2.55)}, ${Math.round(green * 2.55)}, ${Math.round(blue * 2.55)})`;
-  const colorName = red > 75 && green > 75 && blue > 75 ? "接近白光" : red > 55 && green > 55 && blue < 25 ? "黄色光" : red > 55 && blue > 55 && green < 25 ? "品红色光" : green > 55 && blue > 55 && red < 25 ? "青色光" : "混合色光";
+  const colorName = !interacted ? "光源关闭" : !green&&!blue ? "红光" : !red&&!blue ? "绿光" : !red&&!green ? "蓝光"
+    : red===green && green===blue ? "等比例白光" : red===green&&!blue ? "黄色光" : red===blue&&!green ? "品红色光" : green===blue&&!red ? "青色光"
+    : red > 75 && green > 75 && blue > 75 ? "接近白光" : red > 55 && green > 55 && blue < 25 ? "黄色光" : red > 55 && blue > 55 && green < 25 ? "品红色光" : green > 55 && blue > 55 && red < 25 ? "青色光" : "混合色光";
 
   return <div className="open-experience">
+    <JuniorBench
+      id="color-mix"
+      title="三原色色光"
+      draw={(s) => mixer(s, [red, green, blue], mixedColor)}
+      motion={interacted}
+      hint="分别向右拖动三束光的旋钮。光屏前的小圆窗显示叠加的颜色，先试试红光和绿光，再加入蓝光。"
+      readings={[
+        ["已开光源", [red, green, blue].filter((v) => v > 0).length + " 束"],
+        ["重叠区域", colorName],
+        ["三色比例", red + "∶" + green + "∶" + blue]
+      ]}
+      controls={[
+        dial("红光 R", red, 0, 100, 5, "%", setRed),
+        dial("绿光 G", green, 0, 100, 5, "%", setGreen),
+        dial("蓝光 B", blue, 0, 100, 5, "%", setBlue),
+        action("三色全开", () => {
+          setRed(100);
+          setGreen(100);
+          setBlue(100);
+        }),
+        action("红光与绿光", () => {
+          setRed(100);
+          setGreen(100);
+          setBlue(0);
+        }),
+        action(
+          "全部关闭",
+          () => {
+            setRed(0);
+            setGreen(0);
+            setBlue(0);
+          },
+          !interacted
+        )
+      ]}
+    />
     <ModuleIntro eyebrow="活动 2.2 / 色光的混合" title="把红、绿、蓝三束光投到同一张白纸上" text="分别改变三束色光的强度，观察重叠区域。红、绿、蓝是光的三原色，色光采用加法混合：叠加的光越多，重叠区域通常越亮；电视和显示器正是用微小的 RGB 发光单元产生彩色画面。" />
     <div className="color-mix-lab">
       <div className="rgb-projectors"><span style={{ opacity: red / 100 }}>R</span><span style={{ opacity: green / 100 }}>G</span><span style={{ opacity: blue / 100 }}>B</span></div>

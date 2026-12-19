@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { heating } from "../bench/models/thermal";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { calculateIceMeltingState, analyzeTimedPlateauEvidence } from "@physics-lab/physics";
@@ -53,7 +56,48 @@ export function MeltingLab() {
       { id: "stage-evidence", label: "升温段与熔化平台证据齐全", value: meltingConclusionReady, source: "model" }
     ], validity: { ready: meltingConclusionReady, issues } });
   }, [bathReady, complete, hasPlatformEvidence, hasSolidWarmingEvidence, iceAdded, mass, meltingConclusionReady, power, prediction, running, setupReady, state.meltedFraction, state.phase, state.temperature, thermometerPlaced, time]);
-  return <LabFrame field="thermal" experiment="thermal-melting" eyebrow="ICE MELTING LOGGER / 冰熔化记录仪" title="定时读温度、看状态，亲手找到 0℃ 熔化平台" description="把碎冰放入试管，用水浴均匀加热并定时记录。模型按冰的比热容 2.1 J/(g·℃)、熔化潜热 334 J/g 和水的比热容 4.2 J/(g·℃)计算；未计容器吸热与环境散热波动。12.5倍加速演示，显示秒数是实验时间；暂停冻结仿真时刻，不模拟冷却。" running={running} onToggle={toggleHeat} playLabel="开始水浴加热" runningLabel="暂停加热读数" actionDisabled={!setupReady || complete} disabledLabel={complete ? "本轮已结束，请重置" : !iceAdded ? "请先加入碎冰" : !thermometerPlaced ? "请先放好温度计" : "请先准备水浴"}>
+  return <LabFrame field="thermal" experiment="thermal-melting"
+    bench={
+      <JuniorBench
+        id="thermal-melting"
+        title="冰的熔化"
+        draw={(s) =>
+          heating(s, {
+            waterAdded: iceAdded,
+            thermometerPlaced,
+            mass,
+            temperature: state.temperature,
+            time,
+            power,
+            running,
+            melted: state.meltedFraction,
+            bath: bathReady
+          })
+        }
+        hint={
+          !setupReady
+            ? "把碎冰和温度计装进试管，再将试管放进水浴。"
+            : "冰水共存时，一边看碎冰逐渐减少，一边记录温度。实验时间以 12.5 倍速推进。"
+        }
+        readings={[
+          ["实验时间", time.toFixed(0) + " s"],
+          ["温度", thermometerPlaced ? state.temperature.toFixed(1) + " ℃" : "待测量"],
+          ["已熔化", iceAdded ? (state.meltedFraction * 100).toFixed(0) + "%" : "待加冰"]
+        ]}
+        controls={[
+          !iceAdded
+            ? action("加入碎冰", () => setIceAdded(true))
+            : !thermometerPlaced
+              ? action("放置温度计", () => setThermometerPlaced(true))
+              : !bathReady
+                ? action("放入水浴", () => setBathReady(true))
+                : action(complete ? "加热结束" : running ? "暂停加热" : "水浴加热", toggleHeat, complete),
+          dial("加热功率", power, 60, 140, 40, "W", setPower, "right", running || time > 0),
+          action("记下温度", saveReading, !setupReady || !time)
+        ]}
+      />
+    }
+    eyebrow="ICE MELTING LOGGER / 冰熔化记录仪" title="定时读温度、看状态，亲手找到 0℃ 熔化平台" description="把碎冰放入试管，用水浴均匀加热并定时记录。模型按冰的比热容 2.1 J/(g·℃)、熔化潜热 334 J/g 和水的比热容 4.2 J/(g·℃)计算；未计容器吸热与环境散热波动。12.5倍加速演示，显示秒数是实验时间；暂停冻结仿真时刻，不模拟冷却。" running={running} onToggle={toggleHeat} playLabel="开始水浴加热" runningLabel="暂停加热读数" actionDisabled={!setupReady || complete} disabledLabel={complete ? "本轮已结束，请重置" : !iceAdded ? "请先加入碎冰" : !thermometerPlaced ? "请先放好温度计" : "请先准备水浴"}>
     {complete && <p className="thermal-run-notice" role="status">本轮已到达 {MELTING_RUN_LIMIT_SECONDS} s 观察上限，可保存末次读数。重新实验会清空当前取样。<button onClick={reset}>重置当前实验</button></p>}
     <div className="melting-setup-console"><section><span><b>01</b>实验条件</span><div><label>碎冰</label>{[20,30,40].map(value=><button className={mass===value?"active":""} disabled={iceAdded} onClick={()=>setMass(value)} key={value}>{value} g</button>)}</div><div><label>功率</label>{[60,100,140].map(value=><button className={power===value?"active":""} disabled={time>0} onClick={()=>setPower(value)} key={value}>{value} W</button>)}</div></section><section><span><b>02</b>组装装置</span><button className={iceAdded?"done":""} disabled={iceAdded} onClick={()=>setIceAdded(true)}><Beaker size={15}/>{iceAdded?"碎冰已装入试管":"向试管加入碎冰"}</button><button className={thermometerPlaced?"done":""} disabled={!iceAdded||thermometerPlaced} onClick={()=>setThermometerPlaced(true)}><Gauge size={15}/>{thermometerPlaced?"温度计已放好":"放置温度计"}</button><button className={bathReady?"done":""} disabled={!thermometerPlaced||bathReady} onClick={()=>setBathReady(true)}><Flame size={15}/>{bathReady?"水浴已准备":"把试管放入水浴"}</button></section><section><span><b>03</b>实验预测</span><p>冰正在熔化时，继续吸热，温度怎样变化？</p><div>{(["rise","plateau","cool"] as const).map(value=><button className={prediction===value?"active":""} onClick={()=>setPrediction(value)} key={value}>{value==="rise"?"继续升高":value==="plateau"?"保持不变":"逐渐降低"}</button>)}</div></section></div>
     <div className={`melting-lab-sim phase-${state.phase} ${running?"heating":""}`} style={{"--melted":state.meltedFraction,"--melt-temp":Math.max(0,Math.min(1,(state.temperature+10)/30))} as React.CSSProperties}>

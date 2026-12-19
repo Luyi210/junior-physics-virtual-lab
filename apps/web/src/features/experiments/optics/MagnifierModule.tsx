@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { imaging } from "../bench/models/lenses";
 import { useState, useEffect, Suspense } from "react";
 import { type SceneProps, type LensViewMode, LensDimensionSwitch, LensSystem3DView, LensViewLoading, LensCanvas, LensReadingStrip, LensModuleGuide } from "./shared/LensControls";
 import { ModuleIntro, MotionButton, OpticsInteractionCue, RangeControl } from "./shared/OpticsControls";
@@ -28,6 +31,52 @@ export function MagnifierModule({ scene, result, update }: SceneProps) {
     return () => cancelAnimationFrame(frame);
   }, [playing, update]);
   return <div className="open-experience">
+    <JuniorBench
+      id="magnifier"
+      title="放大镜"
+      detailed3D={viewMode === "3d"}
+      returnToDiagram={() => setViewMode("2d")}
+      draw={(s) => imaging(s, { kind: "magnifier", result, focal: scene.focalLength, screen: scene.screenX, rays: true })}
+      motion
+      hint={
+        interacted ? positionNote + "，" + imageSideNote + "。" : "拖动物体经过黄色焦点，观察出射光线。虚线表示光线的反向延长线。"
+      }
+      readings={[
+        ["物距", distance.toFixed(1) + " cm"],
+        ["成像", !interacted ? "待观察" : atFocus ? "无穷远" : result.real ? "倒立实像" : "正立虚像"],
+        ["放大率", !interacted || atFocus ? "—" : Math.abs(result.magnification).toFixed(2) + "×"]
+      ]}
+      controls={[
+        dial(
+          "物距",
+          distance,
+          4,
+          28,
+          0.1,
+          "cm",
+          (v) => {
+            setPlaying(false);
+            update({ objectX: -v });
+            interact();
+          },
+          "left"
+        ),
+        dial("焦距", scene.focalLength, 8, 22, 0.5, "cm", (v) => {
+          setPlaying(false);
+          update({ focalLength: v });
+          interact();
+        }),
+        action(playing ? "暂停移动" : "自动跨越焦点", () => {
+          setPlaying(!playing);
+          interact();
+        }),
+        action("物在焦点", () => {
+          setPlaying(false);
+          update({ objectX: -scene.focalLength });
+          interact();
+        })
+      ]}
+    />
     <ModuleIntro eyebrow="MAGNIFIER / 生活观察" title="移动放大镜，看看像什么时候不再“放大”" text="装置不会预先告诉你焦点两侧的答案。移动物体跨过黄色焦点，比较画面方向、大小和光屏状态。" action={<MotionButton running={playing} onClick={() => setPlaying((value) => !value)} label="自动跨越焦点" onInteract={interact} />} />
     <LensDimensionSwitch mode={viewMode} apparatus="magnifier" onChange={(next) => { setViewMode(next); interact(); }} />
     {viewMode === "3d" ? <LensSystem3DView onUse2D={() => setViewMode("2d")} apparatus="magnifier" objectDistance={distance} focalLength={scene.focalLength} imageDistance={result.imageDistance} magnification={result.magnification} real={result.real} nature={result.nature} interacted={interacted} screenDistance={scene.screenX} onInteract={interact} /> : <div className="experience-canvas"><Suspense fallback={<LensViewLoading />}><LensCanvas scene={scene} result={result} onInteract={interact} revealResult={interacted} /></Suspense>{!interacted && <OpticsInteractionCue text="拖动物体，或调节下方距离" />}</div>}

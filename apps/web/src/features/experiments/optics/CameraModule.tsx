@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { imaging } from "../bench/models/lenses";
 import { useState, useEffect } from "react";
 import { calculateLens } from "@physics-lab/physics";
 import { TreePine } from "lucide-react";
@@ -17,19 +20,55 @@ export function CameraModule() {
   const targetFocalLength = objectDistance * sensorDistance / (objectDistance + sensorDistance);
   useEffect(() => {
     if (!autoFocus) return;
-    const timer = window.setInterval(() => {
-      setFocalLength((current) => {
-        const delta = targetFocalLength - current;
-        if (Math.abs(delta) < 0.015) {
-          setAutoFocus(false);
-          return targetFocalLength;
-        }
-        return current + delta * 0.18;
-      });
+    const timer = window.setTimeout(() => {
+      const delta = targetFocalLength - focalLength;
+      if (Math.abs(delta) < 0.015) {
+        setFocalLength(targetFocalLength);
+        setAutoFocus(false);
+      } else setFocalLength(focalLength + delta * 0.18);
     }, 55);
-    return () => window.clearInterval(timer);
-  }, [autoFocus, targetFocalLength]);
+    return () => window.clearTimeout(timer);
+  }, [autoFocus, targetFocalLength, focalLength]);
   return <div className="open-experience">
+    <JuniorBench
+      id="camera"
+      title="照相机对焦"
+      detailed3D={viewMode === "3d"}
+      returnToDiagram={() => setViewMode("2d")}
+      draw={(s) => imaging(s, { kind: "camera", result, focal: focalLength, screen: sensorDistance, rays: true })}
+      motion
+      hint="感光器固定在镜头后 22 cm。先移远景物，再调镜头焦距，观察红色光斑怎样收拢。"
+      readings={[
+        ["像距", interacted ? result.imageDistance.toFixed(2) + " cm" : "待观察"],
+        ["偏差", interacted ? result.screenError.toFixed(2) + " cm" : "—"],
+        ["对焦", !interacted ? "待操作" : autoFocus ? "调节中" : result.screenFocused ? "清晰" : "模糊"]
+      ]}
+      controls={[
+        dial(
+          "景物距离",
+          objectDistance,
+          45,
+          180,
+          5,
+          "cm",
+          (v) => {
+            setAutoFocus(false);
+            setObjectDistance(v);
+            interact();
+          },
+          "left"
+        ),
+        dial("镜头焦距", focalLength, 12, 21, 0.01, "cm", (v) => {
+          setAutoFocus(false);
+          setFocalLength(v);
+          interact();
+        }),
+        action(autoFocus ? "暂停对焦" : "自动对焦", () => {
+          setAutoFocus(!autoFocus);
+          interact();
+        })
+      ]}
+    />
     <ModuleIntro eyebrow="CAMERA LAB / 生活中的透镜" title="拆开一台照相机，亲手完成对焦" text="取景器初始不显示对焦判断。先改变景物距离或镜头焦距，再观察感光器中的清晰程度。" action={<MotionButton running={autoFocus} onClick={() => setAutoFocus((value) => !value)} label="启动自动对焦" auto onInteract={interact} />} />
     <LensDimensionSwitch mode={viewMode} apparatus="camera" onChange={(next) => { setViewMode(next); interact(); }} />
     {viewMode === "3d" ? <LensSystem3DView onUse2D={() => setViewMode("2d")} apparatus="camera" objectDistance={objectDistance} focalLength={focalLength} imageDistance={result.imageDistance} magnification={result.magnification} real={result.real} nature={result.nature} interacted={interacted} screenDistance={sensorDistance} onInteract={interact} /> : <div className="camera-lab"><div className="camera-object"><i /><span>远处的树</span></div><div className={`camera-rays moving-beams ${interacted ? "" : "paused-beams"}`}><i /><i /><b className="beam-pulse p1" /><b className="beam-pulse p2" /></div><div className={`camera-body ${autoFocus ? "focusing" : ""}`}><div className="camera-lens" /><div className="camera-sensor"><TreePine aria-label="感光器件上的倒立树像" style={{ filter: `blur(${interacted ? blur : 8}px)`, opacity: interacted ? Math.max(.25, 1 - blur / 14) : .25 }} /></div><b>感光器件</b></div><div className={`camera-status ${interacted && result.screenFocused ? "focused" : ""} ${interacted ? "" : "awaiting-reading"}`}><span>{interacted ? autoFocus ? "AUTO FOCUSING…" : result.screenFocused ? "FOCUS LOCKED" : "OUT OF FOCUS" : "METER STANDBY"}</span><strong>{interacted ? result.screenFocused ? "对焦成功" : `像面偏差 ${result.screenError.toFixed(1)} cm` : "改变一个参数开始测量"}</strong></div>{!interacted && <OpticsInteractionCue text="移动景物或启动自动对焦" />}</div>}

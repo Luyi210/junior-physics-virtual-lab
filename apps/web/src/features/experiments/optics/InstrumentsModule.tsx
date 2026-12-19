@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { compound } from "../bench/models/lenses";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { Telescope, Microscope, Moon, Dna } from "lucide-react";
@@ -36,6 +39,43 @@ export function InstrumentsModule() {
     return () => cancelAnimationFrame(frame);
   }, [instrument, playing]);
   return <div className="open-experience">
+    <JuniorBench
+      id="instruments"
+      title="望远镜与显微镜"
+      detailed3D={viewMode === "3d"}
+      returnToDiagram={() => setViewMode("2d")}
+      draw={(s) => compound(s, { scope: instrument, objective: objectiveF, eyepiece: eyepieceF })}
+      motion
+      hint={
+        instrument === "telescope"
+          ? "远处物体的光先经物镜形成倒立的中间像。缩短目镜焦距，看视角放大倍数怎样变。"
+          : "物镜先形成放大的实像，目镜再放大观察。比较两块透镜的焦距对总倍率的影响。"
+      }
+      readings={[
+        ["仪器", instrument === "telescope" ? "望远镜" : "显微镜"],
+        ["中间像", interacted ? "倒立实像" : "待观察"],
+        ["放大倍数", interacted ? magnification.toFixed(1) + "×" : "待观察"]
+      ]}
+      controls={[
+        dial("物镜焦距", objectiveF, instrument === "telescope" ? 30 : 8, instrument === "telescope" ? 100 : 30, 1, "mm", (v) => {
+          setPlaying(false);
+          setObjectiveF(v);
+          interact();
+        }),
+        dial("目镜焦距", eyepieceF, 5, 20, 1, "mm", (v) => {
+          setPlaying(false);
+          setEyepieceF(v);
+          interact();
+        }),
+        action(instrument === "telescope" ? "换显微镜" : "换望远镜", () =>
+          changeInstrument(instrument === "telescope" ? "microscope" : "telescope")
+        ),
+        action(playing ? "暂停调节" : "自动调节", () => {
+          setPlaying(!playing);
+          interact();
+        })
+      ]}
+    />
     <ModuleIntro eyebrow="TWO-LENS SYSTEM / 组合实验" title="把两块透镜组合，视野会延伸到哪里？" text="初始视野与放大读数保持关闭。选择仪器并改变两块透镜的焦距，结果才随操作显现。" action={<MotionButton running={playing} onClick={() => setPlaying((value) => !value)} label="自动比较焦距" onInteract={interact} />} />
     <div className="instrument-switch"><button className={instrument === "telescope" ? "active" : ""} onClick={() => changeInstrument("telescope")}><Telescope size={23} /><span>望远镜</span></button><button className={instrument === "microscope" ? "active" : ""} onClick={() => changeInstrument("microscope")}><Microscope size={23} /><span>显微镜</span></button></div>
     <LensDimensionSwitch mode={viewMode} apparatus="instruments" onChange={(next) => { setViewMode(next); interact(); }} />

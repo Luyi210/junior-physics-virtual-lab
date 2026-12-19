@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { heating } from "../bench/models/thermal";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useMemo, useEffect } from "react";
 import { calculateWaterBoilingPoint, calculateHeatingTemperature, analyzeTimedPlateauEvidence, analyzeTargetVariableComparison } from "@physics-lab/physics";
@@ -94,7 +97,34 @@ export function ThermalLab() {
       validity: { ready: boilingPressureEvidenceReady, issues }
     });
   }, [boilingConclusionReady, boilingEvidence, boilingPoint, boilingPressureEvidenceReady, complete, environment.pressure, environmentKey, hasHeated, mass, phase, power, prediction, readings.length, runEvidence, running, temperature, thermometerPlaced, time, warmingEvidence, waterAdded]);
-  return <LabFrame field="thermal" experiment="thermal-boiling" eyebrow="BOILING OBSERVATION STATION / 沸腾观察台" title="先找到沸腾平台，再用两种气压解释沸点为什么变化" description="按 ηPt=cmΔT 模拟升温，达到当前外界气压对应的沸点后温度保持平台。保持水量和火力不变，比较高原、标准大气压或增压环境；火力影响到达沸点的快慢，气压决定沸点高低。未计容器吸热和蒸发质量变化。24倍加速演示，显示秒数是实验时间；暂停冻结仿真时刻，不模拟冷却。" running={running} onToggle={toggleHeat} playLabel="点燃酒精灯" runningLabel="暂停加热读数" actionDisabled={!setupReady || complete} disabledLabel={complete ? "本轮已结束，请重置" : !waterAdded ? "请先向烧杯加水" : "请先放好温度计"}>
+  return <LabFrame field="thermal" experiment="thermal-boiling"
+    bench={
+      <JuniorBench
+        id="thermal-boiling"
+        title="水的沸腾"
+        draw={(s) => heating(s, { waterAdded, thermometerPlaced, mass, temperature, time, power, running, boilingPoint })}
+        hint={
+          !setupReady
+            ? "先加水，再让温度计的玻璃泡没入水中。比较加热前后液柱的位置。"
+            : "温度达到沸点后，再记录两次温度和时间。加热过程按实际实验时间的 24 倍演示。"
+        }
+        readings={[
+          ["实验时间", time.toFixed(0) + " s"],
+          ["温度", setupReady ? temperature.toFixed(1) + " ℃" : "待测量"],
+          ["状态", phase]
+        ]}
+        controls={[
+          !waterAdded
+            ? action("向烧杯加水", () => setWaterAdded(true))
+            : !thermometerPlaced
+              ? action("放置温度计", () => setThermometerPlaced(true))
+              : action(complete ? "加热结束" : running ? "暂停加热" : "点燃酒精灯", toggleHeat, complete),
+          dial("火力", power, 500, 1100, 300, "W", setPower, "right", hasHeated),
+          action("记下温度", saveReading, !hasHeated || !time)
+        ]}
+      />
+    }
+    eyebrow="BOILING OBSERVATION STATION / 沸腾观察台" title="先找到沸腾平台，再用两种气压解释沸点为什么变化" description="按 ηPt=cmΔT 模拟升温，达到当前外界气压对应的沸点后温度保持平台。保持水量和火力不变，比较高原、标准大气压或增压环境；火力影响到达沸点的快慢，气压决定沸点高低。未计容器吸热和蒸发质量变化。24倍加速演示，显示秒数是实验时间；暂停冻结仿真时刻，不模拟冷却。" running={running} onToggle={toggleHeat} playLabel="点燃酒精灯" runningLabel="暂停加热读数" actionDisabled={!setupReady || complete} disabledLabel={complete ? "本轮已结束，请重置" : !waterAdded ? "请先向烧杯加水" : "请先放好温度计"}>
     {complete && <p className="thermal-run-notice" role="status">本轮已到达 {BOILING_RUN_LIMIT_SECONDS} s 观察上限，可保存末次读数。重新实验会清空当前取样，已保存的气压对照保留。<button onClick={resetRun}>重置当前实验</button></p>}
     <div className="thermal-setup-console">
       <section><span><b>01</b><small>选择实验条件</small></span><div><label>水量</label>{[150, 200, 300].map((value) => <button className={mass === value ? "active" : ""} disabled={waterAdded} onClick={() => setMass(value)} key={value}>{value} g</button>)}</div><div><label>火力</label>{[500, 800, 1100].map((value) => <button className={power === value ? "active" : ""} disabled={hasHeated} onClick={() => setPower(value)} key={value}>{value} W</button>)}</div><div className="thermal-pressure-options"><label>气压</label>{(Object.keys(boilingEnvironments) as BoilingEnvironmentKey[]).map(key=><button className={environmentKey===key?"active":""} disabled={hasHeated} onClick={()=>chooseEnvironment(key)} key={key}><b>{boilingEnvironments[key].label}</b><small>{boilingEnvironments[key].pressure} kPa</small></button>)}</div></section>

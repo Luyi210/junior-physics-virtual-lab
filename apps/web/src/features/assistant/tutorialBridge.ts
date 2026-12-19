@@ -124,7 +124,7 @@ export function captureApparatusSnapshotFromDom(module: string, rootSelector: st
   const root = document.querySelector(rootSelector);
   if (!root) return undefined;
 
-  const controls = Array.from(root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[type="range"], input[type="checkbox"], select')).slice(0, 12).map((input, index) => ({
+  const controls = Array.from(root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[type="range"], input[type="checkbox"], select')).filter(input => !input.closest('[data-bench]')).slice(0, 12).map((input, index) => ({
     id: input.id || `control-${index}-${elementLabel(input, "实验条件")}`,
     label: elementLabel(input, `实验条件 ${index + 1}`),
     value: parseControlValue(input),
@@ -132,7 +132,7 @@ export function captureApparatusSnapshotFromDom(module: string, rootSelector: st
     source: "control" as const
   }));
 
-  const selectedButtons = Array.from(root.querySelectorAll<HTMLElement>('button.active, button.selected, button.source-active, button[aria-pressed="true"]')).slice(0, 8).map((button, index) => ({
+  const selectedButtons = Array.from(root.querySelectorAll<HTMLElement>('button.active, button.selected, button.source-active, button[aria-pressed="true"]')).filter(button => !button.closest('[data-bench]')).slice(0, 8).map((button, index) => ({
     id: `selection-${index}-${compactText(button.textContent).slice(0, 20)}`,
     label: "当前选择",
     value: compactText(button.textContent).slice(0, 60),

@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { curved } from "../bench/models/rayBench";
 import { lazy, useState, Suspense } from "react";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { curvedMirrorGeometry, mirrorPath2D, mirrorPoint2D } from "./curvedMirrorGeometry";
@@ -36,6 +39,53 @@ export function CurvedMirrorModule() {
   const record3DView = (view: "perspective" | "front" | "top") => recordHarness("view.changed", { experiment: "curved-mirror", view: `3d-${view}`, mirror, objectDistance, nature });
 
   return <div className="open-experience">
+    <JuniorBench
+      id="curved-mirror"
+      title="球面镜成像"
+      detailed3D={viewMode === "3d"}
+      returnToDiagram={() => changeViewMode("2d")}
+      draw={(s) => curved(s, { concave: mirror === "concave", geometry })}
+      motion
+      hint={
+        atFocus
+          ? "物体在焦点，近轴反射光平行，没有有限像。"
+          : "白点标出焦点。光线按球面实际法线反射，像距按近轴公式估算。" +
+            (geometry.image && !geometry.imageVisible ? "像位于当前显示范围外。" : "")
+      }
+      readings={[
+        ["镜面", mirror === "concave" ? "凹面镜" : "凸面镜"],
+        ["像距", !interacted ? "待测量" : atFocus ? "无穷远" : Math.abs(imageDistance).toFixed(1) + " 格"],
+        ["成像", !interacted ? "待观察" : atFocus ? "无有限像" : real ? "倒立实像" : "正立虚像"]
+      ]}
+      controls={[
+        dial(
+          "物距",
+          objectDistance,
+          80,
+          360,
+          10,
+          "格",
+          (v) => {
+            setObjectDistance(v);
+            setInteracted(true);
+          },
+          "left"
+        ),
+        action(mirror === "concave" ? "换凸面镜" : "换凹面镜", () => changeMirror(mirror === "concave" ? "convex" : "concave")),
+        ...(mirror === "concave"
+          ? [
+              action("移到焦点", () => {
+                setObjectDistance(120);
+                setInteracted(true);
+              }),
+              action("两倍焦距", () => {
+                setObjectDistance(240);
+                setInteracted(true);
+              })
+            ]
+          : [])
+      ]}
+    />
     <ModuleIntro eyebrow="生活·物理·社会 / 凹面镜和凸面镜" title="在二维光路与三维空间之间，看懂曲面镜成像" text="三维模式用于观察弯曲镜面、空间主轴和立体光束；二维模式用于准确辨认物体、焦点 F、曲率中心 C、实像和虚像。两种视图使用同一组物距数据，切换视图不会改变实验结果。" />
     <div className="medium-tabs curved-tabs"><button className={mirror === "concave" ? "active" : ""} onClick={() => changeMirror("concave")}>凹面镜 · 会聚</button><button className={mirror === "convex" ? "active" : ""} onClick={() => changeMirror("convex")}>凸面镜 · 发散</button></div>
     <div className="curved-view-switch" aria-label="选择二维或三维光路视图"><div><span>VIEW MODE / 观察方式</span><strong>{viewMode === "3d" ? "空间实验台" : "课本光路图"}</strong><small>{viewMode === "3d" ? "适合观察镜面曲率与空间光束" : "适合读取 F、C 和成像交点"}</small><OpticsMobileViewNote mode={viewMode} /></div><nav><button type="button" aria-pressed={viewMode === "2d"} className={viewMode === "2d" ? "active" : ""} onClick={() => changeViewMode("2d")}><b>2D</b><span>课本光路</span></button><button type="button" aria-pressed={viewMode === "3d"} className={viewMode === "3d" ? "active" : ""} onClick={() => changeViewMode("3d")}><b>3D</b><span>立体观察</span></button></nav></div>

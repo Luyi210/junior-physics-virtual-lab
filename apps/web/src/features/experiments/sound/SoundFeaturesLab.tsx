@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { scope } from "../bench/models/acoustics";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { analyzeControlledComparison } from "@physics-lab/physics";
@@ -82,7 +85,56 @@ export function SoundLab() {
     setFeatureEvidence((items) => Array.from(new Set([...items,currentFeature])));
     recordHarness("configuration.changed", { experiment: "sound-features", control: "记录三要素证据", value: `${soundFeatureLabels[currentFeature].control}→${soundFeatureLabels[currentFeature].observation}` });
   };
-  return <LabFrame field="sound" experiment="sound-features" eyebrow="ACOUSTIC OSCILLOSCOPE / 声学示波器" title="波形变高、变密、变形，分别意味着什么？" description="先保存一条基准波形，再只改变频率、振幅或声源波形中的一个。试听采用很低的输出增益，仍请保持设备音量适中。" running={playing} onToggle={toggleSound} playLabel={playback.buttonLabel} runningLabel="停止试听" recordToggleEvent={false}>
+  return <LabFrame field="sound" experiment="sound-features"
+    bench={
+      <JuniorBench
+        id="sound-features"
+        title="声音的三要素"
+        draw={(s) => scope(s, { audio: playing, wave: points, baseline: baselinePoints, level: amplitude, active: playing, phase })}
+        hint={
+          playback.status !== "idle"
+            ? playback.message
+            : !baseline
+              ? "先存下基准波形，再拖动旋钮。横向是时间，纵向表示信号强弱。"
+              : "黄色是基准，青色是当前信号。每次只改变一项，比较疏密、高度和波形。"
+        }
+        readings={[
+          ["周期", periodMilliseconds.toFixed(2) + " ms"],
+          ["音调", pitch],
+          ["相对响度", loudness]
+        ]}
+        controls={[
+          dial("振动频率", frequency, 110, 715, 11, "Hz", (v) => {
+            setFrequency(v);
+            interact();
+          }),
+          dial(
+            "相对振幅",
+            amplitude,
+            8,
+            70,
+            1,
+            "%",
+            (v) => {
+              setAmplitude(v);
+              interact();
+            },
+            "up"
+          ),
+          action("音色 · " + soundTimbreNames[timbre], () => {
+            setTimbre(timbre === "sine" ? "triangle" : timbre === "triangle" ? "square" : "sine");
+            interact();
+          }),
+          action(playing ? "停止试听" : playback.buttonLabel, toggleSound),
+          action(baseline ? "更新基准" : "保存基准", () => {
+            setBaseline({ frequency, amplitude, timbre });
+            interact();
+          }),
+          action("记录比较", recordFeatureComparison, !currentFeature)
+        ]}
+      />
+    }
+    eyebrow="ACOUSTIC OSCILLOSCOPE / 声学示波器" title="波形变高、变密、变形，分别意味着什么？" description="先保存一条基准波形，再只改变频率、振幅或声源波形中的一个。试听采用很低的输出增益，仍请保持设备音量适中。" running={playing} onToggle={toggleSound} playLabel={playback.buttonLabel} runningLabel="停止试听" recordToggleEvent={false}>
     <p className={`tone-playback-status ${playback.status}`} role="status" aria-live="polite" aria-busy={playback.pending}>{playback.message}</p>
     <div className="sound-sim sound-oscilloscope"><div className={`speaker ${playing ? "playing" : ""}`} style={{ "--vibration": `${Math.max(2, amplitude / 10)}px` } as React.CSSProperties}><i /><b /></div><div className="oscilloscope-label"><Activity size={15} /><span>CH 01 · TIME TRACE / 时间波形</span><b>{soundTimbreNames[timbre]}</b></div><svg viewBox="0 0 780 240" preserveAspectRatio="none">{baseline && <polyline className="baseline-wave" points={baselinePoints} />}<polyline points={interacted ? points : "0,120 780,120"} /></svg><div className="sound-particles">{playing && Array.from({ length: 12 }, (_, i) => <i style={{ animationDelay: `${-i * .13}s`, opacity: amplitude / 70 }} key={i} />)}</div><div className={`sound-readout ${interacted ? "" : "awaiting-reading"}`}><span>{baseline ? "当前 / 基准对照" : interacted ? "当前时间波形" : "等待声源"}</span><strong>{interacted ? `${pitch} · ${loudness}` : "— —"}</strong><small>{interacted ? `${frequency.toFixed(0)} Hz · T ${periodMilliseconds.toFixed(2)} ms · A ${amplitude}%` : "先启动或调整参数"}</small></div>{!interacted && <InteractionCue text="调整参数生成波形，也可低音量试听" />}</div>
     <div className="sound-comparison-console"><section><span><small>CONTROL VARIABLE / 对照实验</small><b>{baseline ? `基准：${baseline.frequency} Hz · A ${baseline.amplitude}% · ${soundTimbreNames[baseline.timbre]}` : "还没有保存基准波形"}</b></span><button type="button" onClick={() => { setBaseline({ frequency, amplitude, timbre }); setInteracted(true); recordHarness("configuration.changed", { control: "基准波形", value: `${frequency}Hz/A${amplitude}/${timbre}` }); }}><Focus size={15} />{baseline ? "更新基准" : "保存当前为基准"}</button>{baseline && <button type="button" onClick={() => setBaseline(undefined)}><RotateCcw size={14} />清除</button>}</section><div>{(["sine", "triangle", "square"] as const).map((kind) => <button className={timbre === kind ? "active" : ""} type="button" onClick={() => { setTimbre(kind); setInteracted(true); recordHarness("configuration.changed", { control: "声源波形", value: kind }); }} key={kind}><Waves size={15} /><span><small>{kind.toUpperCase()}</small><b>{soundTimbreNames[kind]}</b></span></button>)}</div></div>

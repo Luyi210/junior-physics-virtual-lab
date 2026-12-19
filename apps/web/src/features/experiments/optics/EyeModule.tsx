@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { vision } from "../bench/models/lenses";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { calculateLens } from "@physics-lab/physics";
@@ -21,19 +24,42 @@ export function EyeModule() {
   const targetFocalLength = objectDistance * retinaDistance / (objectDistance + retinaDistance);
   useEffect(() => {
     if (!accommodating) return;
-    const timer = window.setInterval(() => {
-      setFocalLength((current) => {
-        const delta = targetFocalLength - current;
-        if (Math.abs(delta) < 0.002) {
-          setAccommodating(false);
-          return targetFocalLength;
-        }
-        return current + delta * 0.2;
-      });
+    const timer = window.setTimeout(() => {
+      const delta = targetFocalLength - focalLength;
+      if (Math.abs(delta) < 0.002) {
+        setFocalLength(targetFocalLength);
+        setAccommodating(false);
+      } else setFocalLength(focalLength + delta * 0.2);
     }, 55);
-    return () => window.clearInterval(timer);
-  }, [accommodating, targetFocalLength]);
+    return () => window.clearTimeout(timer);
+  }, [accommodating, targetFocalLength, focalLength]);
   return <div className="open-experience">
+    <JuniorBench
+      id="eye"
+      title="晶状体调节"
+      detailed3D={viewMode === "3d"}
+      returnToDiagram={() => setViewMode("2d")}
+      draw={(s) => vision(s, { focus: result.imageDistance, objectDistance, focal: focalLength, clear: clarity < 0.15 })}
+      motion
+      hint="金色弧线表示视网膜。切换远近目标，再调节晶状体，观察像点移动的方向。"
+      readings={[
+        ["观察距离", objectDistance + " mm"],
+        ["像距", interacted ? result.imageDistance.toFixed(2) + " mm" : "待观察"],
+        ["像点", !interacted ? "待观察" : clarity < 0.15 ? "清晰" : result.imageDistance < retinaDistance ? "视网膜前" : "视网膜后"]
+      ]}
+      controls={[
+        dial("晶状体焦距", focalLength, 15.5, 17.2, 0.01, "mm", (v) => {
+          setAccommodating(false);
+          setFocalLength(v);
+          interact();
+        }),
+        action(target === "far" ? "看近处" : "看远处", () => changeTarget(target === "near" ? "far" : "near")),
+        action(accommodating ? "暂停调节" : "自动调节", () => {
+          setAccommodating(!accommodating);
+          interact();
+        })
+      ]}
+    />
     <ModuleIntro eyebrow="EYE LAB / 人体中的物理" title="视网膜不能移动，眼睛怎样看清远近？" text="先切换观察目标，再尝试改变晶状体。只有操作以后，平台才显示像距与清晰状态。" action={<MotionButton running={accommodating} onClick={() => setAccommodating((value) => !value)} label="模拟晶状体调节" auto onInteract={interact} />} />
     <div className="medium-tabs lens-context-tabs eye-target-tabs"><button className={target === "far" ? "active" : ""} onClick={() => changeTarget("far")}>看远处 · 山</button><button className={target === "near" ? "active" : ""} onClick={() => changeTarget("near")}>看近处 · 书</button></div>
     <LensDimensionSwitch mode={viewMode} apparatus="eye" onChange={(next) => { setViewMode(next); interact(); }} />

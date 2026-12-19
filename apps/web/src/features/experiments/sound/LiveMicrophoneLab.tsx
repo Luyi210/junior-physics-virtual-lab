@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action } from "../bench/controls";
+import { scope } from "../bench/models/acoustics";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useRef, useEffect } from "react";
 import { publishApparatusSnapshot } from "../../assistant/tutorialBridge";
@@ -52,7 +55,7 @@ export function LiveMicrophoneLab() {
       frame += 1;
       const demoLevel = 14 + Math.sin(frame * .38) * 8 + (frame % 13 === 0 ? 18 : 0);
       const demoFrequency = 220 + Math.sin(frame * .17) * 75;
-      const points = Array.from({ length: 96 }, (_, index) => `${index * 8},${90 + Math.sin(index * .34 + frame * .3) * demoLevel * .9}`).join(" ");
+      const points = Array.from({ length: 96 }, (_, index) => `${index * 8},${90 + Math.sin(index / 95 * .02 * demoFrequency * Math.PI * 2 + frame * .3) * demoLevel * .9}`).join(" ");
       setLevel(Math.max(0, demoLevel)); setFrequency(Math.max(0, demoFrequency)); setWavePoints(points);
     }, 90);
     return () => window.clearInterval(timer);
@@ -122,7 +125,36 @@ export function LiveMicrophoneLab() {
     });
   }, [active, frequency, level, snapshots.length, status]);
 
-  return <LabFrame field="sound" experiment="sound-microphone" eyebrow="LIVE ACOUSTIC INPUT / 实时声学采集" title="让真实声音进入实验，而不是只看预设动画" description="浏览器只在当前设备上计算波形与频率线索，不录音、不保存原始声音，也不会把音频上传到服务器。请避免突然对着麦克风发出过强声音。" running={active} onToggle={toggleMicrophone} recordToggleEvent={false} playLabel={status === "requesting" ? "取消麦克风请求" : "启用本机麦克风"} runningLabel={status === "demo" ? "停止模拟信号" : "停止麦克风"}>
+  return <LabFrame field="sound" experiment="sound-microphone"
+    bench={
+      <JuniorBench
+        id="sound-microphone"
+        title="实时声学采集"
+        draw={(s) => scope(s, { audio: status === "active", level, wave: wavePoints, live: true, active })}
+        hint={
+          status === "demo"
+            ? "当前显示模拟信号，屏幕对应 20 ms。"
+            : status === "active"
+              ? "正在采集本机麦克风。相对电平未经声级校准，主频为估算值。"
+              : status === "unsupported" || status === "denied"
+                ? "麦克风暂不可用，仍可用模拟信号练习。"
+                : "点装置只会启动模拟信号。本机采集需要单独选择启用麦克风。"
+        }
+        readings={[
+          ["来源", status === "demo" ? "模拟信号" : status === "active" ? "麦克风" : status === "requesting" ? "等待授权" : "未启用"],
+          ["相对电平", active ? level.toFixed(1) + "%" : "—"],
+          ["估算主频", active && frequency > 0 ? frequency.toFixed(0) + " Hz" : "—"]
+        ]}
+        controls={[
+          active || status === "requesting"
+            ? action(status === "demo" ? "停止模拟" : status === "requesting" ? "取消请求" : "停止采集", stopMicrophone)
+            : action("启动模拟信号", startDemo),
+          action("冻结读数", freezeReading, !active),
+          ...(!active && status !== "requesting" ? [action("启用本机麦克风", toggleMicrophone, status === "unsupported")] : [])
+        ]}
+      />
+    }
+    eyebrow="LIVE ACOUSTIC INPUT / 实时声学采集" title="让真实声音进入实验，而不是只看预设动画" description="浏览器只在当前设备上计算波形与频率线索，不录音、不保存原始声音，也不会把音频上传到服务器。请避免突然对着麦克风发出过强声音。" running={active} onToggle={toggleMicrophone} recordToggleEvent={false} playLabel={status === "requesting" ? "取消麦克风请求" : "启用本机麦克风"} runningLabel={status === "demo" ? "停止模拟信号" : "停止麦克风"}>
     <section className={`live-mic-stage ${active ? "is-live" : ""}`} style={{ "--live-level": `${Math.max(2, level)}%` } as React.CSSProperties}>
       <header><span><i /> {status === "active" ? "MIC INPUT ONLINE" : status === "demo" ? "DEMO SIGNAL ONLINE" : "INPUT STANDBY"}</span><b>LOCAL PROCESSING · AUDIO NOT STORED</b></header>
       <div className="live-waveform"><div className="live-grid" /><svg viewBox="0 0 760 180" preserveAspectRatio="none"><polyline points={wavePoints} /></svg><span><Activity size={15} /> TIME DOMAIN / 时间波形</span>{!active && <InteractionCue text="启用麦克风，说话或轻拍手掌" />}</div>

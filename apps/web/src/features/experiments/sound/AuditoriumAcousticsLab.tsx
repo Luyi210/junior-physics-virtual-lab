@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { hall } from "../bench/models/acoustics";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { publishApparatusSnapshot } from "../../assistant/tutorialBridge";
@@ -52,7 +55,55 @@ export function AuditoriumAcousticsLab() {
     recordHarness("configuration.changed", { experiment: "sound-auditorium", control: "冻结混响读数", value: `${rt60.toFixed(2)}s` });
   };
 
-  return <LabFrame field="sound" experiment="sound-auditorium" eyebrow="ARCHITECTURAL ACOUSTICS / 建筑声学设计台" title="让最后一排也能听清，而不是只听见“很响”" description="改变空间体积、观众人数与内衬材料，使用简化的 Sabine 关系估算混响时间。该模型用于理解变量方向，不代替建筑声学设计报告。" running={pulse} onToggle={() => { setPulse(true); setInteracted(true); }} playLabel="播放测试脉冲" runningLabel="正在追踪反射声">
+  return <LabFrame field="sound" experiment="sound-auditorium"
+    bench={
+      <JuniorBench
+        id="sound-auditorium"
+        title="礼堂声学"
+        draw={(s) => hall(s, { audience, volume, lining: materialKey, pulse, rt: rt60 })}
+        motion={pulse}
+        hint={material.label + " · " + diagnosis + "。脉冲显示直达声与反射声路径，每个座位代表 10 人。"}
+        readings={[
+          ["吸声系数", material.alpha.toFixed(2)],
+          ["等效吸声量", equivalentAbsorption.toFixed(1) + " m²"],
+          ["混响时间", rt60.toFixed(2) + " s"]
+        ]}
+        controls={[
+          dial(
+            "礼堂体积",
+            volume,
+            500,
+            2800,
+            50,
+            "m³",
+            (v) => {
+              setVolume(v);
+              setInteracted(true);
+            },
+            "up"
+          ),
+          dial("观众人数", audience, 0, 450, 10, "人", (v) => {
+            setAudience(v);
+            setInteracted(true);
+          }),
+          action("换内衬", () => {
+            const keys = Object.keys(auditoriumMaterials) as AuditoriumMaterialKey[];
+            setMaterialKey(keys[(keys.indexOf(materialKey) + 1) % keys.length]);
+            setInteracted(true);
+          }),
+          action(
+            pulse ? "追踪反射声" : "发射测试脉冲",
+            () => {
+              setPulse(true);
+              setInteracted(true);
+            },
+            pulse
+          ),
+          action("冻结读数", saveReading)
+        ]}
+      />
+    }
+    eyebrow="ARCHITECTURAL ACOUSTICS / 建筑声学设计台" title="让最后一排也能听清，而不是只听见“很响”" description="改变空间体积、观众人数与内衬材料，使用简化的 Sabine 关系估算混响时间。该模型用于理解变量方向，不代替建筑声学设计报告。" running={pulse} onToggle={() => { setPulse(true); setInteracted(true); }} playLabel="播放测试脉冲" runningLabel="正在追踪反射声">
     <section className={`auditorium-stage ${pulse ? "is-pulsing" : ""}`} style={{ "--echo-count": echoCount, "--rt": `${Math.min(2.8, Math.max(.6, rt60))}s` } as React.CSSProperties}>
       <header><span><RadioTower size={16} /> IMPULSE RESPONSE / 脉冲响应</span><b>{material.note}</b></header>
       <div className="auditorium-room"><div className="auditorium-curtain" /><div className="auditorium-speaker"><Mic2 size={24} /><i /></div><div className="auditorium-echoes">{Array.from({ length: echoCount }, (_, index) => <i style={{ animationDelay: `${index * .1}s`, opacity: 1 - index / (echoCount + 1) }} key={index} />)}</div><div className="auditorium-audience">{Array.from({ length: 18 }, (_, index) => <i className={index < Math.round(audience / 25) ? "occupied" : ""} key={index} />)}</div><div className="auditorium-back-seat"><Ear size={21} /><span><small>LAST ROW SENSOR</small><b>{diagnosis}</b></span></div></div>

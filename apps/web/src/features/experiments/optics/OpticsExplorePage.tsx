@@ -143,14 +143,14 @@ export function StudentLensExplore() {
       />}
       <header className="science-header">
         <Link to="/student"><BrandMark compact /></Link>
-        <div><Focus size={19} /><span><small>FIELD / 当前领域</small><strong>光现象</strong></span></div>
+        <div><Focus size={19} /><span><small>FIELD / 当前领域</small><strong>光现象</strong><b className="science-short-field" hidden aria-hidden="true">光学</b></span></div>
         <p>{current.note} · {current.title}</p>
         <div className="science-cockpit-header-tools">
-          <button type="button" className="science-cockpit-pill" aria-pressed={railCollapsed} onClick={toggleRail} title={railCollapsed ? "展开六大物理领域侧栏" : "收起侧栏进入沉浸实验"}>
+          <button type="button" className="science-cockpit-pill" aria-pressed={railCollapsed} onClick={toggleRail} aria-label={railCollapsed ? "展开领域栏" : "收起领域栏"} title={railCollapsed ? "展开六大物理领域侧栏" : "收起侧栏进入沉浸实验"}>
             {railCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
             <span>{railCollapsed ? "领域栏" : "沉浸宽屏"}</span>
           </button>
-          <button type="button" className="science-cockpit-pill" aria-pressed={surface === "observatory"} onClick={toggleSurface} title="切换清透卡片风 / 深空实验台">
+          <button type="button" className="science-cockpit-pill" aria-pressed={surface === "observatory"} onClick={toggleSurface} aria-label={surface === "observatory" ? "切换至清透卡片" : "切换至深空仪器"} title="切换清透卡片风 / 深空实验台">
             {surface === "observatory" ? <Sun size={15} /> : <Moon size={15} />}
             <span>{surface === "observatory" ? "清透卡片" : "深空仪器"}</span>
           </button>

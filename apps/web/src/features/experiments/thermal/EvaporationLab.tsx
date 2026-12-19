@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { evaporation } from "../bench/models/thermal";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useMemo, useEffect } from "react";
 import { calculateEvaporationTrial, analyzeControlledComparison } from "@physics-lab/physics";
@@ -48,7 +51,47 @@ export function EvaporationLab() {
     { label: "风速/m/s", values: [0, 1, 2], current: airflow, set: setAirflow },
     { label: "时间/s", values: [30, 60, 120], current: duration, set: setDuration }
   ];
-  return <LabFrame field="thermal" experiment="thermal-evaporation" eyebrow="EVAPORATION MASS BENCH / 蒸发称量台" title="用定时质量差计算蒸发快慢"
+  return <LabFrame field="thermal" experiment="thermal-evaporation"
+    bench={
+      <JuniorBench
+        id="thermal-evaporation"
+        title="蒸发与失重"
+        draw={(s) => evaporation(s, { airflow, mass: result.remainingMassGrams, area, temperature, time: elapsed })}
+        hint="保持液面面积和水温相同，换挡比较失重。蓝点只示意水分子离开液面，改变条件后会重新计时。"
+        readings={[
+          ["蒸发时间", elapsed + " s"],
+          ["天平读数", reading.remainingMassGrams.toFixed(3) + " g"],
+          ["质量减少", reading.loss.toFixed(3) + " g"]
+        ]}
+        controls={[
+          dial(
+            "风速",
+            airflow,
+            0,
+            2,
+            1,
+            "m/s",
+            (v) => {
+              setAirflow(v);
+              reset();
+            },
+            "right",
+            running
+          ),
+          action(
+            "换液面 " + area + " cm²",
+            () => {
+              setArea(area === 50 ? 100 : area === 100 ? 200 : 50);
+              reset();
+            },
+            running
+          ),
+          action(done ? "重新准备" : running ? "暂停计时" : "开始蒸发", done ? reset : clock.toggle),
+          action("保存本次", save, !done || saved)
+        ]}
+      />
+    }
+    eyebrow="EVAPORATION MASS BENCH / 蒸发称量台" title="用定时质量差计算蒸发快慢"
     description="统一使用50 g水样，一次只改变温度、液面面积或空气流速。按天平初末读数与计时计算平均速率，数值用于固定环境中的趋势比较。10倍加速演示；显示秒数是实验时间，暂停时冻结读数。"
     running={running} onToggle={clock.toggle} playLabel="开始定时蒸发" runningLabel="暂停计时" actionDisabled={done} disabledLabel="本轮计时完成，请重置">
     <p className="thermal-run-notice" role={done ? "status" : undefined}>

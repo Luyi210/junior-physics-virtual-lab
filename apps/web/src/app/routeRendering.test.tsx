@@ -3,10 +3,38 @@ import type { ComponentType, ReactNode } from "react";
 import { renderToPipeableStream } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { BenchProps } from "../features/experiments/bench/controls";
+import { Rig } from "../features/experiments/bench/rig";
 import { fieldMeta, scienceModules } from "../features/experiments/catalog/scienceCatalog";
 import { modules as opticsModules } from "../features/experiments/optics/catalog";
 
-// Node can verify route composition and lazy imports; GPU drawing requires a browser.
+// Exercise the real apparatus builders without a WebGL context. Only the
+// renderer is browser-specific, so a bad mesh or a misplaced handle fails CI.
+vi.mock("../features/experiments/bench/JuniorBench", async importOriginal => {
+  const { JuniorBench } = await importOriginal<typeof import("../features/experiments/bench/JuniorBench")>();
+  return {
+    JuniorBench(props: BenchProps) {
+      let shapes = 0;
+      const rig = new Rig((form, position, size, color, finish, rotation, along) => {
+        shapes++;
+        if (![...position, ...size, ...(rotation ?? []), ...(along ?? [])].every(Number.isFinite) || size.some(v => v <= 0) || !color || !finish) {
+          throw new Error(`${props.id}: invalid ${form} at ${position}, size ${size}`);
+        }
+      });
+      rig.time = 1.65;
+      props.draw(rig);
+      expect(shapes).toBeGreaterThan(10);
+      expect(rig.anchors.some((point, i) => point && !props.controls[i]?.disabled)).toBe(true);
+      rig.anchors.forEach((point, i) => {
+        expect(point.every(Number.isFinite)).toBe(true);
+        expect(props.controls[i]?.label).toBeTruthy();
+      });
+      expect(props.readings.flat().join(" ")).not.toMatch(/NaN|Infinity|undefined/);
+      expect(new Set(props.controls.map(c => c.label)).size).toBe(props.controls.length);
+      return <JuniorBench {...props} />;
+    }
+  };
+});
 vi.mock("../features/experiments/optics/workbench/LensCanvas", () => ({
   LensCanvas: () => <div data-renderer="lens-canvas" />
 }));
@@ -63,6 +91,7 @@ describe("page composition after module extraction", () => {
         const html = await renderRoute(`/student/explore/${field}?module=${module.key}`, "/student/explore/:field", <Science />);
         expect(html).toContain(module.title);
         expect(html).toContain("science-lab");
+        expect(html).toContain(`data-bench="${module.key}"`);
         expect(html).not.toContain("data-msg=");
       });
     }
@@ -72,6 +101,8 @@ describe("page composition after module extraction", () => {
     it(`renders the optics ${module.key} module`, async () => {
       const html = await renderRoute(`/student/explore/light?mode=${module.key}`, "/student/explore/light", <Optics />);
       expect(html).toContain(module.title);
+      if (module.key === "overview") expect(html).not.toContain("data-bench=");
+      else expect(html).toContain(`data-bench="${module.key}"`);
       expect(html).not.toContain("data-msg=");
     });
   }

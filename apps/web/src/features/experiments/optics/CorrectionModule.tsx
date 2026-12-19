@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action } from "../bench/controls";
+import { vision } from "../bench/models/lenses";
 import { type LucideIcon, Glasses, Eye, Focus, CircuitBoard, ScanLine, Sparkles, ShieldCheck, Ruler } from "lucide-react";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
@@ -158,6 +161,33 @@ export function CorrectionModule() {
   const verdict = !tried ? "先定位未矫正像点" : correct ? "矫正光路已经锁定" : "当前镜片让偏差继续存在";
   const selectTechnology = (next: VisionTechnologyKey) => { setTechnology(next); recordHarness("configuration.changed", { experiment: "correction", control: "未来视光科技", value: next }); };
   return <div className="open-experience vision-correction-experience">
+    <JuniorBench
+      id="correction"
+      title="视力矫正"
+      detailed3D={viewMode === "3d"}
+      returnToDiagram={() => setViewMode("2d")}
+      draw={(s) => vision(s, { focus: imageDistance, objectDistance: 3000, focal: 16.9, lens, clear: correct })}
+      motion
+      hint={
+        correct
+          ? "像点落在金色视网膜上。摘下镜片，对照光线的会聚位置。"
+          : "点击眼前的圆环换镜片，观察像点与视网膜的距离。虚线是光路的延长线。"
+      }
+      readings={[
+        ["眼球模型", conditionLabel],
+        ["矫正镜片", lensLabel],
+        ["像点", correct ? "视网膜上" : deviation < 0 ? "视网膜前" : "视网膜后"]
+      ]}
+      controls={[
+        action(lens === "none" ? "换凸透镜" : lens === "convex" ? "换凹透镜" : "摘下镜片", () =>
+          changeLens(lens === "none" ? "convex" : lens === "convex" ? "concave" : "none")
+        ),
+        action(condition === "myopia" ? "切到远视" : "切到近视", () =>
+          changeCondition(condition === "myopia" ? "hyperopia" : "myopia")
+        ),
+        action(playing ? "暂停对比" : "自动对比", () => setPlaying(!playing))
+      ]}
+    />
     <ModuleIntro eyebrow="VISION OPTICS CLINIC / 视光诊断台" title="追踪焦点，再为眼睛匹配矫正镜片" text="先把视网膜当作固定接收屏，观察未矫正像点落在哪一侧；随后试戴镜片，用焦点是否回到视网膜作为证据。" action={<MotionButton running={playing} onClick={() => setPlaying((value) => !value)} label="自动扫描病例" />} />
     <section className="vision-case-selector" aria-label="选择眼睛状态">
       <header><span><Eye size={17}/>PATIENT MODEL / 选择眼睛模型</span><small>视网膜位置固定为 17.0 mm</small></header>

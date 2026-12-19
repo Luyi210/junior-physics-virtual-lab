@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { boundary } from "../bench/models/rayBench";
 import { lazy, useState, useEffect, Suspense } from "react";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { calculateRefraction } from "@physics-lab/physics";
@@ -52,6 +55,71 @@ export function RefractionModule() {
   const changeRoute = (next: RefractionRoute) => { setRoute(next); setInteracted(true); recordHarness("configuration.changed", { control: "传播介质", value: next }); };
 
   return <div className="open-experience">
+    <JuniorBench
+      id="refraction"
+      title="光的折射"
+      detailed3D={viewMode === "3d"}
+      returnToDiagram={() => changeViewMode("2d")}
+      draw={(s) => boundary(s, { angle, medium: route, refracted: result.refractionAngle })}
+      motion
+      hint={
+        result.totalInternalReflection
+          ? "已发生全反射。试着逐步减小入射角，让折射光重新出现。"
+          : criticalAngle !== null
+            ? "从水射向空气，临界角 " + formatOpticsAngle(criticalAngle) + "°。试试临界角两侧的入射角。"
+            : "金色为入射光，青色为折射光，灰白色为反射光。切换正视，比较光线与法线的夹角。"
+      }
+      readings={[
+        ["传播方向", media.top + "→" + media.bottom],
+        ["入射角", interacted ? formatOpticsAngle(angle) + "°" : "待测量"],
+        [
+          "折射角",
+          !interacted
+            ? "待测量"
+            : result.refractionAngle === null
+              ? "全反射"
+              : formatOpticsAngle(result.refractionAngle, 1, true) + "°"
+        ]
+      ]}
+      controls={[
+        dial(
+          "入射角",
+          angle,
+          0,
+          78,
+          1,
+          "°",
+          (v) => {
+            setPlaying(false);
+            setAngle(v);
+            interact();
+          },
+          "left"
+        ),
+        action("切换介质", () => {
+          setPlaying(false);
+          changeRoute(route === "air-water" ? "air-glass" : route === "air-glass" ? "water-air" : "air-water");
+        }),
+        action(playing ? "暂停扫角" : "连续扫角", () => {
+          setPlaying(!playing);
+          interact();
+        }),
+        ...(criticalAngle !== null
+          ? [
+              action("定位临界角", () => {
+                setPlaying(false);
+                setAngle(criticalAngle);
+                interact();
+              })
+            ]
+          : [
+              action("水射向空气", () => {
+                setPlaying(false);
+                changeRoute("water-air");
+              })
+            ])
+      ]}
+    />
     <ModuleIntro eyebrow="CHAPTER 3 / 光的折射" title="让光跨过空气、水和玻璃的边界" text="改变入射角或交换传播方向，比较折射光相对法线是靠近还是远离。水射向空气时继续增大角度，还能找到折射光消失的临界现象。" action={<MotionButton running={playing} onClick={() => setPlaying((value) => !value)} label="连续扫描入射角" onInteract={interact} />} />
     <div className="medium-tabs"><button className={route === "air-water" ? "active" : ""} onClick={() => changeRoute("air-water")}>空气 → 水</button><button className={route === "air-glass" ? "active" : ""} onClick={() => changeRoute("air-glass")}>空气 → 玻璃</button><button className={route === "water-air" ? "active" : ""} onClick={() => changeRoute("water-air")}>水 → 空气</button></div>
     <LawDimensionSwitch mode={viewMode} apparatus="refraction" onChange={changeViewMode} />

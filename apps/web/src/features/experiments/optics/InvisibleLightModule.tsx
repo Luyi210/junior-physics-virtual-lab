@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { spectralDetector } from "../bench/models/spectrum";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useMemo } from "react";
 import { RotateCcw, ThermometerSun, ScanLine, ShieldCheck } from "lucide-react";
@@ -107,6 +110,154 @@ export function InvisibleLightModule() {
   const interact = () => setInteracted(true);
 
   return <div className="open-experience invisible-light-experience">
+    <JuniorBench
+      id="invisible-light"
+      title="不可见光"
+      draw={(s) =>
+        spectralDetector(s, {
+          app: application,
+          distance,
+          filter: application === "remote" ? barrier : application === "protection" ? shield : "none",
+          active,
+          power,
+          response: measurement.response,
+          sample,
+          palette: thermalColors,
+          warm: (application === "thermal" ? targetTemperature : 36.5) >= ambientTemperature,
+          observable: measurement.observable
+        })
+      }
+      motion={active}
+      hint={current.title + " · " + (interacted ? measurement.status : current.note) + " 光线为假色示意。"}
+      readings={[
+        ["应用", current.title],
+        [measurement.middleLabel, interacted ? measurement.middleValue : "待观察"],
+        [measurement.lastLabel, interacted ? measurement.lastValue : "待观察"]
+      ]}
+      controls={[
+        ...(application === "thermal" || application === "night"
+          ? [
+              application === "thermal"
+                ? dial(
+                    "目标温度",
+                    targetTemperature,
+                    15,
+                    55,
+                    0.5,
+                    "℃",
+                    (v) => {
+                      setTargetTemperature(v);
+                      interact();
+                    },
+                    "up"
+                  )
+                : dial(
+                    "环境温度",
+                    ambientTemperature,
+                    5,
+                    40,
+                    0.5,
+                    "℃",
+                    (v) => {
+                      setAmbientTemperature(v);
+                      interact();
+                    },
+                    "up"
+                  ),
+              application === "thermal"
+                ? dial(
+                    "背景温度",
+                    ambientTemperature,
+                    5,
+                    40,
+                    0.5,
+                    "℃",
+                    (v) => {
+                      setAmbientTemperature(v);
+                      interact();
+                    },
+                    "up"
+                  )
+                : dial("目标距离", distance, 1, 8, 0.5, "m", (v) => {
+                    setDistance(v);
+                    interact();
+                  }),
+              dial(
+                "灵敏度",
+                sensitivity,
+                10,
+                100,
+                5,
+                "%",
+                (v) => {
+                  setSensitivity(v);
+                  interact();
+                },
+                "up"
+              )
+            ]
+          : [
+              dial(
+                spectrum === "infrared" ? "红外强度" : "紫外强度",
+                power,
+                0,
+                100,
+                5,
+                "%",
+                (v) => {
+                  setPower(v);
+                  interact();
+                },
+                "up"
+              ),
+              ...(application === "remote"
+                ? [
+                    dial("遥控距离", distance, 1, 8, 0.5, "m", (v) => {
+                      setDistance(v);
+                      interact();
+                    }),
+                    action("遮挡 · " + { none: "无", paper: "纸板", glass: "玻璃", wood: "木板" }[barrier], () => {
+                      setBarrier(
+                        barrier === "none" ? "paper" : barrier === "paper" ? "glass" : barrier === "glass" ? "wood" : "none"
+                      );
+                      interact();
+                    })
+                  ]
+                : application === "surface"
+                  ? [
+                      dial("照射时间", exposureTime, 0, 60, 2, "s", (v) => {
+                        setExposureTime(v);
+                        interact();
+                      })
+                    ]
+                  : application === "protection"
+                    ? [
+                        action("防护 · " + { none: "无", glass: "玻璃", sunglasses: "镜片", cloth: "织物" }[shield], () => {
+                          setShield(
+                            shield === "none"
+                              ? "glass"
+                              : shield === "glass"
+                                ? "sunglasses"
+                                : shield === "sunglasses"
+                                  ? "cloth"
+                                  : "none"
+                          );
+                          interact();
+                        })
+                      ]
+                    : [
+                        action("样品 · " + { banknote: "钞票", fabric: "织物", mineral: "矿物" }[sample], () => {
+                          setSample(sample === "banknote" ? "fabric" : sample === "fabric" ? "mineral" : "banknote");
+                          interact();
+                        })
+                      ])
+            ]),
+        action("切换应用", () => chooseApplication(applications[(applications.indexOf(current) + 1) % applications.length].key)),
+        action(spectrum === "infrared" ? "换紫外线" : "换红外线", () =>
+          chooseSpectrum(spectrum === "infrared" ? "ultraviolet" : "infrared")
+        )
+      ]}
+    />
     <ModuleIntro eyebrow="第三章 · 人眼看不见的光" title="打开一座红外线与紫外线生活观察站" text="这不再是一张不可见光示意图，而是六套具有不同变量的生活实验。学生需要选择仪器、样品或材料，再调节温度、距离、强度与时间，让设备把不可见信号转换成读数和画面。" action={<button onClick={reset}><RotateCcw size={15} />重置观察站</button>} />
     <section className="electromagnetic-map" aria-label="红外线可见光紫外线波段关系">
       <header><span>SPECTRUM MAP / 波段关系</span><strong>人眼只能看见电磁波谱中的一小段</strong><small>示意比例并非按真实波长等比例绘制</small></header>

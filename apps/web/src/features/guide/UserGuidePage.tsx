@@ -41,7 +41,10 @@ export function UserGuidePage() {
         <div className="guide-orbit" aria-hidden="true"><span className="guide-orbit-ring ring-a" /><span className="guide-orbit-ring ring-b" /><span className="guide-orbit-core"><FlaskConical size={38} /></span><i className="guide-orbit-dot dot-a" /><i className="guide-orbit-dot dot-b" /><small>OBSERVE · CHANGE · RECORD</small></div>
       </section>
 
-      <nav className="guide-index" aria-label="使用指南目录">{sections.map((section) => <button key={section.id} type="button" onClick={() => scrollToSection(section.id)}>{section.label}</button>)}</nav>
+      <nav className="guide-index" aria-label="使用指南目录">
+        {sections.map((section) => <button key={section.id} type="button" onClick={() => scrollToSection(section.id)}>{section.label}</button>)}
+        <button type="button" className="guide-mobile-feedback" onClick={() => openFeedbackDialog("bug")}>反馈问题</button>
+      </nav>
 
       <section id="start" className="guide-section">
         <div className="guide-section-heading"><span>01 / FIRST VISIT</span><h2>第一次使用，从这里开始</h2><p>打开首页后，可以按学习阶段或教学身份进入。访客可直接体验公开实验。</p></div>
@@ -54,7 +57,18 @@ export function UserGuidePage() {
 
       <section id="junior" className="guide-section guide-split">
         <div className="guide-section-heading"><span>02 / JUNIOR LAB</span><h2>初中探索：选现象，改条件，写发现</h2><p>六个领域都可自由进入，没有固定闯关顺序。</p><Link className="guide-text-link" to="/student">打开初中探索 <ArrowRight size={16} /></Link></div>
-        <Steps items={["在学生页选择一个领域，或从生活问题寻找对应实验。", "进入实验后拖动装置、调参数或操作开关；先预测，再一次改变一个条件。", "对照画面、读数和图像，向光光提问；把自己的观察与疑问写入实验记录本。"]} />
+        <div>
+          <Steps items={[
+            "从学生页选择实验。拖动画面转动装置，点“正视”或“俯视”换个角度。",
+            "拖动带箭头的圆环来调节参数，点击手形圆环操作部件。也可以用旁边的滑块和按钮。",
+            "先点“保留对照”，再只改变一个条件。比较原值和新读数，向光光提问，把观察结果写进实验记录本。"
+          ]} />
+          <div className="guide-callout">
+            <strong>试一试杠杆平衡</strong>
+            <p>先调平空杆，再把一侧的钩码移近支点。哪端会下沉？怎样只移动另一侧的钩码，让杠杆重新平衡？</p>
+            <Link className="guide-text-link" to="/student/explore/mechanics?module=mechanics-lever">打开杠杆实验 <ArrowRight size={16} /></Link>
+          </div>
+        </div>
       </section>
 
       <section id="senior" className="guide-section guide-split">
@@ -80,7 +94,7 @@ export function UserGuidePage() {
 
       <section id="mobile" className="guide-section guide-split">
         <div className="guide-section-heading"><span>07 / ON YOUR PHONE</span><h2>手机也能做实验</h2><p>在手机浏览器打开同一网站，从首页选择初中或高中。</p></div>
-        <div className="guide-mobile-copy"><MonitorSmartphone size={30} /><p>高中实验在手机上优先显示可操作的二维装置；如果设备支持，也可切换三维。二维画面可按需缩小、放大或重置，画面大小不会改变物理参数和读数。横向表格可左右滑动查看。</p><p>建议使用较新的浏览器。需要保存本机记录时，避免无痕模式，并给浏览器保留站点数据空间。</p></div>
+        <div className="guide-mobile-copy"><MonitorSmartphone size={30} /><p>在初中实验里，点“全屏实验”可以放大装置和控制面板。点“原实验”能回到原有操作界面，当前条件会保留。如果三维装置加载失败，可以直接在下方继续操作。“保留对照”的读数只在本次实验中显示。</p><p>高中实验在手机上优先显示可操作的二维装置；如果设备支持，也可切换三维。二维画面可按需缩小、放大或重置，画面大小不会改变物理参数和读数。横向表格可左右滑动查看。</p><p>建议使用较新的浏览器。需要保存本机记录时，避免无痕模式，并给浏览器保留站点数据空间。</p></div>
       </section>
 
       <section id="questions" className="guide-section">

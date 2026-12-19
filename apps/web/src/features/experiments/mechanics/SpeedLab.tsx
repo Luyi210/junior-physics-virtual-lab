@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { track } from "../bench/models/mechanics";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useMemo, useEffect } from "react";
 import { calculateInclinedCartRun, calculateInclinedCartState, analyzeControlledComparison, analyzeTargetVariableComparison } from "@physics-lab/physics";
@@ -36,7 +39,63 @@ export function SpeedLab() {
   const release=()=>{if(!setupReady)return;setLastRun(undefined);clock.start();};
   const save=()=>{if(!lastRun)return;const row={id:Date.now(),length,height,time:lastRun.time,speed:lastRun.speed};setEvidence(items=>[row,...items.filter(item=>item.length!==length||item.height!==height)].slice(0,8));recordHarness("configuration.changed",{experiment:"mechanics-speed",control:"保存速度测量",value:`${length}m/${lastRun.time.toFixed(3)}s/${lastRun.speed.toFixed(3)}m/s`});};
   useEffect(()=>{const issues=speedEvidenceReady?[]:!startGate?["安装起点光电门。"]:!finishGate?["安装终点光电门，并确认两门间路程。"]:!cartPlaced?["把小车停在起点门前并保持静止。"]:!lastRun?["释放小车，让计时器自动记录通过时间。"]:evidence.length<2?["保持光电门间路程不变，让轨道高度至少变化 0.1 m，形成第二组数据。"]:speedPair&&!speedPair.valid?["最近两组同时改变了路程和高度，不能检验高度的影响。"]:latestSpeedChangedIndex===0?["最近两组只改变了路程；请固定路程、改换轨道高度。"]:["请复核释放方式与计时数据，使速度变化方向与高度变化方向一致。"];publishApparatusSnapshot({module:"mechanics-speed",capturedAt:new Date().toISOString(),origin:startGate||finishGate||cartPlaced||evidence.length?"learner":"system",controls:[{id:"length",label:"光电门间路程",value:length,unit:"m",source:"control"},{id:"height",label:"轨道竖直高度",value:height,unit:"m",source:"control"},{id:"prediction",label:"增大高度后的预测",value:prediction==="faster"?"平均速度增大":prediction==="same"?"不变":prediction==="slower"?"减小":"未选择",source:"control"}],apparatus:[{id:"start-gate",label:"起点光电门已安装",value:startGate,source:"apparatus"},{id:"finish-gate",label:"终点光电门已安装",value:finishGate,source:"apparatus"},{id:"cart",label:"小车已就位",value:cartPlaced,source:"apparatus"},{id:"running",label:"小车正在运动",value:running,source:"apparatus"}],readings:[{id:"time",label:"区间计时",value:lastRun?.time??null,unit:"s",source:"reading"},{id:"average-speed",label:"平均速度s/t",value:lastRun?.speed??null,unit:"m/s",source:"reading"}],derived:[{id:"model",label:"轨道模型",value:"恒加速度斜轨；滚动修正0.72；忽略阻力波动",source:"model"},{id:"latest-comparison",label:"最近两组公平比较",value:speedPair?.valid??false,source:"model"},{id:"height-evidence",label:"固定路程的高度强对照",value:speedEvidenceReady,source:"model"}],validity:{ready:speedEvidenceReady,issues}});},[cartPlaced,evidence.length,finishGate,height,lastRun,latestSpeedChangedIndex,length,prediction,running,speedEvidenceReady,speedPair?.valid,startGate]);
-  return <LabFrame field="mechanics" experiment="mechanics-speed" eyebrow="PHOTOGATE CART TRACK / 光电门小车轨道" title="亲手装好计时区间，再让路程和时间给出平均速度" description="安装起点、终点光电门并确认两门之间的路程，把小车放在起点后释放。计时器记录小车通过区间所用时间，平均速度按 v=s/t 计算。斜轨采用恒加速度教学模型，滚动修正系数0.72，忽略阻力波动。" running={running} onToggle={release} playLabel="释放小车开始计时" runningLabel="小车运动中" actionDisabled={!setupReady||running} disabledLabel={!startGate?"先安装起点光电门":!finishGate?"再安装终点光电门":"把小车放到起点"}>
+  return <LabFrame field="mechanics" experiment="mechanics-speed"
+    bench={
+      <JuniorBench
+        id="mechanics-speed"
+        title="斜轨小车测速"
+        draw={(s) => track(s, { length, height, startGate, finishGate, cartPlaced, progress: cart.progress })}
+        hint={
+          !setupReady
+            ? "点亮起点门和终点门，再把小车放到轨道上。改变轨道条件后要重新安装。"
+            : "放手后从静止开始计时。保留对照，保持路程不变，再试一种高度。"
+        }
+        readings={[
+          ["两门间距", length.toFixed(1) + " m"],
+          ["计时", cart.timeSeconds.toFixed(3) + " s"],
+          ["平均速度", lastRun ? lastRun.speed.toFixed(3) + " m/s" : "待通过"]
+        ]}
+        controls={[
+          dial(
+            "轨道高度",
+            height,
+            0.1,
+            0.3,
+            0.1,
+            "m",
+            (v) => {
+              setHeight(v);
+              resetSetup();
+            },
+            "up",
+            running
+          ),
+          dial(
+            "两门间距",
+            length,
+            0.8,
+            1.6,
+            0.4,
+            "m",
+            (v) => {
+              setLength(v);
+              resetSetup();
+            },
+            "right",
+            running
+          ),
+          !startGate
+            ? action("安装起点门", () => setStartGate(true))
+            : !finishGate
+              ? action("安装终点门", () => setFinishGate(true))
+              : !cartPlaced
+                ? action("小车就位", () => setCartPlaced(true))
+                : action(running ? "计时中" : lastRun ? "重新释放" : "释放小车", release, running),
+          action("保存测量", save, !lastRun)
+        ]}
+      />
+    }
+    eyebrow="PHOTOGATE CART TRACK / 光电门小车轨道" title="亲手装好计时区间，再让路程和时间给出平均速度" description="安装起点、终点光电门并确认两门之间的路程，把小车放在起点后释放。计时器记录小车通过区间所用时间，平均速度按 v=s/t 计算。斜轨采用恒加速度教学模型，滚动修正系数0.72，忽略阻力波动。" running={running} onToggle={release} playLabel="释放小车开始计时" runningLabel="小车运动中" actionDisabled={!setupReady||running} disabledLabel={!startGate?"先安装起点光电门":!finishGate?"再安装终点光电门":"把小车放到起点"}>
     <div className="speed-setup-console"><section><span><b>01</b>轨道条件</span><div><label>路程</label>{[.8,1.2,1.6].map(value=><button className={length===value?"active":""} disabled={running} onClick={()=>{setLength(value);resetSetup();}} key={value}>{value.toFixed(1)} m</button>)}</div><div><label>高度</label>{[.1,.2,.3].map(value=><button className={height===value?"active":""} disabled={running} onClick={()=>{setHeight(value);resetSetup();}} key={value}>{value.toFixed(1)} m</button>)}</div></section><section><span><b>02</b>先作预测</span><p>路程不变，增大轨道高度，小车的平均速度怎样变化？</p><div>{(["faster","same","slower"] as const).map(value=><button className={prediction===value?"active":""} onClick={()=>setPrediction(value)} key={value}>{value==="faster"?"增大":value==="same"?"不变":"减小"}</button>)}</div></section><section><span><b>03</b>有效测量</span><strong>起终点门完整 · 小车从静止释放</strong><small>不得用手推车；光电门区间决定路程 s。</small></section></div>
     <div className={`speed-lab-sim ${setupReady?"ready":""} ${running?"running":""}`} style={{"--cart-progress":cart.progress,"--track-height":height/.3} as React.CSSProperties}>
       <div className="speed-procedure-strip">{["设置轨道","装起点门","装终点门","小车就位","释放计时","记录速度"].map((label,index)=>{const activeStage=!startGate?1:!finishGate?2:!cartPlaced?3:!lastRun?4:5;return <span className={index<activeStage?"done":index===activeStage?"active":""} key={label}><b>{index<activeStage?"✓":index+1}</b>{label}</span>;})}</div>

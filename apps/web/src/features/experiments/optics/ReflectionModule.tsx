@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { boundary } from "../bench/models/rayBench";
 import { lazy, useState, useEffect, Suspense } from "react";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { calculateReflection } from "@physics-lab/physics";
@@ -28,6 +31,53 @@ export function ReflectionModule() {
   useEffect(() => { if (!playing) return; const timer = window.setInterval(() => setAngle((value) => value >= 72 ? 8 : value + 1), 55); return () => window.clearInterval(timer); }, [playing]);
 
   return <div className="open-experience">
+    <JuniorBench
+      id="reflection"
+      title="光的反射"
+      detailed3D={viewMode === "3d"}
+      returnToDiagram={() => changeViewMode("2d")}
+      draw={(s) => boundary(s, { angle, rough: roughness })}
+      motion
+      hint={
+        roughness
+          ? "粗糙面上各处的法线不同，反射方向也不同。青色主光线对应理想平面。"
+          : "向左拖动光源增大入射角。用正视观察法线两侧的光线，与法线的夹角分别是多少？"
+      }
+      readings={[
+        ["入射角", interacted ? angle + "°" : "待测量"],
+        ["理想反射角", interacted ? result.reflectionAngle + "°" : "待测量"],
+        ["表面", roughness === 0 ? "平滑" : "粗糙"]
+      ]}
+      controls={[
+        dial(
+          "入射角",
+          angle,
+          0,
+          78,
+          1,
+          "°",
+          (v) => {
+            setPlaying(false);
+            setAngle(v);
+            interact();
+          },
+          "left"
+        ),
+        dial("表面粗糙度", roughness, 0, 100, 5, "%", (v) => {
+          setRoughness(v);
+          interact();
+        }),
+        action(playing ? "停止扫角" : "连续扫角", () => {
+          setPlaying(!playing);
+          interact();
+        }),
+        action("垂直入射", () => {
+          setPlaying(false);
+          setAngle(0);
+          interact();
+        })
+      ]}
+    />
     <ModuleIntro eyebrow="CHAPTER 2 / 光的反射" title="转动入射光，测量镜面两侧的角" text="角度一律从法线量起。先改变入射角，再比较入射光和反射光；也可以逐渐增加表面粗糙度，观察规则反射怎样变成向不同方向散开的反射。" action={<MotionButton running={playing} onClick={() => setPlaying((value) => !value)} label="连续扫描入射角" onInteract={interact} />} />
     <LawDimensionSwitch mode={viewMode} apparatus="reflection" onChange={changeViewMode} />
     <LawPresets label="用四组课本角度快速验证反射定律" activeValue={angle} options={[{ label: "垂直入射", value: 0, note: "i = 0°" }, { label: "小角度", value: 20, note: "i = 20°" }, { label: "标准测量", value: 40, note: "i = 40°" }, { label: "大角度", value: 60, note: "i = 60°" }]} onSelect={(value) => { setPlaying(false); setAngle(value); interact(); recordHarness("configuration.changed", { experiment: "reflection", control: "快捷入射角", value }); }} />

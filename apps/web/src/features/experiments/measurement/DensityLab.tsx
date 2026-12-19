@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action } from "../bench/controls";
+import { density as drawDensity } from "../bench/models/measurement";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { calculateDensity, analyzeMeasurementError } from "@physics-lab/physics";
@@ -80,7 +83,76 @@ export function DensityLab() {
       { id: "error-analysis", label: "气泡与部分浸没误差已验证", value: errorAnalysisComplete, source: "model" }, { id: "formal-v2-lock", label: "正式V₂不被错误演练改写", value: v2 !== undefined, source: "model" }
     ], validity: { ready: evidence.length > 0, issues } });
   }, [calculated, complete, errorAnalysisComplete, evidence.length, eyePosition, immersed, immersionCondition, mass, massMeasured, measuredDensity, sample, stage, v1, v2, waterAdded]);
-  return <LabFrame field="measurement" experiment="measurement-density" eyebrow="DENSITY MEASUREMENT LINE / 固体密度测量线" title="每一个读数都亲手完成，密度才不是自动出现的答案" description="按真实实验顺序测质量和体积。量筒读数必须平视凹液面最低处；样品应完全浸没、排除表面气泡且不能碰底。正式体积用锁存的 V₂−V₁ 得到，错误演练不会改写规范结果。" running={immersed} onToggle={() => { setImmersed((value) => !value); setImmersionCondition("correct"); setV2(undefined); setCalculated(false); }} playLabel="用细线完全浸没" runningLabel="从量筒取出样品" actionDisabled={!sample || !massMeasured || v1 === undefined} disabledLabel={!sample ? "请先选择样品" : !massMeasured ? "请先称量质量" : "请先记录 V₁"}>
+  return <LabFrame field="measurement" experiment="measurement-density"
+    bench={
+      <JuniorBench
+        id="measurement-density"
+        title="排水法测密度"
+        draw={(s) =>
+          drawDensity(s, {
+            geometry,
+            samples: Object.values(densitySamples),
+            color: sample?.color,
+            measured: massMeasured,
+            immersed,
+            eye: eyePosition
+          })
+        }
+        hint={
+          !sample
+            ? "先选一种固体，称量质量后再加水。"
+            : !complete
+              ? "平视凹液面最低点读数。用细线将样品完全浸没，比较两次读数。"
+              : "试试气泡和浸入不完全会造成怎样的误差。演练不会覆盖正式读数。"
+        }
+        readings={[
+          ["质量", massMeasured ? mass.toFixed(1) + " g" : "待称量"],
+          ["量筒", v2 !== undefined ? v2 + " mL" : v1 !== undefined ? v1 + " mL" : "待读数"],
+          ["密度", complete ? measuredDensity!.toFixed(2) + " g/cm³" : "待计算"]
+        ]}
+        controls={
+          !sample
+            ? (Object.keys(densitySamples) as DensitySampleKey[]).map((k) =>
+                action("选" + densitySamples[k].name, () => resetMeasurement(k))
+              )
+            : [
+                !massMeasured
+                  ? action("称质量", () => setMassMeasured(true))
+                  : !waterAdded
+                    ? action("向量筒加水", () => setWaterAdded(true))
+                    : eyePosition !== "level" && !complete
+                      ? action("调整至平视", () => setEyePosition("level"))
+                      : v1 === undefined
+                        ? action("记录 V₁", readVolume)
+                        : !immersed
+                          ? action("完全浸没", () => {
+                              setImmersed(true);
+                              setImmersionCondition("correct");
+                              setV2(undefined);
+                              setCalculated(false);
+                            })
+                          : v2 === undefined
+                            ? action("记录 V₂", readVolume, immersionCondition !== "correct")
+                            : !calculated
+                              ? action("计算密度", () => setCalculated(true))
+                              : action(
+                                  immersionCondition === "correct"
+                                    ? "观察气泡"
+                                    : immersionCondition === "bubbles"
+                                      ? "部分浸入"
+                                      : "恢复浸没",
+                                  () =>
+                                    immersionCondition === "partial"
+                                      ? setImmersionCondition("correct")
+                                      : observeImmersionError(immersionCondition === "correct" ? "bubbles" : "partial")
+                                ),
+                action("另选样品", () => resetMeasurement()),
+                ...(complete ? [action("保存结果", save, !errorAnalysisComplete)] : [])
+              ]
+        }
+      />
+    }
+    eyebrow="DENSITY MEASUREMENT LINE / 固体密度测量线" title="每一个读数都亲手完成，密度才不是自动出现的答案" description="按真实实验顺序测质量和体积。量筒读数必须平视凹液面最低处；样品应完全浸没、排除表面气泡且不能碰底。正式体积用锁存的 V₂−V₁ 得到，错误演练不会改写规范结果。" running={immersed} onToggle={() => { setImmersed((value) => !value); setImmersionCondition("correct"); setV2(undefined); setCalculated(false); }} playLabel="用细线完全浸没" runningLabel="从量筒取出样品" actionDisabled={!sample || !massMeasured || v1 === undefined} disabledLabel={!sample ? "请先选择样品" : !massMeasured ? "请先称量质量" : "请先记录 V₁"}>
     <div className="density-sample-selector">{(Object.keys(densitySamples) as DensitySampleKey[]).map((key, index) => <button className={sampleKey === key ? "active" : ""} onClick={() => { resetMeasurement(key); recordHarness("configuration.changed", { experiment: "measurement-density", control: "待测材料", value: densitySamples[key].name }); }} key={key}><b>样品 0{index + 1}</b><i style={{ background: densitySamples[key].color }} /><span><strong>{densitySamples[key].name}</strong><small>未知密度 · 待测</small></span></button>)}</div>
     <div className={`density-sim density-measurement-line density-rig-v2 stage-${stage} immersion-${immersionCondition}`}>
       <div className="density-procedure-strip">{["选择样品", "测质量", "读 V₁", "浸没读 V₂", "计算密度", "保存证据"].map((label, index) => <span className={index < stage ? "done" : index === stage ? "active" : ""} key={label}><b>{index < stage ? "✓" : index + 1}</b>{label}</span>)}</div>

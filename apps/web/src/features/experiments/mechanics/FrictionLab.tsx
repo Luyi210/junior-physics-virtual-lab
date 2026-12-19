@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { friction } from "../bench/models/mechanics";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useMemo, useEffect } from "react";
 import { calculateFrictionRegime, analyzeControlledComparison } from "@physics-lab/physics";
@@ -90,7 +93,58 @@ export function FrictionLab() {
     recordHarness("configuration.changed", { experiment: "mechanics-friction", control: "保存匀速读数", value: `${frictionSurfaces[row.surface].label}/${row.normal}N/${row.friction}N` });
   };
   const reset = () => { setAddedWeights([]); setPullForce(2); setZeroed(false); setRunning(false); setHasSlid(false); setBreakawayForce(undefined); setPrediction(undefined); setEvidence([]); setSurface("wood"); };
-  return <LabFrame field="mechanics" experiment="mechanics-friction" eyebrow="FRICTION TEST RIG / 摩擦力测试台" title="先突破静摩擦，再把滑动中的木块调到匀速" description="先给 0～20 N 弹簧测力计校零。拉力较小时木块仍静止，静摩擦力会随拉力增大；突破最大静摩擦后木块开始滑动，随后调小拉力，只有匀速时测力计示数才等于滑动摩擦力。" running={running} onToggle={() => {if(running){setRunning(false);setHasSlid(false);}else{setHasSlid(false);setRunning(true);}}} playLabel="开始水平拉动" runningLabel="停止拉动" actionDisabled={!zeroed} disabledLabel="请先给测力计校零">
+  return <LabFrame field="mechanics" experiment="mechanics-friction"
+    bench={
+      <JuniorBench
+        id="mechanics-friction"
+        title="摩擦力测试台"
+        draw={(s) =>
+          friction(s, {
+            pull: pullForce,
+            weights: addedWeights,
+            sliding: running && hasSlid,
+            force: running ? frictionRegime.frictionForce : 0,
+            surface,
+            zeroed
+          })
+        }
+        motion={running && hasSlid}
+        hint={
+          !zeroed
+            ? "先校零，再开始拉动。逐渐增大拉力，找出木块开始滑动的时刻。"
+            : !running
+              ? "开始拉动后，拖动测力计上的圆环改变拉力。"
+              : !hasSlid
+                ? "缓慢增大拉力，观察静摩擦力的变化。"
+                : "以木块为参照，台面纹理向后移动只表示相对滑动。微调拉力，直到木块匀速。"
+        }
+        readings={[
+          ["水平拉力", zeroed ? pullForce.toFixed(2) + " N" : "待校零"],
+          [hasSlid ? "滑动摩擦力" : "静摩擦力", running ? frictionRegime.frictionForce.toFixed(2) + " N" : "待拉动"],
+          ["运动", !running ? "未拉动" : !hasSlid ? "静止" : uniform ? "匀速" : difference > 0 ? "加速" : "减速"]
+        ]}
+        controls={
+          !zeroed
+            ? [
+                action("测力计校零", () => {
+                  setZeroed(true);
+                  setPullForce(0);
+                  setHasSlid(false);
+                })
+              ]
+            : [
+                dial("水平拉力", pullForce, 0, 20, 0.05, "N", (v) => adjustPull(v - pullForce)),
+                action(running ? "停止拉动" : "开始拉动", () => {
+                  setRunning(!running);
+                  setHasSlid(false);
+                }),
+                action(addedWeights.includes(5) ? "取下 5 N" : "加 5 N", () => toggleWeight(5)),
+                action("保存匀速读数", save, !uniform)
+              ]
+        }
+      />
+    }
+    eyebrow="FRICTION TEST RIG / 摩擦力测试台" title="先突破静摩擦，再把滑动中的木块调到匀速" description="先给 0～20 N 弹簧测力计校零。拉力较小时木块仍静止，静摩擦力会随拉力增大；突破最大静摩擦后木块开始滑动，随后调小拉力，只有匀速时测力计示数才等于滑动摩擦力。" running={running} onToggle={() => {if(running){setRunning(false);setHasSlid(false);}else{setHasSlid(false);setRunning(true);}}} playLabel="开始水平拉动" runningLabel="停止拉动" actionDisabled={!zeroed} disabledLabel="请先给测力计校零">
     <div className="friction-inquiry-console"><section><span><b>01</b>仪器准备</span><button className={zeroed ? "done" : ""} disabled={zeroed} onClick={() => { setZeroed(true); setPullForce(0); setHasSlid(false); recordHarness("configuration.changed", { experiment: "mechanics-friction", control: "弹簧测力计", value: "校零完成" }); }}><Focus size={15} />{zeroed ? "测力计已归零" : "检查并校零"}</button></section><section><span><b>02</b>实验预测</span><p>接触面不变，增加木块上的砝码，滑动摩擦力会怎样？</p><div>{(["larger", "same", "smaller"] as const).map((value) => <button className={prediction === value ? "active" : ""} onClick={() => setPrediction(value)} key={value}>{value === "larger" ? "增大" : value === "same" ? "基本不变" : "减小"}</button>)}</div></section><section><span><b>03</b>有效条件</span><strong className={uniform ? "valid" : ""}>{uniform ? "匀速成立，可读数" : running&&!hasSlid ? "先突破最大静摩擦" : "滑动后调回匀速"}</strong><small>启动前静摩擦会变化；加速或减速时拉力都不能直接作为滑动摩擦力。</small></section></div>
     <div className={`friction-lab-sim ${running&&hasSlid ? "pulling" : ""} ${running&&!hasSlid?"static-hold":""} ${uniform ? "uniform" : hasSlid&&difference > 0 ? "accelerating" : hasSlid ? "slowing" : ""}`} style={{ "--friction-speed": `${uniform ? 2.4 : difference > 0 ? 1.2 : 4}s`, "--surface-gap": surface === "glass" ? "30px" : surface === "wood" ? "15px" : "7px" } as React.CSSProperties}>
       <div className="friction-procedure"><span className={zeroed ? "done" : "active"}>校零</span><i /><span className={zeroed ? "active" : ""}>选面与加载</span><i /><span className={running&&!hasSlid ? "active" : hasSlid?"done":""}>增力至起动</span><i /><span className={hasSlid&&!uniform ? "active" : uniform?"done":""}>回调至匀速</span><i/><span className={uniform ? "active" : ""}>保存读数</span></div>

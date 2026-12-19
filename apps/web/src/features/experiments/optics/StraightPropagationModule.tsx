@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { pinhole } from "../bench/models/spectrum";
 import { useRef, useState } from "react";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { Info, WandSparkles, Eye } from "lucide-react";
@@ -77,6 +80,66 @@ export function StraightPropagationModule() {
   };
 
   return <div className="open-experience">
+    <JuniorBench
+      id="straight"
+      title="小孔成像"
+      draw={(s) =>
+        pinhole(s, {
+          distance: objectDistance,
+          aperture,
+          screen: screenX - holeX,
+          imageTop: imageFromTop,
+          imageBottom: imageFromBottom
+        })
+      }
+      motion
+      hint={
+        imageFitsScreen
+          ? "对照烛焰顶端和底端的两条光线，它们在小孔处交叉。改变孔径，看亮度和清晰度如何变化。"
+          : "部分光线越过了光屏边缘。把光屏移近小孔，或把蜡烛移远一些。"
+      }
+      readings={[
+        ["倒像倍率", interacted ? ratio.toFixed(2) + " ×" : "待观察"],
+        ["光屏", interacted ? (imageFitsScreen ? "完整" : "部分超出") : "待观察"],
+        ["边缘", interacted ? imageClarity : "待观察"]
+      ]}
+      controls={[
+        dial(
+          "物体到小孔",
+          objectDistance,
+          180,
+          330,
+          5,
+          "cm",
+          (v) => {
+            setObjectDistance(v);
+            interact();
+          },
+          "left"
+        ),
+        dial("小孔到光屏", screenX - holeX, 170, 400, 5, "cm", (v) => {
+          setScreenX(holeX + v);
+          interact();
+        }),
+        dial(
+          "小孔直径",
+          aperture,
+          2,
+          20,
+          1,
+          "mm",
+          (v) => {
+            setAperture(v);
+            interact();
+          },
+          "up"
+        ),
+        action("等距观察", () => {
+          setScreenX(holeX + objectDistance);
+          interact();
+        })
+      ]}
+    />
     <ModuleIntro eyebrow="CHAPTER 2 / 光的直线传播" title="拖动烛焰和光屏，让小孔自己画出倒像" text="可以直接在实验图中左右拖动烛焰和光屏，也可以使用下方滑杆精确调节。追踪烛焰顶部和底部发出的光，观察它们穿过同一个小孔后怎样交换上下位置。" />
     <div className={`ray-law-lab straight-lab ${dragging ? "is-dragging" : ""}`}>
       <svg viewBox="0 0 900 430" preserveAspectRatio="xMidYMid meet" aria-label="可拖动烛焰和光屏的小孔成像动态实验" onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={cancelDrag} style={{ touchAction: "pan-y pinch-zoom" }}>

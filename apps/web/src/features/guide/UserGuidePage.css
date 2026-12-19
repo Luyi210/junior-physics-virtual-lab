@@ -54,3 +54,10 @@
 .guide-footer{min-height:100px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:#a3bfcd;font-size:13px}
 @media(max-width:760px){.guide-topbar{flex-wrap:wrap;padding:12px 20px}.guide-topbar>span{order:-1;width:100%}.guide-topbar button{min-height:38px}.guide-shell{width:calc(100% - 32px)}.guide-hero{grid-template-columns:1fr;min-height:0;gap:8px;padding:43px 0 34px}.guide-hero h1{font-size:clamp(33px,8vw,48px)}.guide-hero-copy>p{font-size:15px}.guide-orbit{width:200px;margin:0 auto}.guide-orbit-core{width:78px;height:78px}.guide-orbit small{font-size:8px}.guide-section{padding:48px 0}.guide-split,.guide-route-grid,.guide-two-up,.guide-data-grid{grid-template-columns:1fr;gap:13px}.guide-route-grid>a{min-height:0}.guide-steps{margin-top:22px}.guide-faq summary{font-size:15px}.guide-footer{flex-wrap:wrap}}
 @media print{.user-guide-page{color:#111;background:white}.guide-topbar,.guide-index,.guide-hero-actions,.guide-orbit,.guide-footer a{display:none}.guide-shell{width:100%;max-width:none}.guide-hero{min-height:0;display:block;padding:0 0 20px}.guide-hero h1{color:#111;font-size:36px}.guide-hero h1 em{color:#06667c}.guide-hero-copy>p,.guide-section-heading p,.guide-steps p,.guide-two-up p,.guide-data-grid p,.guide-callout p,.guide-mobile-copy p,.guide-faq details p{color:#333}.guide-section{padding:28px 0;break-inside:avoid}.guide-section-heading h2,.guide-route-grid strong,.guide-two-up h3,.guide-data-grid strong{color:#111}.guide-route-grid>a,.guide-two-up>article,.guide-data-grid>article,.guide-mobile-copy,.guide-callout,.guide-faq details{color:#111;border-color:#aaa;background:white;box-shadow:none}.guide-faq details{display:block}.guide-faq details p{display:block}.guide-split{gap:24px}}
+
+.guide-index button.guide-mobile-feedback { display: none; }
+@media (max-width: 760px) {
+  body:has(.user-guide-page) .feedback-contact-fab { display: none; }
+  .guide-index button.guide-mobile-feedback { display: grid; }
+  .user-guide-page .guide-section-heading h2 { text-wrap: balance; }
+}

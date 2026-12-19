@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { lever as drawLever } from "../bench/models/mechanics";
 import { lazy, useState, useEffect, Suspense } from "react";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { calculateLever, calculateLeverForceLine, analyzeInvariantEvidence } from "@physics-lab/physics";
@@ -104,7 +107,64 @@ export function LeverLab() {
     setForceLineTrials((items) => appendLeverForceLineTrial(items, trial));
     recordHarness("configuration.changed", { experiment: "mechanics-lever", control: "记录作用线", force: trial.force, pivotDistance: trial.pivotDistance, angle: trial.angle, perpendicularArm: trial.perpendicularArm, moment: trial.moment, value: `F=${trial.force}N / r=${trial.pivotDistance}格 / ${trial.angle}° / l=${trial.perpendicularArm.toFixed(2)}格 / M=${trial.moment.toFixed(2)}N·格` });
   };
-  return <LabFrame field="mechanics" experiment="mechanics-lever" eyebrow="LEVER BALANCE BENCH / 杠杆平衡台" title="先调平，再挂码：让平衡与作用线都有证据" description="先用竖直钩码归纳杠杆平衡条件，再用弹簧测力计做斜拉诊断。第二部分会显示支点到力的作用线的垂直距离，纠正把杆长直接当作力臂的常见错误。" running={playing} onToggle={() => setPlaying((value) => !value)} playLabel="辅助微调右侧悬点" runningLabel="停止辅助微调" actionDisabled={!calibrated} disabledLabel="请先调平空杠杆">
+  return <LabFrame field="mechanics" experiment="mechanics-lever"
+    bench={
+      <JuniorBench
+        id="mechanics-lever"
+        title="杠杆平衡台"
+        draw={(s) => drawLever(s, { calibrated, tilt, leftForce, rightForce, leftArm, rightArm })}
+        hint={
+          !calibrated
+            ? "空杆右端偏低。向左拖动右端螺母，调到水平后再挂码。"
+            : balanced
+              ? "两侧转动效果抵消。改变一侧的重力，再试着移动悬点使它平衡。"
+              : "拖动钩码改变悬挂位置。比较两侧的力和力臂乘积，看哪端会下沉。"
+        }
+        readings={[
+          ["左侧力矩", calibrated ? lever.leftMoment.toFixed(1) + " N·格" : "未挂码"],
+          ["右侧力矩", calibrated ? lever.rightMoment.toFixed(1) + " N·格" : "未挂码"],
+          ["杠杆状态", !calibrated ? "待调平" : balanced ? "水平平衡" : tilt > 0 ? "右端下沉" : "左端下沉"]
+        ]}
+        controls={
+          calibrated
+            ? [
+                dial(
+                  "左侧悬点",
+                  leftArm,
+                  1,
+                  9,
+                  0.5,
+                  "格",
+                  (v) => {
+                    setPlaying(false);
+                    setLeftArm(v);
+                  },
+                  "left"
+                ),
+                dial("右侧悬点", rightArm, 1, 9, 0.5, "格", (v) => {
+                  setPlaying(false);
+                  setRightArm(v);
+                }),
+                action("右侧加 0.5 N", () => adjust(setRightForce, 0.5, 0.5, 6, "右侧钩码"), rightForce >= 6),
+                action("右侧减 0.5 N", () => adjust(setRightForce, -0.5, 0.5, 6, "右侧钩码"), rightForce <= 0.5),
+                action(
+                  "记录平衡数据",
+                  saveBalance,
+                  !balanced ||
+                    evidence.some(
+                      (r) =>
+                        r.leftForce === leftForce && r.leftArm === leftArm && r.rightForce === rightForce && r.rightArm === rightArm
+                    )
+                )
+              ]
+            : [
+                dial("空杆偏角", zeroOffset, 0, 4, 0.5, "°", setZeroOffset),
+                action("螺母向左微调", () => setZeroOffset((value) => Math.max(0, value - 0.5)))
+              ]
+        }
+      />
+    }
+    eyebrow="LEVER BALANCE BENCH / 杠杆平衡台" title="先调平，再挂码：让平衡与作用线都有证据" description="先用竖直钩码归纳杠杆平衡条件，再用弹簧测力计做斜拉诊断。第二部分会显示支点到力的作用线的垂直距离，纠正把杆长直接当作力臂的常见错误。" running={playing} onToggle={() => setPlaying((value) => !value)} playLabel="辅助微调右侧悬点" runningLabel="停止辅助微调" actionDisabled={!calibrated} disabledLabel="请先调平空杠杆">
     <div className="lever-challenge-tabs">{leverChallenges.map((item, index) => <button className={challengeId === item.id ? "active" : ""} onClick={() => chooseChallenge(item)} key={item.id}><b>挑战 0{index + 1}</b><span>{item.label}<small>{item.note}</small></span></button>)}</div>
     <div className={`lever-sim lever-balance-bench ${calibrated ? "calibrated" : "calibrating"}`}>
       <div className="lever-procedure"><span className={calibrated ? "done" : "active"}><b>01</b>空杆调平</span><i /><span className={calibrated ? "active" : ""}><b>02</b>挂码调节</span><i /><span className={evidence.length ? "done" : ""}><b>03</b>记录证据</span></div>

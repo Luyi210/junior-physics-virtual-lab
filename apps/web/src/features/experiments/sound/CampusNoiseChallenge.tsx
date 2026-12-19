@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action } from "../bench/controls";
+import { noise } from "../bench/models/acoustics";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { publishApparatusSnapshot } from "../../assistant/tutorialBridge";
@@ -78,7 +81,62 @@ export function CampusNoiseChallenge() {
     recordHarness("configuration.changed", { experiment: "sound-campus", control: "治理措施", value: id });
   };
 
-  return <LabFrame field="sound" experiment="sound-campus" eyebrow="CAMPUS SOUND LAB / 校园声环境工程" title="用 7 点预算，把真实校园场景安静下来" description="选择一个校园区域，沿着“声源—传播路径—接收者”配置治理措施。读数是用于方案比较的教学模型，实际工程还需现场测量与专业评估。" running={scanning} onToggle={() => { setScanning((value) => !value); setInteracted(true); }} playLabel="开始声级巡检" runningLabel="暂停巡检">
+  return <LabFrame field="sound" experiment="sound-campus"
+    bench={
+      <JuniorBench
+        id="sound-campus"
+        title="校园声环境"
+        draw={(s) =>
+          noise(s, {
+            campus: sceneKey,
+            decisions: selected,
+            screen: selected.includes("barrier"),
+            headset: selected.includes("earmuff"),
+            quiet: selected.includes("quiet-rule") || selected.includes("equipment"),
+            source: scene.base,
+            sourceLoss: chosenMeasures.filter((m) => m.stage === "source").reduce((sum, m) => sum + m.reduction, 0),
+            pathLoss: chosenMeasures.filter((m) => m.stage === "path").reduce((sum, m) => sum + m.reduction, 0)
+          })
+        }
+        motion={scanning}
+        hint={
+          scene.label +
+          " · " +
+          scene.source +
+          "。" +
+          (designValid
+            ? "方案已达标，试试能否节省预算。"
+            : !budgetMet
+              ? "超过 7 点预算，试着撤下一项措施。"
+              : "在预算内选择不同措施，再降 " + (received - scene.target) + " dB 即可达标。")
+        }
+        readings={[
+          ["目标", "≤ " + scene.target + " dB"],
+          ["接收估计", received + " dB"],
+          ["成本", cost + " / 7 点"]
+        ]}
+        controls={[
+          ...campusNoiseMeasures.map((m, i) =>
+            action(
+              (selected.includes(m.id) ? "撤下" : "") +
+                ["行为协议", "设备减振", "缓冲带", "隔声屏", "吸声材料", "耳罩"][i] +
+                " · " +
+                m.cost,
+              () => toggleMeasure(m.id)
+            )
+          ),
+          action("切换区域", () => {
+            const keys = Object.keys(campusScenes) as CampusSceneKey[];
+            selectScene(keys[(keys.indexOf(sceneKey) + 1) % keys.length]);
+          }),
+          action(scanning ? "暂停巡检" : "开始巡检", () => {
+            setScanning(!scanning);
+            setInteracted(true);
+          })
+        ]}
+      />
+    }
+    eyebrow="CAMPUS SOUND LAB / 校园声环境工程" title="用 7 点预算，把真实校园场景安静下来" description="选择一个校园区域，沿着“声源—传播路径—接收者”配置治理措施。读数是用于方案比较的教学模型，实际工程还需现场测量与专业评估。" running={scanning} onToggle={() => { setScanning((value) => !value); setInteracted(true); }} playLabel="开始声级巡检" runningLabel="暂停巡检">
     <section className="campus-scene-selector" aria-label="选择校园声环境场景">{(Object.keys(campusScenes) as CampusSceneKey[]).map((key, index) => { const item = campusScenes[key]; return <button type="button" className={sceneKey === key ? "active" : ""} onClick={() => selectScene(key)} key={key}><small>ZONE 0{index + 1}</small><strong>{item.label}</strong><span>{item.source}</span><b>{item.base} dB</b></button>; })}</section>
     <section className={`campus-noise-stage ${scanning ? "is-scanning" : ""}`} style={{ "--noise-opacity": waveOpacity, "--noise-level": `${Math.min(100, received)}%` } as React.CSSProperties}>
       <header><span><i /> LIVE SOUND MAP</span><b>{scene.note}</b></header>

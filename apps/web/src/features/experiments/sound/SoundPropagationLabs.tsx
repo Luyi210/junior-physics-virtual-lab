@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { bellJar, noise, echo } from "../bench/models/acoustics";
 import { lazy, useState, useEffect, Suspense } from "react";
 import { ClipboardList, Save, Ear, Activity, Cable, Mic2, Volume2, Shield, VolumeX, Gauge, RadioTower, TimerReset } from "lucide-react";
 import { useHarnessStore } from "../../assistant/harnessStore";
@@ -66,7 +69,18 @@ function SoundMediumLab() {
   const airContrastReady = Boolean(airContrast?.validTargetComparison);
   const solidMediumReady = phoneEvidence.length === 3;
   const soundMediumLearningReady = airContrastReady && solidMediumReady;
-  useEffect(() => { if (!running) return; const timer = window.setInterval(() => { setAir((value) => value <= 0 ? 100 : Math.max(0, value - 2)); setInteracted(true); }, 85); return () => window.clearInterval(timer); }, [running]);
+  // Stay evacuated at the end of a run. Refilling is a deliberate observation.
+  const pump = () => {
+    setInteracted(true);
+    if (air === 0) { setAir(100); setRunning(false); }
+    else setRunning(!running);
+  };
+  useEffect(() => {
+    if (!running) return;
+    if (air <= 0) { setRunning(false); return; }
+    const timer = window.setTimeout(() => setAir(value => Math.max(0, value-2)), 140);
+    return () => window.clearTimeout(timer);
+  }, [air, running]);
   useEffect(() => {
     publishApparatusSnapshot({ module: "sound-medium", capturedAt: new Date().toISOString(), origin: interacted ? "learner" : "system", controls: [
       { id: "air", label: "空气保留程度", value: air, unit: "%", source: "control" }, { id: "distance", label: "接收距离", value: distance, unit: "m", source: "control" }
@@ -86,7 +100,32 @@ function SoundMediumLab() {
     setEvidence((rows) => [...rows, { id: Date.now(), air, distance, intensity: result.value }].slice(-6));
     recordHarness("configuration.changed", { experiment: "sound-medium", control: "保存传声读数", value: `${air}%/${distance}m/${result.value.toFixed(1)}` });
   };
-  return <LabFrame field="sound" experiment="sound-medium" eyebrow="BELL JAR / 玻璃罩传声" title="闹钟一直在振动，声音为什么会渐渐消失？" description="把声源是否振动、玻璃罩内是否有介质分开观察。抽气并不会让闹钟停止，而是改变振动传到接收器的条件。" running={running} onToggle={() => { setRunning(!running); setInteracted(true); }} playLabel="自动抽气" runningLabel="暂停抽气">
+  return <LabFrame field="sound" experiment="sound-medium"
+    bench={
+      <JuniorBench
+        id="sound-medium"
+        title="玻璃罩传声"
+        draw={(s) => bellJar(s, { air, distance, strength: result.value, pumping: running })}
+        motion
+        hint={
+          air === 0
+            ? "理想真空中锤头还在动，空气传声已消失。重新充气再比较。"
+            : "保持接收距离不变，抽气观察闹钟和接收器。粒子和波环为示意，忽略底座传声。"
+        }
+        readings={[
+          ["罩内空气", air + "%"],
+          ["声源", "持续振动"],
+          ["相对强度", interacted ? result.value.toFixed(1) : "待比较"]
+        ]}
+        controls={[
+          dial("保留空气", air, 0, 100, 1, "%", (v) => change("air", v), "up"),
+          dial("接收距离", distance, 1, 12, 0.5, "m", (v) => change("distance", v)),
+          action(air === 0 ? "重新充气" : running ? "暂停抽气" : "自动抽气", pump),
+          action("保存读数", saveEvidence, !interacted || evidence.some((r) => r.air === air && r.distance === distance))
+        ]}
+      />
+    }
+    eyebrow="BELL JAR / 玻璃罩传声" title="闹钟一直在振动，声音为什么会渐渐消失？" description="把声源是否振动、玻璃罩内是否有介质分开观察。抽气并不会让闹钟停止，而是改变振动传到接收器的条件。" running={running} onToggle={pump} playLabel={air===0?"重新充气":"自动抽气"} runningLabel="暂停抽气">
     <div className={`sound-apparatus sound-medium-apparatus ${air < 3 ? "near-vacuum" : ""}`} style={{ "--air": air / 100 } as React.CSSProperties}>
       <div className="sound-medium-status"><span><i />SOURCE STATUS</span><b>闹钟持续振动</b><small>改变的是传播条件，不是声源</small></div>
       <div className="bell-jar"><div className="alarm-clock"><i /><b /><span>声源</span></div><div className="air-particles">{Array.from({ length: particles }, (_, index) => <i style={{ "--particle-x": `${10 + (index * 37) % 78}%`, "--particle-y": `${14 + (index * 53) % 66}%`, "--particle-phase": `${-(((index * 37) % 78) / 78) * .72}s` } as React.CSSProperties} key={index} />)}</div><small className="particle-motion-note">粒子原地振动 · 疏密相位向前传递</small><span className="jar-pressure">AIR {air.toFixed(0)}%</span></div>
@@ -123,7 +162,7 @@ function SoundNoiseLab() {
   const result = config.calculate(sourceLevel, attenuation);
   const testedMeasures = new Set(evidence.map((row) => row.measure));
   const noiseEvidenceReady = testedMeasures.size === noiseMeasures.length && evidence.every((row) => row.sourceLevel === sourceLevel);
-  useEffect(() => { if (!running) return; const states: string[][] = [[], ["source"], ["path"], ["receiver"], ["source", "path", "receiver"]]; let index = 0; const timer = window.setInterval(() => { index = (index + 1) % states.length; setActiveMeasures(states[index]); setInteracted(true); }, 1100); return () => window.clearInterval(timer); }, [running]);
+  useEffect(() => { if (!running) return; const states: string[][] = [[], ["source"], ["path"], ["receiver"], ["source", "path", "receiver"]]; let index = 0; const timer = window.setInterval(() => { index = (index + 1) % states.length; setActiveMeasures(states[index]); setInteracted(true); }, 2600); return () => window.clearInterval(timer); }, [running]);
   useEffect(() => {
     publishApparatusSnapshot({ module: "sound-noise", capturedAt: new Date().toISOString(), origin: interacted ? "learner" : "system", controls: [
       { id: "source-level", label: "声源处声级", value: sourceLevel, unit: "dB", source: "control" }, { id: "attenuation", label: "总等效衰减", value: attenuation, unit: "dB", source: "control" }
@@ -141,7 +180,56 @@ function SoundNoiseLab() {
     setEvidence((rows) => [...rows, { id: Date.now(), measure: measure.id, label: measure.label, sourceLevel, receiverLevel: result.value, attenuation }]);
     recordHarness("configuration.changed", { experiment: "sound-noise", control: "保存单措施读数", value: `${measure.label}/${result.value.toFixed(0)}dB` });
   };
-  return <LabFrame field="sound" experiment="sound-noise" eyebrow="NOISE CONTROL / 三道防线" title="同一种噪声，在哪个环节减弱更有效？" description="依次尝试声源、传播途中和接收端措施。接收处声级按等效声级差比较，不把分贝当作普通百分比相减。" running={running} onToggle={() => { setRunning(!running); setInteracted(true); }} playLabel="自动轮换措施" runningLabel="暂停比较">
+  return <LabFrame field="sound" experiment="sound-noise"
+    bench={
+      <JuniorBench
+        id="sound-noise"
+        title="噪声的控制"
+        draw={(s) =>
+          noise(s, {
+            screen: activeMeasures.includes("path"),
+            headset: activeMeasures.includes("receiver"),
+            quiet: activeMeasures.includes("source"),
+            source: sourceLevel,
+            sourceLoss: activeMeasures.includes("source") ? noiseMeasures[0].attenuation : 0,
+            pathLoss: activeMeasures.includes("path") ? noiseMeasures[1].attenuation : 0
+          })
+        }
+        motion
+        hint="点车尾、屏障和接收者，比较同一声源下不同环节的降噪效果。耳罩只改变佩戴者听到的声级。"
+        readings={[
+          ["声源", sourceLevel + " dB"],
+          ["等效衰减", attenuation + " dB"],
+          ["接收处", interacted ? result.value.toFixed(0) + " dB" : "待比较"]
+        ]}
+        controls={[
+          ...noiseMeasures.map((m, i) =>
+            action(activeMeasures.includes(m.id) ? ["拆消声器", "降下屏障", "摘下耳罩"][i] : m.note, () => toggleMeasure(m.id))
+          ),
+          dial(
+            "声源声级",
+            sourceLevel,
+            40,
+            110,
+            1,
+            "dB",
+            (v) => {
+              setRunning(false);
+              setInteracted(true);
+              setSourceLevel(v);
+              setEvidence([]);
+            },
+            "up"
+          ),
+          action(running ? "暂停比较" : "轮换措施", () => {
+            setRunning(!running);
+            setInteracted(true);
+          }),
+          action("记单项结果", saveEvidence, activeMeasures.length !== 1 || testedMeasures.has(activeMeasures[0]))
+        ]}
+      />
+    }
+    eyebrow="NOISE CONTROL / 三道防线" title="同一种噪声，在哪个环节减弱更有效？" description="依次尝试声源、传播途中和接收端措施。接收处声级按等效声级差比较，不把分贝当作普通百分比相减。" running={running} onToggle={() => { setRunning(!running); setInteracted(true); }} playLabel="自动轮换措施" runningLabel="暂停比较">
     <div className="sound-apparatus sound-noise-apparatus" style={{ "--noise-level": Math.max(0, Math.min(1, result.value / 110)) } as React.CSSProperties}>
       <div className="noise-route"><article className={activeMeasures.includes("source") ? "protected" : ""}><i><Volume2 size={27} /></i><span><small>01 / SOURCE</small><b>交通声源</b><em>{activeMeasures.includes("source") ? "消声器已启用 −12 dB" : `${sourceLevel.toFixed(0)} dB`}</em></span></article><div className={`noise-barrier ${activeMeasures.includes("path") ? "raised" : ""}`}><Shield size={28} /><span>{activeMeasures.includes("path") ? "隔音屏工作中" : "传播路径开放"}</span></div><div className="noise-wave-stream">{Array.from({ length: 7 }, (_, index) => <i style={{ "--wave": index } as React.CSSProperties} key={index} />)}</div><article className={activeMeasures.includes("receiver") ? "protected" : ""}><i>{activeMeasures.includes("receiver") ? <VolumeX size={27} /> : <Ear size={27} />}</i><span><small>03 / RECEIVER</small><b>接收位置</b><em>{interacted ? `${result.value.toFixed(0)} dB` : "等待措施"}</em></span></article></div>
       <div className="noise-measure-panel">{noiseMeasures.map((item) => { const MeasureIcon = item.icon; const active = activeMeasures.includes(item.id); return <button className={active ? "active" : ""} type="button" aria-pressed={active} onClick={() => toggleMeasure(item.id)} key={item.id}><MeasureIcon size={18} /><span><small>{item.label}</small><b>{item.note}</b></span><em>{active ? `−${item.attenuation} dB` : "点击启用"}</em></button>; })}</div>
@@ -182,7 +270,31 @@ function SoundEchoLab() {
     setEvidence((rows) => [...rows, { id: Date.now(), time, speed, distance: result.value }].slice(-6));
     recordHarness("configuration.changed", { experiment: "sound-echo", control: "保存测距点", value: `${time}ms/${result.value.toFixed(2)}m` });
   };
-  return <LabFrame field="sound" experiment="sound-echo" eyebrow="ULTRASONIC RANGE / 超声测距" title="回声计时器测到的，为什么是两段路程？" description="发射脉冲，沿着“去程—反射—回程”追踪声音。仪器记录的是完整往返时间，目标距离只取总路程的一半。" running={running} onToggle={() => { setRunning((value) => !value); setInteracted(true); }} playLabel="发射超声脉冲" runningLabel="停止连续发射">
+  return <LabFrame field="sound" experiment="sound-echo"
+    bench={
+      <JuniorBench
+        id="sound-echo"
+        title="超声测距"
+        draw={(s) => echo(s, { distance: result.value, time, running })}
+        motion={running}
+        hint="拖动反射板改变往返时间。金色去程，青色回程，仪器到反射板的距离是总路程的一半。画面慢放，距离经压缩。"
+        readings={[
+          ["往返时间", time + " ms"],
+          ["总路程", interacted ? (result.value * 2).toFixed(2) + " m" : "待发射"],
+          ["单程距离", interacted ? result.value.toFixed(2) + " m" : "待发射"]
+        ]}
+        controls={[
+          dial("往返时间", time, 2, 120, 1, "ms", (v) => change("time", v)),
+          dial("介质声速", speed, 300, 1500, 10, "m/s", (v) => change("speed", v), "up"),
+          action(running ? "停止发射" : "发射脉冲", () => {
+            setRunning(!running);
+            setInteracted(true);
+          }),
+          action("保存测距点", saveEvidence, !interacted || evidence.some((r) => r.time === time))
+        ]}
+      />
+    }
+    eyebrow="ULTRASONIC RANGE / 超声测距" title="回声计时器测到的，为什么是两段路程？" description="发射脉冲，沿着“去程—反射—回程”追踪声音。仪器记录的是完整往返时间，目标距离只取总路程的一半。" running={running} onToggle={() => { setRunning((value) => !value); setInteracted(true); }} playLabel="发射超声脉冲" runningLabel="停止连续发射">
     <div className={`sound-apparatus sound-echo-apparatus ${running ? "is-pulsing" : ""}`} style={{ "--target-x": `${targetPosition}%`, "--echo-duration": `${Math.max(.8, time / 35)}s` } as React.CSSProperties}>
       <div className="echo-grid-label"><RadioTower size={17} /><span>ULTRASONIC PATH TRACKER</span><b>{speed.toFixed(0)} m/s</b></div><div className="echo-emitter"><RadioTower size={34} /><span><small>TX / RX</small><b>发射与接收</b></span></div><div className="echo-target"><i /><span><small>TARGET</small><b>反射目标</b></span></div>
       <div className="echo-path outbound"><i /><span>去程 s</span></div><div className="echo-path inbound"><i /><span>回程 s</span></div><div className="echo-pulse outbound-pulse" /><div className="echo-pulse inbound-pulse" />

@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { flatMirror } from "../bench/models/rayBench";
 import { lazy, useState, Suspense } from "react";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { Eye, Info } from "lucide-react";
@@ -150,6 +153,53 @@ export function PlaneMirrorModule() {
   const changeViewMode = (next: LawViewMode) => { setViewMode(next); recordHarness("view.changed", { experiment: "plane-mirror", view: next, objectDistance, observerPosition, screenPlaced }); };
 
   return <div className="open-experience">
+    <JuniorBench
+      id="plane-mirror"
+      title="平面镜成像"
+      detailed3D={viewMode === "3d"}
+      returnToDiagram={() => changeViewMode("2d")}
+      draw={(s) => flatMirror(s, { distance: objectDistance, observer: observerPosition, screen: screenPlaced })}
+      motion
+      hint={
+        screenPlaced
+          ? "光屏上没有像。虚像的位置由反射光线的反向延长线确定。"
+          : "移动蜡烛或观察者。金色实线到达人眼，青色虚线向镜后延伸，试着在交点放一块光屏。"
+      }
+      readings={[
+        ["物距", objectDistance + " 格"],
+        ["像距", interacted ? objectDistance + " 格" : "待比较"],
+        ["镜后光屏", screenPlaced ? "不能承接" : "未放置"]
+      ]}
+      controls={[
+        dial(
+          "物距",
+          objectDistance,
+          90,
+          260,
+          5,
+          "格",
+          (v) => {
+            setObjectDistance(v);
+            interact();
+          },
+          "left"
+        ),
+        dial(
+          "观察者位置",
+          observerPosition,
+          -100,
+          100,
+          5,
+          "%",
+          (v) => {
+            setObserverPosition(v);
+            interact();
+          },
+          "down"
+        ),
+        action(screenPlaced ? "移走光屏" : "放入光屏", toggleScreen)
+      ]}
+    />
     <ModuleIntro eyebrow="活动 2.4 / 平面镜成像" title="走进镜面两侧，追踪虚像在空间中怎样形成" text="二维视图用于精确追踪实际光路与反向延长线；三维视图可以从侧面、正面或上方观察空间关系。移动物体和观察者，再放置光屏验证这个像能否被承接。" action={<button onClick={toggleScreen}>{screenPlaced ? "移开验证光屏" : "在像的位置放光屏"}</button>} />
     <LawDimensionSwitch mode={viewMode} apparatus="plane-mirror" onChange={changeViewMode} />
     <div className={`ray-law-lab plane-mirror-lab view-${viewMode} ${viewMode === "3d" ? "optics-3d-lab" : "optics-2d-lab"}`}>

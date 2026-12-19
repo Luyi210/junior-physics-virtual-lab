@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, stops } from "../bench/controls";
+import { solenoid } from "../bench/models/circuits";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { calculateElectromagnetExperiment, calculateElectromagnetPolarity, analyzeControlledComparison } from "@physics-lab/physics";
@@ -69,7 +72,52 @@ export function ElectromagnetLab() {
       { id: "model-note", label: "吸钉模型说明", value: "固定铁钉规格与操作条件下的可重复教学指标，不是磁感应强度", source: "model" }, { id: "heating", label: "发热趋势", value: "Q∝I²Rt", source: "model" }, { id: "polarity-rule", label: "反接电源交换磁极但不改变强弱", value: polarityEvidenceReady, source: "model" },{id:"latest-comparison",label:"最近两组公平比较",value:magnetPair?.valid??false,source:"model"},{id:"turns-evidence",label:"匝数因素证据",value:Boolean(turnsEvidence),source:"model"},{id:"current-evidence",label:"电流因素证据",value:Boolean(currentEvidence),source:"model"},{id:"core-evidence",label:"铁芯因素证据",value:Boolean(coreEvidence),source:"model"}
     ], validity: { ready: electromagnetEvidenceReady&&!result.overheatRisk, issues } });
   }, [observationEnded, assembled, coreEvidence, current, currentDirection, currentEvidence, electromagnetEvidenceReady, evidence.length, hasIronCore, magnetEvidenceReady, magnetPair?.valid, polarity.rightPole, polarityEvidenceReady, powered, poweredSeconds, prediction, result.overheatRisk, result.pickedNails, result.strengthIndex, result.temperatureRise, tested, turns, turnsEvidence]);
-  return <LabFrame field="circuit" experiment="circuit-magnet" eyebrow="ELECTROMAGNET TEST BAY / 电磁铁测试舱" title="装好线圈、短暂通电，再用铁钉数量比较磁性" description="在固定铁钉规格和相同吸取方式下，用吸起数量作为磁性强弱的教学指标。研究某个因素时只改变一个条件；连续通电会使线圈发热，平台按 I²Rt 趋势进行安全保护。" running={powered} recordToggleEvent={false} onToggle={() => dispatch({ type: "toggle" })} playLabel="短暂闭合开关" runningLabel="立即断开开关" actionDisabled={!assembled || stopReason !== null} disabledLabel={!assembled ? "请先装配电磁铁" : observationEnded ? "本轮观察已结束，请冷却复位" : "线圈过热，请冷却复位"}>
+  return <LabFrame field="circuit" experiment="circuit-magnet"
+    bench={
+      <JuniorBench
+        id="circuit-magnet"
+        title="电磁铁与磁极"
+        draw={(s) =>
+          solenoid(s, { turns, assembled, core: hasIronCore, powered, tested, count: result.pickedNails, north: compass.north.x })
+        }
+        motion={powered}
+        hint={
+          stopReason
+            ? "已自动断电，请冷却复位。"
+            : !assembled
+              ? "装配线圈，再短暂通电。每个绕圈代表 10 匝。"
+              : powered
+                ? "看小磁针的红色北端。选择记录磁极或吸钉，操作后自动断电。"
+                : tested
+                  ? "画面保留吸取瞬间的铁钉位置。保持其他条件不变，改变一个量再比较。"
+                  : "试着反接电源，观察磁极和吸钉数各有什么变化。"
+        }
+        readings={[
+          ["右端磁极", powered ? polarity.rightPole : "未通电"],
+          ["吸取快照", tested ? result.pickedNails + " 枚" : "待吸取"],
+          ["累计通电", poweredSeconds.toFixed(1) + " s"]
+        ]}
+        controls={[
+          stopReason
+            ? action("冷却复位", () => dispatch({ type: "reset" }))
+            : !assembled
+              ? action("装配线圈", () => dispatch({ type: "assemble" }))
+              : action(powered ? "立即断电" : "短暂通电", () => dispatch({ type: "toggle" })),
+          powered
+            ? action("吸钉并断电", () => dispatch({ type: "pickup" }))
+            : stops("线圈匝数", turns, [50, 100, 200], "匝", changeTurns),
+          powered
+            ? action("记磁极并断电", observePolarity)
+            : action(currentDirection === "forward" ? "反接电源" : "恢复正接", () =>
+                changeDirection(currentDirection === "forward" ? "reverse" : "forward")
+              ),
+          action(hasIronCore ? "抽出铁芯" : "插入铁芯", () => dispatch({ type: "core", value: !hasIronCore }), powered),
+          stops("电流设定", current, [0.5, 1, 2], "A", changeCurrent, "right", powered),
+          action("保存吸钉数", save, !tested || result.overheatRisk)
+        ]}
+      />
+    }
+    eyebrow="ELECTROMAGNET TEST BAY / 电磁铁测试舱" title="装好线圈、短暂通电，再用铁钉数量比较磁性" description="在固定铁钉规格和相同吸取方式下，用吸起数量作为磁性强弱的教学指标。研究某个因素时只改变一个条件；连续通电会使线圈发热，平台按 I²Rt 趋势进行安全保护。" running={powered} recordToggleEvent={false} onToggle={() => dispatch({ type: "toggle" })} playLabel="短暂闭合开关" runningLabel="立即断开开关" actionDisabled={!assembled || stopReason !== null} disabledLabel={!assembled ? "请先装配电磁铁" : observationEnded ? "本轮观察已结束，请冷却复位" : "线圈过热，请冷却复位"}>
     <div className="magnet-inquiry-console"><section><span><b>01</b>先作预测</span><p>你认为哪种改变会增强电磁铁磁性？</p><div>{(["turns","current","core"] as const).map((value) => <button className={prediction === value ? "active" : ""} onClick={() => setPrediction(value)} key={value}>{value === "turns" ? "增加匝数" : value === "current" ? "增大电流" : "加入铁芯"}</button>)}</div></section><section><span><b>02</b>安全规则</span><strong>改变器材或反接电源前先断电。</strong><small>每轮最多累计通电60秒；温升先达阈值则提前断电。显示的是仿真实验时间，暂停保留时间与温升，不模拟自然冷却。改变电流或器材会重置本轮，已保存证据保留。</small></section><section><span><b>03</b>双证据任务</span><strong>{electromagnetEvidenceReady?"强弱因素与磁极方向均已验证":`${Number(Boolean(turnsEvidence))+Number(Boolean(currentEvidence))+Number(Boolean(coreEvidence))} / 3 强弱因素 · ${polarityEvidenceReady?"磁极已验证":"磁极待验证"}`}</strong><small>吸钉比较强弱，小磁针判断磁场方向。</small></section></div>
     <div className={`magnet-lab-sim direction-${currentDirection} ${assembled ? "assembled" : ""} ${powered ? "powered" : ""} ${tested ? "tested" : ""} ${result.overheatRisk ? "overheat" : ""}`} style={{ "--magnet-strength": powered ? Math.min(1, result.strengthIndex / 4) : 0, "--coil-heat": Math.min(1, result.temperatureRise / 8) } as React.CSSProperties}>
       <div className="magnet-procedure-strip">{["选择器材", "装配线圈", "短暂通电", "吸取铁钉", "反接判极", "形成结论"].map((label,index) => { const activeStage=!assembled?1:!magnetEvidenceReady?!powered&&!tested?2:powered?3:tested?3:2:!polarityEvidenceReady?4:5; return <span className={index<activeStage?"done":index===activeStage?"active":""} key={label}><b>{index<activeStage?"✓":index+1}</b>{label}</span>; })}</div>

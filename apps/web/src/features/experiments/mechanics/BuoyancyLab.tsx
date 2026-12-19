@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { buoyancy as drawBuoyancy } from "../bench/models/mechanics";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useMemo, useEffect } from "react";
 import { analyzeBottomContactBuoyancyError, analyzeControlledComparison, analyzeTargetVariableComparison } from "@physics-lab/physics";
@@ -111,7 +114,65 @@ export function BuoyancyLab() {
       { id: "formula", label: "称重法", value: "F浮=G−F'", source: "model" }, { id: "partial-model", label: "部分浸入模型", value: "同形直柱体：排开体积随浸入百分比线性增加", source: "model" }, { id: "bottom-error", label: "碰底支持力误差已诊断", value: bottomErrorObserved, source: "model" },{id:"latest-comparison",label:"最近两组公平比较",value:buoyancyPair?.valid??false,source:"model"},{id:"liquid-density-evidence",label:"同一物体的液体密度强对照",value:buoyancyEvidenceReady,source:"model"}
     ], validity: { ready: buoyancyEvidenceReady, issues } });
   }, [airRecorded, bottomErrorObserved, buoyancyEvidenceReady, buoyancyPair?.changedIndexes, buoyancyPair?.valid, canCalculate, depth, evidence.length, fullyImmersed, gravity, liquid.density, liquid.label, liquidReading, measuredBuoyancy, object.label, object.volume, touchingBottom, visibleApparentWeight, zeroed]);
-  return <LabFrame field="mechanics" experiment="mechanics-buoyancy" eyebrow="BUOYANCY WEIGHING RIG / 浮力称重台" title="把“变轻了多少”真正测出来，并验证浸没深度是否影响浮力" description="先测物体在空气中的重力 G，再逐步浸入液体观察示数；完全浸没后可继续下放至不同悬空深度（观察示数不变，验证浮力与浸没深度无关），锁存 F′ 后用 F浮=G−F′ 计算。取 g=10 N/kg。" running={false} onToggle={lower} playLabel={fullyImmersed ? "继续下放（浸没更深）" : "下放物体一档"} actionDisabled={!canLowerFurther} disabledLabel={!airRecorded ? "先记录空气中重力" : "已达最深悬空位置"}>
+  return <LabFrame field="mechanics" experiment="mechanics-buoyancy"
+    bench={
+      <JuniorBench
+        id="mechanics-buoyancy"
+        title="称重法测浮力"
+        draw={(s) =>
+          drawBuoyancy(s, {
+            geometry,
+            color: object.color,
+            liquid: liquid.color,
+            force: zeroed ? visibleApparentWeight : 0,
+            suspended: airRecorded,
+            zeroed
+          })
+        }
+        hint={
+          !zeroed
+            ? "校零后记录物体在空气中的重力。"
+            : !airRecorded
+              ? "先在空气中称重，再拖动物体浸入液体。"
+              : touchingBottom
+                ? "物体碰底，杯底支持力让示数偏小。先提离杯底。"
+                : "上下拖动物体。浸没后继续下放，但别让物体触底，看看示数还会不会变。"
+        }
+        readings={[
+          ["空气中重力", airRecorded ? gravity.toFixed(2) + " N" : "待记录"],
+          ["测力计", zeroed ? visibleApparentWeight.toFixed(2) + " N" : "待校零"],
+          ["浸入体积比", depth + "%"]
+        ]}
+        controls={
+          !zeroed
+            ? [action("检查并校零", () => setZeroed(true))]
+            : !airRecorded
+              ? [action("记录空气中重力", () => setAirRecorded(true))]
+              : [
+                  dial(
+                    "下放位置",
+                    depth / 25 + extraDepthStep,
+                    0,
+                    6,
+                    1,
+                    "档",
+                    (v) => {
+                      setDepth(Math.min(v, 4) * 25);
+                      setExtraDepthStep(Math.max(0, v - 4) as 0 | 1 | 2);
+                      if (v < 4 || !fullyImmersed) setLiquidReading(undefined);
+                      setTouchingBottom(false);
+                    },
+                    "down",
+                    touchingBottom
+                  ),
+                  action(touchingBottom ? "提离杯底" : "碰底对照", toggleBottomContact, !fullyImmersed),
+                  action("记录液中示数", recordLiquidReading, !fullyImmersed || touchingBottom || liquidReading !== undefined),
+                  action("保存数据", save, !canCalculate || touchingBottom)
+                ]
+        }
+      />
+    }
+    eyebrow="BUOYANCY WEIGHING RIG / 浮力称重台" title="把“变轻了多少”真正测出来，并验证浸没深度是否影响浮力" description="先测物体在空气中的重力 G，再逐步浸入液体观察示数；完全浸没后可继续下放至不同悬空深度（观察示数不变，验证浮力与浸没深度无关），锁存 F′ 后用 F浮=G−F′ 计算。取 g=10 N/kg。" running={false} onToggle={lower} playLabel={fullyImmersed ? "继续下放（浸没更深）" : "下放物体一档"} actionDisabled={!canLowerFurther} disabledLabel={!airRecorded ? "先记录空气中重力" : "已达最深悬空位置"}>
     <div className="buoyancy-selection-console"><section><span><b>01</b>选择物体</span><div>{(Object.keys(buoyancyObjects) as BuoyancyObjectKey[]).map((key) => <button className={objectKey === key ? "active" : ""} onClick={() => resetRun(key, liquidKey)} key={key}><i style={{ background: buoyancyObjects[key].color }} /><strong>{buoyancyObjects[key].label}</strong><small>{buoyancyObjects[key].volume} cm³</small></button>)}</div></section><section><span><b>02</b>选择液体</span><div>{(Object.keys(buoyancyLiquids) as BuoyancyLiquidKey[]).map((key) => <button className={liquidKey === key ? "active" : ""} onClick={() => resetRun(objectKey, key)} key={key}><i style={{ background: buoyancyLiquids[key].color }} /><strong>{buoyancyLiquids[key].label}</strong><small>ρ={buoyancyLiquids[key].density}</small></button>)}</div></section><section><span><b>03</b>仪器准备</span><button className={zeroed ? "done" : ""} disabled={zeroed} onClick={() => { setZeroed(true); recordHarness("configuration.changed", { experiment: "mechanics-buoyancy", control: "弹簧测力计", value: "校零完成" }); }}><Focus size={15} />{zeroed ? "测力计已校零" : "检查并校零"}</button></section></div>
     <div className={`buoyancy-lab-sim buoyancy-rig-v2 depth-${depth} ${fullyImmersed ? "fully-immersed" : ""} ${touchingBottom ? "touching-bottom" : ""}`}>
       <div className="buoyancy-procedure-strip">{["测力计校零", "测空气中重力", "逐步浸入", "锁存F′", "碰底诊断", "计算对照"].map((label, index) => { const activeStage = !zeroed ? 0 : !airRecorded ? 1 : !fullyImmersed ? 2 : liquidReading === undefined ? 3 : !bottomErrorObserved ? 4 : 5; return <span className={index < activeStage ? "done" : index === activeStage ? "active" : ""} key={label}><b>{index < activeStage ? "✓" : index + 1}</b>{label}</span>; })}</div>

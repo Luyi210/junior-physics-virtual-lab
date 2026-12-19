@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { spectrum } from "../bench/models/spectrum";
 import { useState, useRef, useEffect } from "react";
 import { type TutorialTarget, subscribeTutorialCommands, publishExperimentSnapshot, publishApparatusSnapshot } from "../../assistant/tutorialBridge";
 import { useHarnessStore } from "../../assistant/harnessStore";
@@ -45,10 +48,8 @@ export function DispersionModule() {
   const toggleSource = () => {
     changeOrigin.current = "learner";
     setInteracted(true);
-    setSourceOn((value) => {
-      recordHarness("simulation.toggled", { running: !value, action: `${selectedLight.label}光源` });
-      return !value;
-    });
+    setSourceOn(!sourceOn);
+    recordHarness("simulation.toggled", { running: !sourceOn, action: `${selectedLight.label}光源` });
   };
   const selectLight = (next: DispersionLightMode) => {
     changeOrigin.current = "learner";
@@ -119,6 +120,57 @@ export function DispersionModule() {
   const resultDetail = lightMode === "white" ? "不同色光的偏折程度不同，红光偏折较小，紫光偏折较大" : lightMode === "rgb" ? "混合光中原本包含的红、绿、蓝重新分开" : "单色光只有一种主要波长，因此光屏上只出现一条同色光带";
 
   return <div className={`open-experience dispersion-tutorial-connected ${tutorialFocus ? `tutorial-focus-${tutorialFocus}` : ""}`} data-tutorial-target="experiment">
+    <JuniorBench
+      id="dispersion"
+      title="三棱镜色散"
+      draw={(s) =>
+        spectrum(s, {
+          paths: componentRays,
+          colors: selectedLight.components.map((c) => c.color),
+          beam: selectedLight.beam,
+          slit: slitWidth,
+          on: active
+        })
+      }
+      motion={active}
+      hint={active ? resultDetail + "。屏边窄条是色带放大图。" : "点左侧光源，再拖动棱镜或光屏。换成单色光，光屏上还是彩色的吗？"}
+      readings={[
+        ["入射光", selectedLight.label],
+        ["光源", sourceOn ? "已开启" : "已关闭"],
+        ["光屏", !active ? "待观察" : lightMode === "white" ? "连续光谱" : lightMode === "rgb" ? "三条色带" : "单条色带"]
+      ]}
+      controls={[
+        action(sourceOn ? "关闭光源" : "打开光源", toggleSource),
+        dial("棱镜转角", prismAngle, -16, 16, 1, "°", (v) => {
+          setPrismAngle(v);
+          interact();
+        }),
+        dial("光屏距离", screenDistance, 120, 380, 10, "mm", (v) => {
+          setScreenDistance(v);
+          interact();
+        }),
+        dial(
+          "狭缝宽度",
+          slitWidth,
+          1,
+          10,
+          1,
+          "mm",
+          (v) => {
+            setSlitWidth(v);
+            interact();
+          },
+          "up"
+        ),
+        action("切换光色", () =>
+          selectLight(
+            dispersionLightOptions[(dispersionLightOptions.indexOf(selectedLight) + 1) % dispersionLightOptions.length].key
+          )
+        ),
+        action("RGB 混合光", () => selectLight("rgb")),
+        action("复原", reset)
+      ]}
+    />
     <ModuleIntro eyebrow="活动 2.1 / 三棱镜色散" title="让白光和彩色光，穿过同一块三棱镜" text="色散实验不一定只能使用白光。切换白光、单色光或 RGB 混合光，再比较它们经过三棱镜后的光路和光屏结果：复色光会分开，单色光只发生偏折。" />
     <div className={`dispersion-toolbar ${tutorialFocus === "source" ? "tutorial-target-active" : ""}`} data-tutorial-target="source" data-tutorial-spotlight="source" aria-label="色散实验快捷操作">
       <button className={sourceOn ? "source-active" : ""} onClick={toggleSource}><Sun size={16} />{sourceOn ? "关闭光源" : "打开光源"}</button>

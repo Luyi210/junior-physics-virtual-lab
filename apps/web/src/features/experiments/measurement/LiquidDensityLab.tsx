@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { liquidScale } from "../bench/models/measurement";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { calculateDensity, analyzeMeasurementError, analyzeInvariantEvidence } from "@physics-lab/physics";
@@ -74,7 +77,67 @@ export function LiquidDensityLab() {
       { id: "repeatability", label: "不同倒出体积测得密度稳定", value: densityRepeatability.stable, source: "model" }
     ], validity: { ready: densityRepeatability.stable, issues } });
   }, [beakerContainsLiquid, calculated, complete, currentBeakerMass, densityRepeatability.stable, errorAnalysisComplete, eyePosition, filled, initialMeasured, initialTotalReading, liquid, measuredDensity, remainingMeasured, remainingTotalReading, targetVolume, transferred, volumeRead]);
-  return <LabFrame field="measurement" experiment="measurement-liquid-density" eyebrow="LIQUID DENSITY LINE / 液体密度测量线（标准剩余法）" title="先称总质量 m₁，倒出一部分测 V，再称剩余总质量 m₂" description="采用课标标准的剩余质量法：先测烧杯和待测液体总质量 m₁，将一部分液体倒入量筒并平视读取体积 V，再测烧杯和剩余液体总质量 m₂。烧杯壁残留液体始终留在杯中计入 m₂，从原理上消除挂壁残留误差，最后按 ρ=(m₁−m₂)/V 计算。" running={transferred} onToggle={() => { if (!transferred) { setTransferred(true); setVolumeRead(undefined); setRemainingTotalReading(undefined); setCalculated(false); } else { setTransferred(false); setVolumeRead(undefined); setRemainingTotalReading(undefined); setCalculated(false); } }} playLabel="倒出部分液体入量筒" runningLabel="倒回烧杯重新操作" actionDisabled={!initialMeasured} disabledLabel="请先装液并称量总质量 m₁">
+  return <LabFrame field="measurement" experiment="measurement-liquid-density"
+    bench={
+      <JuniorBench
+        id="measurement-liquid-density"
+        title="剩余法测密度"
+        draw={(s) =>
+          liquidScale(s, {
+            liquid: liquid?.color,
+            beakerVolume: currentBeakerVolume,
+            amount: transferred ? targetVolume : 0,
+            eye: eyePosition,
+            step: !transferred ? stage : volumeRead === undefined ? 4 : 5
+          })
+        }
+        hint={
+          !liquid ? "选一种液体，先称烧杯和液体的总质量。" : "平视量筒读出倒出的体积。两次称量相减，烧杯和剩余液体的质量都会消去。"
+        }
+        readings={[
+          ["倒出前", initialTotalReading === undefined ? "待称量" : initialTotalReading.toFixed(1) + " g"],
+          ["倒出后", remainingTotalReading === undefined ? "待称量" : remainingTotalReading.toFixed(1) + " g"],
+          complete
+            ? ["密度", measuredDensity!.toFixed(2) + " g/cm³"]
+            : ["量筒", volumeRead === undefined ? "待读数" : volumeRead + " mL"]
+        ]}
+        controls={
+          !liquid
+            ? (Object.keys(liquidDensitySamples) as LiquidDensityKey[]).map((k) =>
+                action(liquidDensitySamples[k].label, () => resetRun(k))
+              )
+            : [
+                !filled
+                  ? action("向烧杯加液", () => setFilled(true))
+                  : !initialMeasured
+                    ? action("称总质量", () => setInitialTotalReading(currentBeakerMass))
+                    : !transferred
+                      ? action("倒入量筒", () => {
+                          setTransferred(true);
+                          setVolumeRead(undefined);
+                          setRemainingTotalReading(undefined);
+                          setCalculated(false);
+                        })
+                      : volumeRead === undefined
+                        ? eyePosition !== "level"
+                          ? action("调整至平视", () => setEyePosition("level"))
+                          : action("读取体积", () => setVolumeRead(targetVolume))
+                        : !remainingMeasured
+                          ? action("称剩余质量", () => setRemainingTotalReading(currentBeakerMass))
+                          : !calculated
+                            ? action("计算密度", () => setCalculated(true))
+                            : action(
+                                "保存结果",
+                                save,
+                                evidence.some((r) => r.liquid === liquid.label && r.volume === volumeRead)
+                              ),
+                ...(!filled ? [dial("拟倒出体积", targetVolume, 80, 120, 20, "mL", setTargetVolume, "up")] : []),
+                action("另选液体", () => resetRun())
+              ]
+        }
+      />
+    }
+    eyebrow="LIQUID DENSITY LINE / 液体密度测量线（标准剩余法）" title="先称总质量 m₁，倒出一部分测 V，再称剩余总质量 m₂" description="采用课标标准的剩余质量法：先测烧杯和待测液体总质量 m₁，将一部分液体倒入量筒并平视读取体积 V，再测烧杯和剩余液体总质量 m₂。烧杯壁残留液体始终留在杯中计入 m₂，从原理上消除挂壁残留误差，最后按 ρ=(m₁−m₂)/V 计算。" running={transferred} onToggle={() => { if (!transferred) { setTransferred(true); setVolumeRead(undefined); setRemainingTotalReading(undefined); setCalculated(false); } else { setTransferred(false); setVolumeRead(undefined); setRemainingTotalReading(undefined); setCalculated(false); } }} playLabel="倒出部分液体入量筒" runningLabel="倒回烧杯重新操作" actionDisabled={!initialMeasured} disabledLabel="请先装液并称量总质量 m₁">
     <div className="liquid-density-selector"><section><span><b>01</b>待测液体</span><div>{(Object.keys(liquidDensitySamples) as LiquidDensityKey[]).map((key) => <button className={liquidKey === key ? "active" : ""} onClick={() => resetRun(key)} key={key}><i style={{background:liquidDensitySamples[key].color}}/><strong>{liquidDensitySamples[key].label}</strong><small>密度未知</small></button>)}</div></section><section><span><b>02</b>拟倒出体积</span><div>{[80,100,120].map((value) => <button className={targetVolume===value?"active":""} disabled={filled} onClick={()=>setTargetVolume(value)} key={value}>{value} mL</button>)}</div></section><section><span><b>03</b>防残留原理</span><strong>m液 = 倒出前 m₁ − 剩余 m₂</strong><small>不必倒干烧杯，挂壁液膜不造成体积亏损。</small></section></div>
     <div className={`liquid-density-sim stage-${stage} ${transferred?"transferred":""}`} style={{"--liquid-density-color":liquid?.color??"#55b9df"} as React.CSSProperties}>
       <div className="liquid-density-procedure">{["选液体", "烧杯装液", "称总质量m₁", "倒出部分读V", "称剩余m₂", "差量计算", "保存证据"].map((label,index)=><span className={index<stage?"done":index===stage?"active":""} key={label}><b>{index<stage?"✓":index+1}</b>{label}</span>)}</div>

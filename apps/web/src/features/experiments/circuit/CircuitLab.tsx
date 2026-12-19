@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { wiring } from "../bench/models/circuits";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { calculateTwoLoadCircuit, calculateProtectedShortCircuit } from "@physics-lab/physics";
@@ -17,6 +20,7 @@ interface CircuitWirePlan {
   branch: "main" | "lamp1" | "lamp2";
 }
 
+const postSymbols = ["+","−","S₁","S₂","1a","1b","2a","2b"];
 const circuitLayouts: Record<CircuitTopology, Record<CircuitTerminal, [number, number]>> = {
   series: {
     "battery-plus": [110, 125], "battery-minus": [110, 370],
@@ -219,7 +223,86 @@ export function CircuitLab() {
     return <g className={`circuit-terminal ${selectedTerminal === terminal ? "selected" : ""}`} role="button" tabIndex={0} aria-label={terminalNames[terminal]} onClick={(event) => { event.stopPropagation(); selectTerminal(terminal); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectTerminal(terminal); } }} key={terminal}><circle cx={x} cy={y} r="12" /><circle cx={x} cy={y} r="4" /></g>;
   };
 
-  return <LabFrame field="circuit" experiment="circuit-basic" eyebrow="CIRCUIT WIRING BENCH / 交互接线台" title="亲手接通电路，再让断路与短路告诉你安全边界" description="逐根连接串联、并联电路并旋松灯泡测试断路；完成正常证据后，切换9V保护训练源，在总开关之后用导线跨接所有负载；开关断开时无电流，合闸后才形成电源短路。短路模型计入电源内阻并立即熔断保险，随后需拆线、复位；正常电路的电压设定与记录保留。灯泡按定值电阻等效。" running={closed} onToggle={toggleCircuit} playLabel={fuseTripped?"保险已熔断":"合上总开关"} runningLabel="断开总开关" actionDisabled={!fullyWired||fuseTripped} disabledLabel={fuseTripped?"先排除短路并复位保险":`还差 ${plans.length - connectedWires.length} 根导线`}>
+  return <LabFrame field="circuit" experiment="circuit-basic"
+    bench={
+      <JuniorBench
+        id="circuit-basic"
+        title="串并联电路"
+        draw={(s) =>
+          wiring(s, {
+            keys: Object.keys(terminalNames) as CircuitTerminal[],
+            selected: selectedTerminal,
+            closed,
+            tripped: fuseTripped,
+            shorted: shortInstalled,
+            wired: fullyWired,
+            lamps: [lamp1Connected, lamp2Connected],
+            powers: [power1, power2],
+            links: plans
+              .filter((w) => connectedWires.includes(w.id))
+              .map((w) => ({ terminals: w.terminals, active: wireIsActive(w) }))
+          })
+        }
+        motion={circuit.energized}
+        hint={
+          !fullyWired && !selectedTerminal && !connectedWires.length
+            ? "依次点两个接线柱。先把电源正极（+）接到开关左端（S₁），再接入两盏灯。"
+            : notice
+        }
+        readings={
+          fullyWired
+            ? [
+                ["总电流", circuit.totalCurrent.toFixed(2) + " A"],
+                ["L₁ 电流", current1.toFixed(2) + " A"],
+                ["L₂ 电流", current2.toFixed(2) + " A"]
+              ]
+            : [
+                ["接线任务", topology === "series" ? "串联" : "并联"],
+                ["导线", connectedWires.length + " / " + plans.length],
+                ["电源", displayedSourceVoltage + " V"]
+              ]
+        }
+        controls={[
+          ...(!fullyWired
+            ? (Object.keys(terminalNames) as CircuitTerminal[]).map((t, i) =>
+                action(postSymbols[i] + " " + terminalNames[t].replace("灯泡 ", ""), () => selectTerminal(t), false, postSymbols[i])
+              )
+            : [
+                action(closed ? "断开开关" : "闭合开关", toggleCircuit, fuseTripped),
+                action(lamp1Connected ? "旋松 L₁" : "旋紧 L₁", () => toggleLamp(1), trainingSourceActive),
+                action(lamp2Connected ? "旋松 L₂" : "旋紧 L₂", () => toggleLamp(2), trainingSourceActive),
+                dial(
+                  "电源电压",
+                  displayedSourceVoltage,
+                  1.5,
+                  12,
+                  0.5,
+                  "V",
+                  (v) => {
+                    setVoltage(v);
+                    setEvidence([]);
+                    setFaultEvidence({});
+                  },
+                  "right",
+                  trainingSourceActive || closed
+                ),
+                action(
+                  "保存正常读数",
+                  saveCircuitEvidence,
+                  !closed || !lamp1Connected || !lamp2Connected || !!(topology === "series" ? seriesEvidence : parallelEvidence)
+                ),
+                ...(canToggleShortWire ? [action(shortInstalled ? "拆除保护短路线" : "安装保护短路线", toggleShortWire)] : []),
+                ...(fuseTripped && !shortInstalled ? [action("复位保险", resetFuse)] : [])
+              ]),
+          action(
+            topology === "series" ? "切换并联" : "切换串联",
+            () => selectTopology(topology === "series" ? "parallel" : "series"),
+            closed || trainingSourceActive
+          )
+        ]}
+      />
+    }
+    eyebrow="CIRCUIT WIRING BENCH / 交互接线台" title="亲手接通电路，再让断路与短路告诉你安全边界" description="逐根连接串联、并联电路并旋松灯泡测试断路；完成正常证据后，切换9V保护训练源，在总开关之后用导线跨接所有负载；开关断开时无电流，合闸后才形成电源短路。短路模型计入电源内阻并立即熔断保险，随后需拆线、复位；正常电路的电压设定与记录保留。灯泡按定值电阻等效。" running={closed} onToggle={toggleCircuit} playLabel={fuseTripped?"保险已熔断":"合上总开关"} runningLabel="断开总开关" actionDisabled={!fullyWired||fuseTripped} disabledLabel={fuseTripped?"先排除短路并复位保险":`还差 ${plans.length - connectedWires.length} 根导线`}>
     <div className="topology-tabs circuit-task-tabs"><button className={topology === "series" ? "active" : ""} onClick={() => selectTopology("series")}><b>任务 01</b><span>串联接线<small>一条连续路径</small></span></button><button className={topology === "parallel" ? "active" : ""} onClick={() => selectTopology("parallel")}><b>任务 02</b><span>并联接线<small>两条独立支路</small></span></button></div>
     <div className={`circuit-sim circuit-wiring-bench ${topology} ${closed ? "closed" : "open"} ${fullyWired ? "wired" : "wiring"} ${shortInstalled?"short-installed":""} ${fuseTripped?"fuse-tripped":""}`} style={{ "--current-speed": `${Math.max(.55, 2.15 - circuit.totalCurrent * .5)}s` } as React.CSSProperties}>
       <div className="circuit-bench-toolbar"><span><Cable size={16} /><b>接线进度</b><strong>{connectedWires.length} / {plans.length}</strong></span><div><button onClick={() => { setConnectedWires((items) => items.slice(0, -1)); setClosed(false); setNotice("已撤下最后一根导线。"); }} disabled={connectedWires.length === 0||shortInstalled||fuseTripped}><Unplug size={14} />撤下最后一根</button><button onClick={() => resetWiring()}><RotateCcw size={14} />全部复位</button></div></div>

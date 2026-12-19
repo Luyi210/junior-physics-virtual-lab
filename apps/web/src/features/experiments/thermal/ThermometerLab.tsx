@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action } from "../bench/controls";
+import { thermometer } from "../bench/models/thermal";
 import { useHarnessStore } from "../../assistant/harnessStore";
 import { useState, useEffect } from "react";
 import { publishApparatusSnapshot } from "../../assistant/tutorialBridge";
@@ -117,7 +120,54 @@ export function ThermometerLab() {
       {id:"saved-count",label:"历史保存样品数",value:evidence.length,source:"model"}
     ],validity:{ready:stable&&readValue!==undefined&&parallaxComplete&&currentSaved,issues}});
   },[columnTemperature,correctPosition,currentSaved,evidence.length,eyePosition,instrument,parallaxComplete,position,rangeSuitable,readValue,response.running,sample,stable,stableProgress,visibleTemperature]);
-  return <LabFrame field="thermal" experiment="thermal-thermometer" eyebrow="THERMOMETER PRACTICE BAY / 温度计规范实训舱" title="选对量程、放对位置、等到稳定，再平视读数" description="温度测量不只是看液柱高度。先根据待测对象选择量程和分度值合适的温度计；玻璃泡应完全浸入液体且不碰容器底壁，待示数稳定后平视液柱末端。" running={response.running} onToggle={toggleResponse} playLabel="继续响应示意" runningLabel="暂停响应示意" actionDisabled={!rangeSuitable||!correctPosition||stable} disabledLabel={!rangeSuitable?"先选择合适量程":!correctPosition?"先正确放置玻璃泡":"示数已稳定"}>
+  return <LabFrame field="thermal" experiment="thermal-thermometer"
+    bench={
+      <JuniorBench
+        id="thermal-thermometer"
+        title="温度计读数"
+        draw={(s) =>
+          thermometer(s, { level: columnLevel, liquid: sample?.color, column: instrument?.color, position, eye: eyePosition, stable })
+        }
+        hint={
+          !rangeSuitable
+            ? "选择温度计和水样，先判断量程是否合适。其他温度计可在下方选取。"
+            : !correctPosition
+              ? "让玻璃泡浸入液体，不要碰到杯壁或杯底。"
+              : !stable
+                ? "等液柱停止变化，再平视液柱末端。"
+                : "青色虚线表示平视。比较俯视和仰视时的偏差，再记录温度。"
+        }
+        readings={[
+          ["样品", sample?.label ?? "待选择"],
+          ["液柱", !correctPosition ? "未就位" : stable ? "已稳定" : stableProgress.toFixed(0) + "%"],
+          ["正式读数", readValue === undefined ? "待平视" : readValue + " ℃"]
+        ]}
+        controls={[
+          !instrument || (!rangeSuitable && !!sample)
+            ? action("选实验温度计", () => chooseInstrument("lab"))
+            : !sample
+              ? action("加入温水", () => chooseSample("warm"))
+              : !correctPosition
+                ? action("放好温度计", () => place("correct"))
+                : !stable
+                  ? action(response.running ? "暂停响应" : "继续响应", toggleResponse)
+                  : action("平视读数", () => recordTemperature(true), readValue !== undefined),
+          action(
+            sampleKey === "warm" ? "换冰水" : "换温水",
+            () => chooseSample(sampleKey === "warm" ? "ice" : "warm"),
+            !instrument || !sample
+          ),
+          ...(stable
+            ? [
+                action("俯视", () => observeParallax("high")),
+                action("仰视", () => observeParallax("low")),
+                action("保存读数", save, !parallaxComplete || readValue === undefined || currentSaved)
+              ]
+            : [])
+        ]}
+      />
+    }
+    eyebrow="THERMOMETER PRACTICE BAY / 温度计规范实训舱" title="选对量程、放对位置、等到稳定，再平视读数" description="温度测量不只是看液柱高度。先根据待测对象选择量程和分度值合适的温度计；玻璃泡应完全浸入液体且不碰容器底壁，待示数稳定后平视液柱末端。" running={response.running} onToggle={toggleResponse} playLabel="继续响应示意" runningLabel="暂停响应示意" actionDisabled={!rangeSuitable||!correctPosition||stable} disabledLabel={!rangeSuitable?"先选择合适量程":!correctPosition?"先正确放置玻璃泡":"示数已稳定"}>
     <div className="thermometer-selection-console"><section><span><b>01</b>选择温度计</span><div>{(Object.keys(thermometerTypes) as ThermometerTypeKey[]).map(key=><button className={typeKey===key?"active":""} onClick={()=>chooseInstrument(key)} key={key}><i style={{background:thermometerTypes[key].color}}/><strong>{thermometerTypes[key].label}</strong><small>{thermometerTypes[key].min}～{thermometerTypes[key].max}℃ · {thermometerTypes[key].division}℃/格</small></button>)}</div></section><section><span><b>02</b>选择待测对象</span><div>{(Object.keys(thermometerSamples) as ThermometerSampleKey[]).map(key=><button className={sampleKey===key?"active":""} onClick={()=>chooseSample(key)} key={key}><i style={{background:thermometerSamples[key].color}}/><strong>{thermometerSamples[key].label}</strong><small>温度未知 · 待测</small></button>)}</div></section><section><span><b>03</b>量程检查</span><strong className={rangeSuitable?"valid":instrument&&sample?"danger":""}>{!instrument||!sample?"等待选择器材与样品":rangeSuitable?"量程合适，可以测量":`量程不合适：${instrument.min}～${instrument.max}℃`}</strong><small>不能让待测温度超过温度计量程。</small></section></div>
     <div className={`thermometer-lab-sim position-${position} ${stable?"stable":""} ${!rangeSuitable&&instrument&&sample?"range-error":""}`} style={{"--thermometer-level":columnLevel,"--thermometer-color":instrument?.color??"#ef765b","--sample-color":sample?.color??"#55b9df"} as React.CSSProperties}>
       <div className="thermometer-procedure-strip">{["选表查量程","玻璃泡浸入","不碰底和壁","等待稳定","平视读数"].map((label,index)=>{const activeStage=!rangeSuitable?0:!correctPosition?1:!stable?3:readValue===undefined?4:5;return <span className={index<activeStage?"done":index===activeStage?"active":""} key={label}><b>{index<activeStage?"✓":index+1}</b>{label}</span>;})}</div>

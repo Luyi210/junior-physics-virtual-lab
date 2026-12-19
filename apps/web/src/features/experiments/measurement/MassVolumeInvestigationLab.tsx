@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action } from "../bench/controls";
+import { sampleScale } from "../bench/models/measurement";
 import { useEffect, useMemo, useState } from "react";
 import { analyzeInvariantEvidence, analyzeMeasurementError, analyzeProportionalEvidence, calculateBalanceReading, calculateMassVolumeSample } from "@physics-lab/physics";
 import { Activity, RotateCcw, Save, Scale } from "lucide-react";
@@ -165,6 +168,36 @@ export function MassVolumeInvestigationLab() {
   return <LabFrame
     field="measurement"
     experiment="measurement-mass-volume"
+    bench={
+      <JuniorBench
+        id="measurement-mass-volume"
+        title="质量和体积"
+        draw={(s) => sampleScale(s, { volume, color: material.color, ready: sampleReady, onPan: sampleOnPan, stage })}
+        hint={"当前材料为" + material.label + "。先清零称量，再取下样品独立复称。保存测量点后，换一种体积比较。"}
+        readings={[
+          ["体积", volume + " cm³"],
+          ["示数", sampleOnPan ? currentBalanceReading.toFixed(1) + " g" : firstZeroed ? "0.0 g" : "待清零"],
+          ["平均质量", averageMass === undefined ? "待复称" : averageMass.toFixed(2) + " g"]
+        ]}
+        controls={[
+          stage === 6
+            ? action(
+                savedAtCurrentVolume ? "已保存描点" : "保存描点",
+                savePoint,
+                !repeatReady || showZeroError || savedAtCurrentVolume
+              )
+            : action(["第一次清零", "切取样品", "第一次称量", "取下样品", "复称前清零", "第二次称量"][stage], runNextStep),
+          action("换体积", () => {
+            setVolume(volume === 80 ? 10 : volume === 10 ? 20 : volume + 20);
+            resetTrial();
+          }),
+          action("换材料", () => {
+            setMaterialKey(materialKey === "aluminum" ? "wood" : materialKey === "wood" ? "plastic" : "aluminum");
+            resetTrial();
+          })
+        ]}
+      />
+    }
     eyebrow="MASS–VOLUME METROLOGY LINE / 质量—体积计量线"
     title="同一块材料切成不同体积，每个描点都要经得起复称"
     description="固定材料，只改变样品体积。每个正式点先清零称量，再取下样品、重新清零并独立复称，最终用平均质量描点；未清零诊断只显示异常点，不污染正式数据。"

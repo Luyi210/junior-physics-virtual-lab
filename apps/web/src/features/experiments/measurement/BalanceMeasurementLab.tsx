@@ -1,3 +1,6 @@
+import { JuniorBench } from "../bench/JuniorBench";
+import { action, dial } from "../bench/controls";
+import { tray } from "../bench/models/measurement";
 import { useState, useEffect } from "react";
 import { Scale, Info, ArrowRight, RotateCcw, Pipette, Gauge, ClipboardList, Save } from "lucide-react";
 import { useHarnessStore } from "../../assistant/harnessStore";
@@ -187,6 +190,52 @@ export function BalanceMeasurementLab() {
   };
 
   return <div className="science-lab tray-balance-lab">
+    <JuniorBench
+      id="measurement-balance"
+      title="托盘天平"
+      draw={(s) =>
+        tray(s, {
+          rider,
+          nut: nutOffset,
+          tilt: beamTilt,
+          loaded: objectPlaced,
+          weights: trayBalanceWeights.filter((w) => selectedWeightIds.includes(w.id)).map((w) => w.mass),
+          held: tweezersHeld
+        })
+      }
+      hint={guidance}
+      readings={[
+        ["砝码", weightsTotal + " g"],
+        ["游码", rider.toFixed(1) + " g"],
+        [
+          "称量结果",
+          balanced ? (weightsTotal + rider).toFixed(1) + " g" : objectPlaced ? "待平衡" : calibrated ? "已调平" : "待调平"
+        ]
+      ]}
+      controls={[
+        dial("移动游码", rider, 0, 5, 0.1, "g", changeRider),
+        ...(!objectPlaced
+          ? [
+              dial("平衡螺母", nutOffset, -1.2, 1.2, 0.1, "格", (v) => adjustNut(v - nutOffset), "right", rider > 0.05),
+              action("放入左盘", toggleObject, !calibrated)
+            ]
+          : [
+              action(tweezersHeld ? "放下镊子" : "拿起镊子", () => setTweezersHeld((value) => !value)),
+              ...(tweezersHeld
+                ? trayBalanceWeights.map(({ id, mass }) =>
+                    action(
+                      (selectedWeightIds.includes(id) ? "取下 " : "加 ") +
+                        mass +
+                        " g" +
+                        (mass === 20 ? (id.endsWith("a") ? " A" : " B") : ""),
+                      () => toggleWeight(id, mass)
+                    )
+                  )
+                : []),
+              trialSaved ? action("独立复称", startRepeat) : action("保存称量", saveMeasurement, !balanced)
+            ])
+      ]}
+    />
     {guideOpen && <BalanceUsageGuide onClose={() => { window.sessionStorage.setItem("physics-balance-guide-seen", "1"); setGuideOpen(false); }} />}
     <header data-tutorial-spotlight="module"><div><span>BALANCE LAB / 托盘天平实训台</span><h1>不显示答案，你能把这块金属的质量测出来吗？</h1><p>像真实实验一样完成归零、调平、放物、加砝码和移动游码；保存第一次结果后取下物体，重新独立操作一次，用重复读数检查测量是否可靠。</p></div><PhysicsFieldMotif field="measurement" className="science-lab-physics" /><div className="science-lab-header-actions"><button onClick={() => setGuideOpen(true)}><Info size={16} />使用教学</button><button onClick={reset}><RotateCcw size={16} />重新开始</button></div></header>
     <div className={`balance-lab-sim stage-${stage} ${balanced ? "is-balanced" : ""}`} style={{ "--balance-angle": `${beamTilt}deg`, "--left-pan-y": `${leftPanY}px`, "--right-pan-y": `${rightPanY}px`, "--pointer-shift": `${beamTilt * 4}px` } as React.CSSProperties}>

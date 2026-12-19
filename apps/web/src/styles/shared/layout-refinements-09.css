@@ -319,17 +319,17 @@
 .workbench-applications span { flex: 0 0 auto; color: #74d8d0; font-weight: 700; }
 .workbench-applications p { margin: 0; }
 @media (max-width: 760px) { .workbench-applications { align-items: flex-start; flex-direction: column; gap: 6px; } }
-/* Legacy typography excludes the senior lab's independently scaled interface. */
-p:not(:where(.hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 15px !important; line-height: 1.75 !important; }
+/* Legacy typography excludes the independently scaled junior and senior instruments. */
+p:not(:where(.jr-bench *, .hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 15px !important; line-height: 1.75 !important; }
 small:not(:where(.hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 12px !important; line-height: 1.45 !important; }
-:is(button, input, textarea, select, option, output, label):not(:where(.hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 14px !important; }
+:is(button, input, textarea, select, option, output, label):not(:where(.jr-bench *, .hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 14px !important; }
 /* Keep this in the same legacy layer: later layers cannot override its
    !important font. Phone editors need readable text without focus zoom. */
 @media (max-width: 900px), (pointer: coarse) {
   body :is(input, textarea, select):not(:where(.hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 16px !important; }
 }
 :is(nav a, header > a):not(:where(.hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 14px !important; }
-:is(table, th, td, dt, dd):not(:where(.hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 14px !important; }
+:is(table, th, td, dt, dd):not(:where(.jr-bench *, .hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 14px !important; }
 svg text:not(:where(.hs-page, .hs-page *, .lili-assistant, .lili-assistant *)) { font-size: 12px !important; font-weight: 700 !important; }
 .brand-words strong { font-size: 21px; }
 .brand-words small, .route-loading small { font-size: 12px; }
