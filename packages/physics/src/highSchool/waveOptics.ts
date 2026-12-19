@@ -94,10 +94,13 @@ export function characteristic(id: WaveKind, p: OpticalSettings) {
     case "newton": return nm * p.curvatureM / 1000; // Δr² (mm²)
     case "film": return nm / (2 * 1.33 * p.slopeNmPerMm);
     case "wedge": return nm / (2 * p.slopeNmPerMm);
-    case "double-slit": return nm * 1e-3 * p.distanceM / p.spacingMm;
+    case "double-slit": return calculateDoubleSlit({wavelengthNm:nm, slitSeparationMm:p.spacingMm,
+      screenDistance:p.distanceM, screenPositionMm:0}).fringeSpacing * 1000;
     case "slit": return 2 * scale / p.widthMm;
     case "aperture": return firstAiryZero / pi * scale / p.widthMm;
     case "grating": return scale / p.spacingMm;
-    case "three": case "polarizers": return transmission([0, p.angleDeg]);
+    // This readout is the intensity just before the final analyzer.
+    case "polarizers": return transmission([0]);
+    case "three": return transmission([0, p.angleDeg]);
   }
 }

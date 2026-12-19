@@ -1,8 +1,12 @@
 import { formatMeasurement } from './workbench';
 
 type Metric = { key: string; value: number };
+export function displaySlitSpacing(mm: number) {
+  // Keep hundredths for exact readings and a third digit for finer adjustments.
+  return mm.toFixed(3).replace(/0$/, "");
+}
 export function fringeSpacingMm(metres: number) {
-  return (metres * 1000).toFixed(2);
+  return displaySlitSpacing(metres * 1000);
 }
 
 // Only the display changes units. Saved records and exported CSV keep their SI schema.

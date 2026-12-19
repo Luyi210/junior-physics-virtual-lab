@@ -1077,6 +1077,17 @@
 @keyframes lili-talk {
   50% { transform: translateY(2px); }
 }
+@media (max-width: 760px) {
+  body:has(.hs-home) .lili-assistant:not(.is-open) .lili-launcher {
+    width: 52px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 2px;
+    justify-content: center;
+  }
+  body:has(.hs-home) .lili-assistant:not(.is-open) .lili-launcher > :not(.lili-corgi-photo) { display: none; }
+  body:has(.hs-home) .lili-assistant:not(.is-open) .lili-corgi-photo { width: 48px; height: 48px; margin-top: -10px; }
+}
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   .lili-assistant {
     right: max(12px, env(safe-area-inset-right));

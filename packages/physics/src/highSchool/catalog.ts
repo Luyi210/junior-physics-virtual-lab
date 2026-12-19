@@ -59,10 +59,10 @@ export const HIGH_SCHOOL_EXPERIMENTS: HighSchoolExperimentDefinition[] = [
     description: "改变波长、缝间距和屏距，比较干涉条纹与光程差。",
     assumptions: ["两狭缝视作同相、等振幅的相干点光源；忽略有限缝宽的衍射包络。", "光强由两条几何路径的精确光程差计算，显示的是归一化相对光强。", "条纹间距 λL/d 仅作为近轴近似；屏幕显示范围为中心两侧各 20 mm。"],
     parameters: [
-      { key: "wavelengthNm", label: "光波长", unit: "nm", min: 400, max: 700, step: 5, defaultValue: 550 },
+      { key: "wavelengthNm", label: "光波长", unit: "nm", min: 400, max: 700, step: 1, defaultValue: 550 },
       { key: "slitSeparationMm", label: "缝间距", unit: "mm", min: 0.1, max: 0.5, step: 0.01, defaultValue: 0.25 },
-      { key: "screenDistance", label: "双缝到屏距离", unit: "m", min: 0.5, max: 3, step: 0.1, defaultValue: 1.5 },
-      { key: "screenPositionMm", label: "观察点位置", unit: "mm", min: -20, max: 20, step: 0.1, defaultValue: 0 }
+      { key: "screenDistance", label: "双缝到屏距离", unit: "m", min: 0.5, max: 3, step: 0.05, defaultValue: 1.5 },
+      { key: "screenPositionMm", label: "观察点位置", unit: "mm", min: -20, max: 20, step: 0.01, defaultValue: 0 }
     ]
   },
   {

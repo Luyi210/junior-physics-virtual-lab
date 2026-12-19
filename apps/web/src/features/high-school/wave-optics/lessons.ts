@@ -1,4 +1,5 @@
 import type { OpticalSettings, WaveKind } from "@physics-lab/physics/high-school/waveOptics";
+import { slitDefaults, slitSettings } from "../experiments/doubleSlitLink";
 
 export type Variable = Exclude<keyof OpticalSettings, "rgb">;
 export type Dial = [key: Variable, title: string, unit: string, min: number, max: number, step: number];
@@ -54,8 +55,8 @@ export const lessons: Record<WaveKind, Lesson> = {
   },
   "double-slit": {
     intro: "调整双缝间距，在屏上比较相邻亮纹。", action: "改变缝距",
-    controls: [["spacingMm", "双缝间距 d", "mm", 0.1, 0.6, 0.01], ["distanceM", "屏距 L", "m", 1, 3, 0.05], wavelength],
-    window: [-18, 18], setup: {}, measure: "近轴纹距",
+    controls: [["spacingMm", "双缝间距 d", "mm", 0.1, 0.5, 0.01], ["distanceM", "屏距 L", "m", 0.5, 3, 0.05], wavelength],
+    window: [-20, 20], setup: slitSettings(slitDefaults), measure: "近轴纹距",
     formula: "I/Iₘₐₓ = cos²(πΔℓ/λ)　·　Δx ≈ λL/d",
     explanation: "两条理想窄缝是等强同相的相干光源。用两条实际路程之差 Δℓ 计算光强，忽略单缝包络。近轴处，光程差每改变一个波长就出现下一条亮纹。",
     task: "保持波长和屏距，缝距从 0.25 增至 0.50 mm，近轴纹距会怎样？", options: ["翻倍", "减半", "不变"], correct: 1,

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Download, Moon, Pause, Play, Plus, RotateCcw, SkipForward, SlidersHorizontal, Sun, Trash2 } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { readSlitQuery, slitQuery } from "../experiments/doubleSlitLink";
 import { getHighSchoolExperiment, highSchoolVolumes } from "@physics-lab/knowledge/high-school";
 import { createCapacitorHistory, switchCapacitorMode, validatedHighSchoolParameters, defaultHighSchoolParameters, HIGH_SCHOOL_EXPERIMENTS, simulateHighSchoolExperiment, type HighSchoolExperimentDefinition } from "@physics-lab/physics";
 import type { CapacitorHistory, CapacitorMode } from "@physics-lab/contracts";
@@ -56,17 +57,27 @@ function seriesIdentity(series: { key: string; xKey: string }) {
 
 export function HighSchoolExperimentPage() {
   const { experimentId = "" } = useParams();
+  const { search } = useLocation();
+  const incoming = experimentId === "double-slit" ? readSlitQuery(search) : undefined;
+  useLayoutEffect(() => {
+    if (experimentId !== "double-slit") return;
+    if (readSlitQuery(search)) {
+      const ruler = document.getElementById("hs-fringe-ruler");
+      if (ruler instanceof HTMLDetailsElement) ruler.open = true;
+    }
+    window.scrollTo({top:0, behavior:"instant"});
+  }, [experimentId, search]);
   const scope = useSyncExternalStore(subscribeHighSchoolRecordScope, getHighSchoolRecordScope, getHighSchoolRecordScope);
   const definition = HIGH_SCHOOL_EXPERIMENTS.find((item) => item.id === experimentId);
   const catalog = getHighSchoolExperiment(experimentId);
   if (!definition || catalog?.status !== "ready") return <div className="hs-page hs-lab-theme hs-cosmic-theme"><HighSchoolHeader /><main className="hs-unavailable"><BookOpen size={42} /><span className="hs-kicker">高中实验目录</span><h1>{catalog ? `${catalog.name}正在筹备。` : "还没有找到这个实验。"}</h1><p>{catalog?.learningGoal ?? "回到目录，选择已经开放的实验继续探索。"}</p><Link className="hs-button hs-primary" to="/high-school"><ArrowLeft size={16} />返回实验目录</Link></main></div>;
-  return <HighSchoolWorkbench key={`${definition.id}:${scope.key ?? "blocked"}`} definition={definition} scope={scope} />;
+  return <HighSchoolWorkbench key={`${definition.id}:${scope.key ?? "blocked"}:${incoming ? search : ""}`} definition={definition} scope={scope} slitInput={incoming} />;
 }
 
-export function HighSchoolWorkbench({ definition, scope }: { definition: HighSchoolExperimentDefinition; scope: HighSchoolRecordScope }) {
+export function HighSchoolWorkbench({ definition, scope, slitInput }: { definition: HighSchoolExperimentDefinition; scope: HighSchoolRecordScope; slitInput?: Record<string, number> }) {
   const id = definition.id;
   const catalog = getHighSchoolExperiment(id);
-  const [parameters, setParameters] = useState(() => defaultHighSchoolParameters(id));
+  const [parameters, setParameters] = useState(() => id === "double-slit" && slitInput ? slitInput : defaultHighSchoolParameters(id));
   const [parameterResetToken, setParameterResetToken] = useState(0);
   const [capacitorHistory, setCapacitorHistory] = useState<CapacitorHistory | undefined>(() => id === "capacitor-charge" ? createCapacitorHistory(createSafeId()) : undefined);
   // The observation window depends on R/C, never on a later switching segment.
@@ -286,7 +297,7 @@ export function HighSchoolWorkbench({ definition, scope }: { definition: HighSch
       {id === "photoelectric-effect" && <PhotoelectricFocus {...focusProps} />}
       {id === "double-slit" && <>
         <InterferenceFocus {...focusProps} onMeasure={showRuler} records={manualRecords} />
-        <Link className="hs-button" to="/high-school/wave-optics/double-slit">波动光学专区 · 对照光强曲线</Link>
+        <Link className="hs-button" to={"/high-school/wave-optics/double-slit" + slitQuery(parameters)}>波动光学专区 · 对照光强曲线</Link>
         <details className="hs-prelab-guide" id="hs-fringe-ruler">
           <summary>用毫米尺定位亮纹、测量波长<ChevronDown size={16}/></summary>
           {manualPanel}

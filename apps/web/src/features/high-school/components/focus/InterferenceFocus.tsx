@@ -63,7 +63,7 @@ function PhaseDisplay({ phase, intensity }: { phase: number; intensity: number }
         <path d={wave(phase)} stroke="#ffba70" strokeDasharray="5 3"/>
       </g>
     </svg>
-    <div>探针处两路振动<br/><b>相对光强 {(intensity * 100).toFixed(1)}%</b></div>
+    <div>探针处两路振动<br/><b>相对光强 {(intensity * 100).toFixed(2)}%</b></div>
   </div>;
 }
 
@@ -77,7 +77,8 @@ export function InterferenceFocus({ parameters: p, simulation, onChange, onMeasu
   const sameControls = reference && reference.wavelength === current.wavelength && reference.distance === current.distance;
   function moveProbe(event: PointerEvent<HTMLDivElement>) {
     const { left, width } = event.currentTarget.getBoundingClientRect();
-    const position = Math.round(((event.clientX - left) / width * 40 - 20) * 10) / 10;
+    const offset = Math.min(1, Math.max(0, (event.clientX - left) / width));
+    const position = Math.round((offset * 40 - 20) * 100) / 100;
     if (position !== p.screenPositionMm) onChange({ screenPositionMm: position });
   }
   return <FocusStage question="缝距加倍，亮纹会挤得更近吗？"
@@ -93,7 +94,7 @@ export function InterferenceFocus({ parameters: p, simulation, onChange, onMeasu
         <ExposureStrip exposure={current} records={records}/>
         <div className="hf-ruler">{[-20,-15,-10,-5,0,5,10,15,20].map(value => <span key={value}>{value}</span>)}</div>
       </div>
-      <Dial name="拖动光屏探针" value={p.screenPositionMm} unit="mm" min={-20} max={20} step={.1}
+      <Dial name="拖动光屏探针" value={p.screenPositionMm} unit="mm" min={-20} max={20} step={.01}
         onChange={screenPositionMm => onChange({ screenPositionMm })} />
       <Illustration caption="振动为慢放示意，光强取决于相位差">
         <PhaseDisplay phase={s.phaseDifference} intensity={s.intensity} />
@@ -115,9 +116,9 @@ export function InterferenceFocus({ parameters: p, simulation, onChange, onMeasu
       <button type="button" onClick={() => setReference(null)}>清除参照</button></div>}
     <Dial name="缝间距 d" value={p.slitSeparationMm} unit="mm" min={.1} max={.5} step={.01}
       onChange={slitSeparationMm => onChange({ slitSeparationMm })} />
-    <Dial name="波长 λ" value={p.wavelengthNm} unit="nm" min={400} max={700} step={5}
+    <Dial name="波长 λ" value={p.wavelengthNm} unit="nm" min={400} max={700} step={1}
       onChange={wavelengthNm => onChange({ wavelengthNm })} />
-    <Dial name="屏距 L" value={p.screenDistance} unit="m" min={.5} max={3} step={.1}
+    <Dial name="屏距 L" value={p.screenDistance} unit="m" min={.5} max={3} step={.05}
       onChange={screenDistance => onChange({ screenDistance })} />
     <div className="hf-readout">
       <div><span>近轴间距 λL/d</span><b>{fringeSpacingMm(s.fringeSpacing)} mm</b></div>

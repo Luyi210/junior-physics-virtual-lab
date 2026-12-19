@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowUpRight, CircleDashed, Layers, Pause, Play, Plus, RotateCcw, SlidersHorizontal, Waves } from "lucide-react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { ArrowUpRight, CircleDashed, Layers, Maximize2, Minimize2, Pause, Play, Plus, RotateCcw, SlidersHorizontal, Waves } from "lucide-react";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { readSlitQuery, slitSettings, slitWorkbenchLink } from "../experiments/doubleSlitLink";
 import { polarized, reading, reflective, type OpticalSettings, type WaveKind } from "@physics-lab/physics/high-school/waveOptics";
 import { getHighSchoolRecordScope, subscribeHighSchoolRecordScope } from "../../../data/highSchoolRecordScope";
 import { HighSchoolHeader } from "../components/HighSchoolHeader";
@@ -8,6 +9,7 @@ import { scrollToWorkbenchSection } from "../components/WorkbenchChrome";
 import { families, topics, opticsPath, type Topic } from "./topics";
 import { describe, initial, lessons, pct, startProbe, trials, type Dial } from "./lessons";
 import { Apparatus } from "./Apparatus";
+import { OpticalBench } from "./OpticalBench";
 import { Notebook, measure, type Note } from "./Notebook";
 import { Screen, Profile, Polarimeter } from "./Screen";
 import "../pages/HighSchoolPages.css";
@@ -29,7 +31,13 @@ export default function WaveOpticsPage() {
     <HighSchoolHeader experiment />
     <main className="wo-main">
       <div className="wo-head">
-        <div><span className="wo-kicker"><i/>WAVE OPTICS</span><h1>波动光学实验室</h1></div>
+        <div className="wo-brand">
+          <svg viewBox="0 0 50 46" fill="none" strokeWidth="2" aria-hidden="true">
+            {["#6389ff","#69cfff","#65f9d3","#ffd68d","#ff8583"].map((color,i)=>
+              <ellipse key={color} cx={13+6*i} cy="23" rx="8" ry="19" transform={"rotate(20 "+(13+6*i)+" 23)"} stroke={color}/>)}
+          </svg>
+          <h1>波动光学实验室</h1>
+        </div>
         <nav className="wo-families" aria-label="光学现象">
           {families.map(name => {
             const choices = topics.filter(item => item.family === name);
@@ -73,9 +81,12 @@ function Experiment({topic, replay, count, record}: {topic:Topic; replay?:Note; 
   const lesson = lessons[id];
   const axis = polarized(id);
   const film = reflective(id);
-  const [p, set] = useState(()=>initial(id));
-  const [probe, setProbe] = useState(()=>startProbe(id));
+  const { search } = useLocation();
+  const [incoming] = useState(()=>id === "double-slit" ? readSlitQuery(search) : undefined);
+  const [p, set] = useState(()=>incoming ? {...initial(id), ...slitSettings(incoming)} : initial(id));
+  const [probe, setProbe] = useState(()=>incoming?.screenPositionMm ?? startProbe(id));
   const [reference, pin] = useState<OpticalSettings>();
+  const [enlarged, enlarge] = useState(false);
   const [boost, brighten] = useState(topic.family === "衍射");
   const [motion, animate] = useState<{start:number; end?:number}>();
   const running = motion !== undefined;
@@ -170,10 +181,18 @@ function Experiment({topic, replay, count, record}: {topic:Topic; replay?:Note; 
         <button type="button" aria-label="重置实验" title="重置实验" onClick={reset}><RotateCcw size={17}/></button>
       </div>
     </div>
-    <div className="wo-table">
-      <div className="wo-panel wo-observe">
+    <div className={"wo-table" + (enlarged ? " is-enlarged" : "")}>
+      <div className={"wo-panel wo-observe" + (enlarged ? " is-enlarged" : "")}>
+        {!enlarged && <OpticalBench id={id} settings={p} running={running} boost={boost}/>}
         <div className="wo-row wo-detector"><span><i className={running?"is-on":""}/>{axis ? "偏振片正视图" : film ? "反射光屏" : id === "double-slit" ? "干涉观察屏" : "衍射焦平面"}</span>
-          {!axis ? <label><input type="checkbox" checked={boost} onChange={event=>brighten(event.target.checked)} />提亮弱纹</label> : <span>自然光入射</span>}
+          <div>
+            {!axis && <label><input type="checkbox" checked={boost} onChange={event=>brighten(event.target.checked)} />提亮弱纹</label>}
+            <button type="button" aria-pressed={enlarged} onClick={()=>{
+              enlarge(!enlarged);
+              if (document.getElementById("hs-stage")!.getBoundingClientRect().top<0)
+                scrollToWorkbenchSection("hs-stage");
+            }}>{enlarged ? <><Minimize2 size={15}/>返回装置</> : <><Maximize2 size={15}/>放大观察</>}</button>
+          </div>
         </div>
         {axis ? <Polarimeter id={id} settings={p} onMove={move}/> : <Screen id={id} settings={p} position={position} onMove={move} boost={boost}/>}
         <div className="wo-meters">
@@ -182,22 +201,22 @@ function Experiment({topic, replay, count, record}: {topic:Topic; replay?:Note; 
           <div><span>{p.rgb ? "绿光 · " : ""}{lesson.measure}</span><strong>{measure(note)}</strong></div>
         </div>
         {dial(lesson.controls[0]!, true)}
-        <div className="wo-profile">
-          <div className="wo-row"><span>{axis ? "透射率" : "相对光强"} · {coordinate} ({unit})</span>
-            <button type="button" aria-pressed={!!reference} onClick={()=>pin(reference ? undefined : p)}>{reference ? "移除对照" : axis ? "保留角度对照" : "保留曲线对照"}</button></div>
-          <Profile id={id} settings={p} position={position} onMove={move} reference={reference}/>
-          {!axis && <input className="wo-probe" aria-label="移动探针" type="range" min={lo} max={hi} step={0.01} value={position} onChange={e=>move(e.target.valueAsNumber)}/>}
-          {reference && <p className="wo-reference">虚线 · {describe(id, reference)}{axis && " · 透射率 " + pct(reading(id, reference, reference.angleDeg))}</p>}
-        </div>
+      </div>
+      <div className="wo-panel wo-profile">
+        <div className="wo-row"><span>{axis ? "透射率" : "相对光强"} · {coordinate} ({unit})</span>
+          <button type="button" aria-pressed={!!reference} onClick={()=>pin(reference ? undefined : p)}>{reference ? "移除对照" : axis ? "保留角度对照" : "保留曲线对照"}</button></div>
+        <Profile id={id} settings={p} position={position} onMove={move} reference={reference}/>
+        {!axis && <input className="wo-probe" aria-label="移动探针" type="range" min={lo} max={hi} step={0.01} value={position} onChange={e=>move(e.target.valueAsNumber)}/>}
+        {reference && <p className="wo-reference">虚线 · {describe(id, reference)}{axis && " · 透射率 " + pct(reading(id, reference, reference.angleDeg))}</p>}
       </div>
       <div className="wo-panel wo-controls">
         <h3><SlidersHorizontal size={17}/>实验条件</h3>
-        <Apparatus id={id} p={p} x={position}/>
         {film && <div className="wo-picks">{[false,true].map(rgb=><button type="button" key={String(rgb)} aria-pressed={p.rgb===rgb} onClick={()=>change({rgb})}>
           {rgb ? <><i/>三色合光</> : "单色光"}</button>)}</div>}
         {axis && <div className="wo-picks">{[0,45,60,90].map(deg=><button type="button" key={deg} aria-pressed={p.angleDeg===deg} onClick={()=>change({angleDeg:deg})}>{deg}°</button>)}</div>}
         {lesson.controls.map(control=>dial(control))}
-        {id === "double-slit" && <Link className="wo-more" to="/high-school/experiments/double-slit">进入双缝手动测量台 <ArrowUpRight size={16}/></Link>}
+        <Apparatus id={id} p={p} x={position}/>
+        {id === "double-slit" && <Link className="wo-more" to={slitWorkbenchLink(p,position)}>进入双缝手动测量台 <ArrowUpRight size={16}/></Link>}
         {id === "three" && <p className="wo-help">首尾两片固定在 0° 和 90°。没有中间片时，透射率为零。</p>}
         {id === "polarizers" && <p className="wo-help">起偏片固定在 0°，检偏片角度相对水平方向逆时针计量。</p>}
         <button type="button" className="wo-save" onClick={()=>{animate(undefined);record(note);}}><Plus size={18}/>记录这一组 <span aria-live="polite">已记 {count} 组</span></button>

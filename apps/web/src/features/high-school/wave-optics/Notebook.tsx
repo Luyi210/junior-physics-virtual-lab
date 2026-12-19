@@ -1,6 +1,7 @@
 import { Download, RotateCcw, X } from "lucide-react";
 import { characteristic, polarized, reading, type OpticalSettings } from "@physics-lab/physics/high-school/waveOptics";
 import { describe, lessons, pct } from "./lessons";
+import { displaySlitSpacing } from "../experiments/measurementPresentation";
 import type { Topic } from "./topics";
 
 export interface Note { topic: Topic; position: number; settings: OpticalSettings }
@@ -9,6 +10,7 @@ export function measure(note: Note) {
   const {topic: {id}, settings:p} = note;
   const value = characteristic(id, p);
   if (polarized(id)) return pct(value);
+  if (id === "double-slit") return displaySlitSpacing(value) + " mm";
   return value.toFixed(3) + (id === "newton" ? " mm²" : " mm");
 }
 

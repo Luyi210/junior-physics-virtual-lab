@@ -66,6 +66,9 @@ describe("unpolarized input", () => {
     expect(transmission([0,60])).toBeCloseTo(.125,12);
     expect(transmission([0,90])).toBeCloseTo(0,12);
     for (const angle of [0,15,45,60,90,135,180]) {
+      const settings = {...p, angleDeg: angle};
+      expect(characteristic("polarizers", settings)).toBe(0.5);
+      expect(characteristic("three", settings)).toBeCloseTo(reading("polarizers", settings, angle), 12);
       expect(reading("three",p,angle)).toBeCloseTo(Math.sin(angle*Math.PI/90)**2/8,12);
     }
   });

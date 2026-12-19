@@ -114,9 +114,10 @@
 @media (max-width: 650px) {
   .feedback-contact-fab.is-hs-home-route,
   .feedback-contact-toast.is-hs-home-route {
-    left: 152px;
+    left: max(72px, calc(env(safe-area-inset-left) + 60px));
     bottom: max(12px, env(safe-area-inset-bottom));
   }
+  .feedback-contact-fab.is-hs-home-route { min-height: 46px; }
   .feedback-contact-toast.is-hs-home-route {
     bottom: calc(58px + env(safe-area-inset-bottom));
   }

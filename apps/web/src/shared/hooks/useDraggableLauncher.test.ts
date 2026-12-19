@@ -52,6 +52,20 @@ describe("floating assistant launcher", () => {
     expect(entries.size).toBe(0); expect(render().style?.position).toBeUndefined();
   });
 
+  it("moves a saved position clear of the feedback button on a narrower viewport", () => {
+    const {render, view, pointer, entries} = setup();
+    const handlers = render();
+    handlers.onPointerDown!(pointer(80,120));
+    handlers.onPointerUp!(pointer(40,1000));
+    Object.assign(pointer(40,1000).currentTarget.ownerDocument, {
+      querySelector: () => ({getBoundingClientRect: () => ({left:72,right:164,top:542,bottom:588,width:92})})
+    });
+    view.innerWidth = 390; view.innerHeight = 600;
+    view.dispatchEvent(new Event("resize"));
+    expect(render().style?.transform).toMatch(/px, 474px\)$/);
+    expect(entries.size).toBe(1);
+  });
+
   it("rolls back cancelled movement, supports keyboard repositioning, and preserves keyboard activation", () => {
     const { render, entries, pointer, click, key } = setup();
     const handlers = render();

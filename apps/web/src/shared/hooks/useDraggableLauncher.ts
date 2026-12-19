@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSPropert
 
 type Launcher = "guangguang" | "lili" | "teacher-guangguang" | "gaokao-capybara";
 type Point = { x: number; y: number };
-type Bounds = { left: number; top: number; travelX: number; travelY: number };
+type Bounds = { left: number; top: number; travelX: number; travelY: number; avoid?: DOMRect; width: number; height: number };
 type Gesture = { id: number; start: Point; origin: Point; previous: Point | null; moved: boolean };
 const directions: Record<string, Point> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };
 const hint = "拖动可移动助手。键盘聚焦后，用方向键移动，按 Home 恢复默认位置。";
@@ -16,6 +16,9 @@ function measure(button: HTMLButtonElement, launcher: Launcher): Bounds {
   // Leave room for Lili’s ears, which extend above the button.
   const topMargin = launcher === "lili" ? 24 : 8;
   return {
+    width: button.offsetWidth,
+    height: button.offsetHeight,
+    avoid: launcher === "lili" ? doc.querySelector?.(".feedback-contact-fab")?.getBoundingClientRect() : undefined,
     left: (viewport?.offsetLeft ?? 0) + 8,
     top: (viewport?.offsetTop ?? 0) + topMargin,
     travelX: Math.max(0, width - button.offsetWidth - 16),
@@ -94,7 +97,16 @@ export function useDraggableLauncher(launcher: Launcher, ref: RefObject<HTMLButt
   const style: CSSProperties = { touchAction: "none", userSelect: "none", cursor: gesture.current?.moved ? "grabbing" : "grab" };
   if (position && bounds) {
     // Anchor at zero before translating so auto-width launchers keep their intrinsic width at the right edge.
-    const x = bounds.left + position.x * bounds.travelX, y = bounds.top + position.y * bounds.travelY;
+    const x = bounds.left + position.x * bounds.travelX;
+    let y = bounds.top + position.y * bounds.travelY;
+    // A saved desktop position may land on the feedback control after rotation.
+    // Reserve space for the avatar's ears as well as its clickable area.
+    const rect = bounds.avoid;
+    if (rect?.width && x < rect.right + 6 && x + bounds.width > rect.left - 6 &&
+        y < rect.bottom + 18 && y + bounds.height > rect.top - 6) {
+      const above = rect.top - bounds.height - 8;
+      y = above >= bounds.top ? above : Math.min(bounds.top + bounds.travelY, rect.bottom + 20);
+    }
     Object.assign(style, { position: "fixed", left: 0, top: 0, right: "auto", bottom: "auto", margin: 0, transform: `translate(${x}px, ${y}px)`, transition: "none" });
   }
   return {
